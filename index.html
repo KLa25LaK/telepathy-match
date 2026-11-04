@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默契二選一 · 텔레파시 둘 중 하나</title>
+<title>默契二選一 · 텔레파시 밸런스 게임</title>
 <style>
 :root{
   --bg:#fff8ef; --ink:#1f2a44; --muted:#6b7280; --card:#ffffff; --line:#eadfce;
@@ -344,6 +344,7 @@ body{background:#fff4f8;background-image:radial-gradient(ellipse at 0% 0%,#ffe0e
 .star-count-badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:88px;min-height:34px;box-sizing:border-box;border:1px solid #dfd0e7;border-radius:999px;padding:5px 8px;background:#f3eaf9;color:#775b86;font-size:15px;line-height:1.2}.star-count-badge>b{font-size:19px;font-variant-numeric:tabular-nums}.star-count-badge.stars-medium{background:#d9c2ec;border-color:#c2a4d9;color:#604176}.star-count-badge.stars-many{background:#65377d;border-color:#542668;color:#fff}.star-count-badge.stars-zero{background:#f6f1f8;border-color:#e6dfea;color:#8b7a92}.badge-crown{font-size:13px;line-height:1}.record-score{font-size:15px}.record-expand{font-size:10px;margin-top:4px;white-space:nowrap}.record-choices>.record-progress{padding:6px 2px 8px;margin:0}.star-record>summary{padding:11px 0}.record-score .star-count-badge>span:not(.badge-crown){color:#e3ac35}.record-score .stars-many>span:not(.badge-crown){color:#ffe39a}
 </style>
 <style id="direct-choices-test26">.direct-choices{margin-top:14px}.direct-choices .tri .zh{font-size:24px}.direct-choices .tri .ko{font-size:14px}.direct-choices .choice{min-height:180px}@media(min-width:600px){.direct-choices .tri .zh{font-size:30px}.direct-choices .tri .ko{font-size:17px}.direct-choices .choice{min-height:220px}}</style>
+<style id="ask-prompt">.ask-prompt{margin:8px 0 12px;overflow-wrap:anywhere}.ask-prompt .tri{display:block}.ask-prompt .tri .zh{display:block;font-size:28px;line-height:1.3;letter-spacing:-.4px;font-weight:800;color:var(--ink)}.ask-prompt .tri .ko{display:block;font-size:18px;line-height:1.4;font-weight:600;margin-top:6px;word-break:keep-all}@media(min-width:600px){.ask-prompt .tri .zh{font-size:36px}.ask-prompt .tri .ko{font-size:22px}}@media(min-width:1024px){.ask-prompt .tri .zh{font-size:42px}.ask-prompt .tri .ko{font-size:24px}}@media(max-width:359px){.ask-prompt .tri .zh{font-size:24px}.ask-prompt .tri .ko{font-size:16px}}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -2694,531 +2695,671 @@ const TOP = (S, r) => `kmatch28/${S}/r${r}`;
 
 /* ================= question bank (A / B only) ================= */
 const BANK = [
-  {
-    "id": "pets",
-    "zh": "貓派／狗派",
-    "ko": "고양이파 / 강아지파",
-    "a": {
-      "e": "🐱",
-      "zh": "貓派",
-      "ko": "고양이파"
+    {
+      "id": "pets",
+      "zh": "貓派／狗派",
+      "ko": "고양이파 / 강아지파",
+      "ask": {
+        "zh": "你是貓派還是狗派？",
+        "ko": "고양이파예요, 아니면 강아지파예요?"
+      },
+      "a": {
+        "e": "🐱",
+        "zh": "貓派",
+        "ko": "고양이파"
+      },
+      "b": {
+        "e": "🐶",
+        "zh": "狗派",
+        "ko": "강아지파"
+      }
     },
-    "b": {
-      "e": "🐶",
-      "zh": "狗派",
-      "ko": "강아지파"
-    }
-  },
-  {
-    "id": "landscape",
-    "zh": "海邊／山上",
-    "ko": "바다 / 산",
-    "a": {
-      "e": "🏖️",
-      "zh": "海邊",
-      "ko": "바다"
+    {
+      "id": "landscape",
+      "zh": "海邊／山上",
+      "ko": "바다 / 산",
+      "ask": {
+        "zh": "你比較想去海邊還是山上？",
+        "ko": "바다와 산 중 어디에 더 가고 싶어요?"
+      },
+      "a": {
+        "e": "🏖️",
+        "zh": "海邊",
+        "ko": "바다"
+      },
+      "b": {
+        "e": "⛰️",
+        "zh": "山上",
+        "ko": "산"
+      }
     },
-    "b": {
-      "e": "⛰️",
-      "zh": "山上",
-      "ko": "산"
-    }
-  },
-  {
-    "id": "outing",
-    "zh": "旅遊／宅家",
-    "ko": "여행 / 집콕",
-    "a": {
-      "e": "🧳",
-      "zh": "旅遊",
-      "ko": "여행"
+    {
+      "id": "outing",
+      "zh": "旅遊／宅家",
+      "ko": "여행 / 집콕",
+      "ask": {
+        "zh": "放假時，你比較想去旅遊還是宅在家？",
+        "ko": "쉬는 날에는 여행 가는 게 좋아요, 아니면 집에 있는 게 좋아요?"
+      },
+      "a": {
+        "e": "🧳",
+        "zh": "旅遊",
+        "ko": "여행"
+      },
+      "b": {
+        "e": "🏠",
+        "zh": "宅家",
+        "ko": "집콕"
+      }
     },
-    "b": {
-      "e": "🏠",
-      "zh": "宅家",
-      "ko": "집콕"
-    }
-  },
-  {
-    "id": "drink",
-    "zh": "冰的／熱的",
-    "ko": "차가운 음료 / 따뜻한 음료",
-    "a": {
-      "e": "🧊",
-      "zh": "冰的",
-      "ko": "차가운 음료"
+    {
+      "id": "drink",
+      "zh": "冰的／熱的",
+      "ko": "차가운 음료 / 따뜻한 음료",
+      "ask": {
+        "zh": "你比較喜歡冰的還是熱的飲料？",
+        "ko": "차가운 음료와 따뜻한 음료 중 뭘 더 좋아해요?"
+      },
+      "a": {
+        "e": "🧊",
+        "zh": "冰的",
+        "ko": "차가운 음료"
+      },
+      "b": {
+        "e": "☕",
+        "zh": "熱的",
+        "ko": "따뜻한 음료"
+      }
     },
-    "b": {
-      "e": "☕",
-      "zh": "熱的",
-      "ko": "따뜻한 음료"
-    }
-  },
-  {
-    "id": "place",
-    "zh": "家鄉／國外",
-    "ko": "고향 / 해외",
-    "a": {
-      "e": "🏡",
-      "zh": "家鄉",
-      "ko": "고향"
+    {
+      "id": "place",
+      "zh": "家鄉／國外",
+      "ko": "고향 / 해외",
+      "ask": {
+        "zh": "你比較想待在家鄉還是到國外生活？",
+        "ko": "고향에서 살고 싶어요, 해외에서 살고 싶어요?"
+      },
+      "a": {
+        "e": "🏡",
+        "zh": "家鄉",
+        "ko": "고향"
+      },
+      "b": {
+        "e": "🌏",
+        "zh": "國外",
+        "ko": "해외"
+      }
     },
-    "b": {
-      "e": "🌏",
-      "zh": "國外",
-      "ko": "해외"
-    }
-  },
-  {
-    "id": "personality",
-    "zh": "外向／內向",
-    "ko": "외향적 / 내향적",
-    "a": {
-      "e": "🎉",
-      "zh": "外向",
-      "ko": "외향적"
+    {
+      "id": "personality",
+      "zh": "外向／內向",
+      "ko": "외향적 / 내향적",
+      "ask": {
+        "zh": "你比較外向還是內向？",
+        "ko": "외향적인 편이에요, 내향적인 편이에요?"
+      },
+      "a": {
+        "e": "🎉",
+        "zh": "外向",
+        "ko": "외향적"
+      },
+      "b": {
+        "e": "📖",
+        "zh": "內向",
+        "ko": "내향적"
+      }
     },
-    "b": {
-      "e": "📖",
-      "zh": "內向",
-      "ko": "내향적"
-    }
-  },
-  {
-    "id": "season",
-    "zh": "夏天／冬天",
-    "ko": "여름 / 겨울",
-    "a": {
-      "e": "☀️",
-      "zh": "夏天",
-      "ko": "여름"
+    {
+      "id": "season",
+      "zh": "夏天／冬天",
+      "ko": "여름 / 겨울",
+      "ask": {
+        "zh": "你比較喜歡哪個季節？",
+        "ko": "여름과 겨울 중 어느 계절을 더 좋아해요?"
+      },
+      "a": {
+        "e": "☀️",
+        "zh": "夏天",
+        "ko": "여름"
+      },
+      "b": {
+        "e": "⛄",
+        "zh": "冬天",
+        "ko": "겨울"
+      }
     },
-    "b": {
-      "e": "⛄",
-      "zh": "冬天",
-      "ko": "겨울"
-    }
-  },
-  {
-    "id": "living",
-    "zh": "城市／鄉村",
-    "ko": "도시 / 시골",
-    "a": {
-      "e": "🏙️",
-      "zh": "城市",
-      "ko": "도시"
+    {
+      "id": "living",
+      "zh": "城市／鄉村",
+      "ko": "도시 / 시골",
+      "ask": {
+        "zh": "你比較想住在城市還是鄉村？",
+        "ko": "도시와 시골 중 어디에서 살고 싶어요?"
+      },
+      "a": {
+        "e": "🏙️",
+        "zh": "城市",
+        "ko": "도시"
+      },
+      "b": {
+        "e": "🌾",
+        "zh": "鄉村",
+        "ko": "시골"
+      }
     },
-    "b": {
-      "e": "🌾",
-      "zh": "鄉村",
-      "ko": "시골"
-    }
-  },
-  {
-    "id": "weather",
-    "zh": "晴天／雨天",
-    "ko": "맑은 날 / 비 오는 날",
-    "a": {
-      "e": "🌞",
-      "zh": "晴天",
-      "ko": "맑은 날"
+    {
+      "id": "weather",
+      "zh": "晴天／雨天",
+      "ko": "맑은 날 / 비 오는 날",
+      "ask": {
+        "zh": "你比較喜歡哪種天氣？",
+        "ko": "맑은 날과 비 오는 날 중 어느 쪽을 더 좋아해요?"
+      },
+      "a": {
+        "e": "🌞",
+        "zh": "晴天",
+        "ko": "맑은 날"
+      },
+      "b": {
+        "e": "🌧️",
+        "zh": "雨天",
+        "ko": "비 오는 날"
+      }
     },
-    "b": {
-      "e": "🌧️",
-      "zh": "雨天",
-      "ko": "비 오는 날"
-    }
-  },
-  {
-    "id": "color",
-    "zh": "黑色／白色",
-    "ko": "검은색 / 흰색",
-    "a": {
-      "e": "🖤",
-      "zh": "黑色",
-      "ko": "검은색"
+    {
+      "id": "color",
+      "zh": "黑色／白色",
+      "ko": "검은색 / 흰색",
+      "ask": {
+        "zh": "你比較喜歡哪個顏色？",
+        "ko": "검은색과 흰색 중 어떤 색을 더 좋아해요?"
+      },
+      "a": {
+        "e": "🖤",
+        "zh": "黑色",
+        "ko": "검은색"
+      },
+      "b": {
+        "e": "🤍",
+        "zh": "白色",
+        "ko": "흰색"
+      }
     },
-    "b": {
-      "e": "🤍",
-      "zh": "白色",
-      "ko": "흰색"
-    }
-  },
-  {
-    "id": "staple",
-    "zh": "飯／麵",
-    "ko": "밥 / 면",
-    "a": {
-      "e": "🍚",
-      "zh": "飯",
-      "ko": "밥"
+    {
+      "id": "staple",
+      "zh": "飯／麵",
+      "ko": "밥 / 면",
+      "ask": {
+        "zh": "你比較喜歡飯還是麵？",
+        "ko": "밥과 면 중 뭘 더 좋아해요?"
+      },
+      "a": {
+        "e": "🍚",
+        "zh": "飯",
+        "ko": "밥"
+      },
+      "b": {
+        "e": "🍜",
+        "zh": "麵",
+        "ko": "면"
+      }
     },
-    "b": {
-      "e": "🍜",
-      "zh": "麵",
-      "ko": "면"
-    }
-  },
-  {
-    "id": "curry",
-    "zh": "攪拌咖哩／不攪拌咖哩",
-    "ko": "카레 비벼 먹기 / 카레 안 비벼 먹기",
-    "a": {
-      "e": "🥄",
-      "zh": "攪拌咖哩",
-      "ko": "카레 비벼 먹기"
+    {
+      "id": "curry",
+      "zh": "攪拌咖哩／不攪拌咖哩",
+      "ko": "카레 비벼 먹기 / 카레 안 비벼 먹기",
+      "ask": {
+        "zh": "你吃咖哩飯的方式是？",
+        "ko": "카레라이스를 어떻게 먹어요?"
+      },
+      "a": {
+        "e": "🥄",
+        "zh": "攪拌",
+        "ko": "카레 비벼 먹기"
+      },
+      "b": {
+        "e": "🍛",
+        "zh": "不攪拌",
+        "ko": "카레 안 비벼 먹기"
+      }
     },
-    "b": {
-      "e": "🍛",
-      "zh": "不攪拌咖哩",
-      "ko": "카레 안 비벼 먹기"
-    }
-  },
-  {
-    "id": "hand",
-    "zh": "左撇子／右撇子",
-    "ko": "왼손잡이 / 오른손잡이",
-    "a": {
-      "e": "👈",
-      "zh": "左撇子",
-      "ko": "왼손잡이"
+    {
+      "id": "hand",
+      "zh": "左撇子／右撇子",
+      "ko": "왼손잡이 / 오른손잡이",
+      "ask": {
+        "zh": "你用哪隻手寫字？",
+        "ko": "어느 손으로 글씨를 써요?"
+      },
+      "a": {
+        "e": "👈",
+        "zh": "左撇子",
+        "ko": "왼손잡이"
+      },
+      "b": {
+        "e": "👉",
+        "zh": "右撇子",
+        "ko": "오른손잡이"
+      }
     },
-    "b": {
-      "e": "👉",
-      "zh": "右撇子",
-      "ko": "오른손잡이"
-    }
-  },
-  {
-    "id": "reading",
-    "zh": "漫畫／小說",
-    "ko": "만화 / 소설",
-    "a": {
-      "e": "📚",
-      "zh": "漫畫",
-      "ko": "만화"
+    {
+      "id": "reading",
+      "zh": "漫畫／小說",
+      "ko": "만화 / 소설",
+      "ask": {
+        "zh": "你比較喜歡看什麼？",
+        "ko": "뭘 읽는 걸 더 좋아해요?"
+      },
+      "a": {
+        "e": "📚",
+        "zh": "漫畫",
+        "ko": "만화"
+      },
+      "b": {
+        "e": "📖",
+        "zh": "小說",
+        "ko": "소설"
+      }
     },
-    "b": {
-      "e": "📖",
-      "zh": "小說",
-      "ko": "소설"
-    }
-  },
-  {
-    "id": "palette",
-    "zh": "亮色系／暗色系",
-    "ko": "밝은 색 계열 / 어두운 색 계열",
-    "a": {
-      "e": "🌈",
-      "zh": "亮色系",
-      "ko": "밝은 색 계열"
+    {
+      "id": "palette",
+      "zh": "亮色系／暗色系",
+      "ko": "밝은 색 계열 / 어두운 색 계열",
+      "ask": {
+        "zh": "你比較喜歡哪一種色系？",
+        "ko": "어떤 색 계열을 더 좋아해요?"
+      },
+      "a": {
+        "e": "🌈",
+        "zh": "亮色系",
+        "ko": "밝은 색 계열"
+      },
+      "b": {
+        "e": "🌑",
+        "zh": "暗色系",
+        "ko": "어두운 색 계열"
+      }
     },
-    "b": {
-      "e": "🌑",
-      "zh": "暗色系",
-      "ko": "어두운 색 계열"
-    }
-  },
-  {
-    "id": "fastfood",
-    "zh": "麥當勞／肯德基",
-    "ko": "맥도날드 / 케이에프씨",
-    "a": {
-      "e": "🍟",
-      "zh": "麥當勞",
-      "ko": "맥도날드"
+    {
+      "id": "fastfood",
+      "zh": "麥當勞／肯德基",
+      "ko": "맥도날드 / KFC",
+      "ask": {
+        "zh": "吃速食你比較想去哪一家？",
+        "ko": "맥도날드와 KFC 중 어디를 더 좋아해요?"
+      },
+      "a": {
+        "e": "🍟",
+        "zh": "麥當勞",
+        "ko": "맥도날드"
+      },
+      "b": {
+        "e": "🍗",
+        "zh": "肯德基",
+        "ko": "KFC"
+      }
     },
-    "b": {
-      "e": "🍗",
-      "zh": "肯德基",
-      "ko": "케이에프씨"
-    }
-  },
-  {
-    "id": "phonebrand",
-    "zh": "三星手機／蘋果手機",
-    "ko": "삼성 휴대폰 / 애플 아이폰",
-    "a": {
-      "e": "📱",
-      "zh": "三星手機",
-      "ko": "삼성 휴대폰"
+    {
+      "id": "phonebrand",
+      "zh": "三星手機／蘋果手機",
+      "ko": "삼성폰 / 아이폰",
+      "ask": {
+        "zh": "你比較想要哪一種手機？",
+        "ko": "삼성폰과 아이폰 중 어떤 걸 더 갖고 싶어요?"
+      },
+      "a": {
+        "e": "📱",
+        "zh": "三星",
+        "ko": "삼성폰"
+      },
+      "b": {
+        "e": "📱",
+        "zh": "蘋果",
+        "ko": "아이폰"
+      }
     },
-    "b": {
-      "e": "📱",
-      "zh": "蘋果手機",
-      "ko": "애플 아이폰"
-    }
-  },
-  {
-    "id": "energy",
-    "zh": "一直都很累／睡一下就飽",
-    "ko": "늘 피곤해요 / 잠깐 자도 개운해요",
-    "a": {
-      "e": "🥱",
-      "zh": "一直都很累",
-      "ko": "늘 피곤해요"
+    {
+      "id": "energy",
+      "zh": "一直都很累／睡一下就飽",
+      "ko": "늘 피곤해요 / 잠깐 자도 개운해요",
+      "ask": {
+        "zh": "哪一個比較像你？",
+        "ko": "둘 중 어느 쪽이 나한테 더 잘 맞아요?"
+      },
+      "a": {
+        "e": "🥱",
+        "zh": "一直都很累",
+        "ko": "늘 피곤해요"
+      },
+      "b": {
+        "e": "😴",
+        "zh": "睡一下就飽",
+        "ko": "잠깐 자도 개운해요"
+      }
     },
-    "b": {
-      "e": "😴",
-      "zh": "睡一下就飽",
-      "ko": "잠깐 자도 개운해요"
-    }
-  },
-  {
-    "id": "device",
-    "zh": "手機／電腦",
-    "ko": "휴대폰 / 컴퓨터",
-    "a": {
-      "e": "📱",
-      "zh": "手機",
-      "ko": "휴대폰"
+    {
+      "id": "device",
+      "zh": "手機／電腦",
+      "ko": "휴대폰 / 컴퓨터",
+      "ask": {
+        "zh": "你比較常用哪一個？",
+        "ko": "어느 쪽을 더 자주 써요?"
+      },
+      "a": {
+        "e": "📱",
+        "zh": "手機",
+        "ko": "휴대폰"
+      },
+      "b": {
+        "e": "💻",
+        "zh": "電腦",
+        "ko": "컴퓨터"
+      }
     },
-    "b": {
-      "e": "💻",
-      "zh": "電腦",
-      "ko": "컴퓨터"
-    }
-  },
-  {
-    "id": "sociallife",
-    "zh": "團體生活／個人生活",
-    "ko": "단체 생활 / 혼자 생활",
-    "a": {
-      "e": "👥",
-      "zh": "團體生活",
-      "ko": "단체 생활"
+    {
+      "id": "sociallife",
+      "zh": "團體生活／個人生活",
+      "ko": "단체 생활 / 혼자 생활",
+      "ask": {
+        "zh": "你比較喜歡團體生活還是個人生活？",
+        "ko": "여럿이 함께 지내는 것과 혼자 시간을 보내는 것 중 어느 쪽을 더 좋아해요?"
+      },
+      "a": {
+        "e": "👥",
+        "zh": "團體生活",
+        "ko": "단체 생활"
+      },
+      "b": {
+        "e": "🧍",
+        "zh": "個人生活",
+        "ko": "혼자 생활"
+      }
     },
-    "b": {
-      "e": "🧍",
-      "zh": "個人生活",
-      "ko": "혼자 생활"
-    }
-  },
-  {
-    "id": "flavor",
-    "zh": "甜食／鹹食",
-    "ko": "단 음식 / 짭짤한 음식",
-    "a": {
-      "e": "🍰",
-      "zh": "甜食",
-      "ko": "단 음식"
+    {
+      "id": "flavor",
+      "zh": "甜食／鹹食",
+      "ko": "단 음식 / 짭짤한 음식",
+      "ask": {
+        "zh": "你比較想吃甜的還是鹹的？",
+        "ko": "단 음식과 짭짤한 음식 중 뭘 더 먹고 싶어요?"
+      },
+      "a": {
+        "e": "🍰",
+        "zh": "甜食",
+        "ko": "단 음식"
+      },
+      "b": {
+        "e": "🥨",
+        "zh": "鹹食",
+        "ko": "짭짤한 음식"
+      }
     },
-    "b": {
-      "e": "🥨",
-      "zh": "鹹食",
-      "ko": "짭짤한 음식"
-    }
-  },
-  {
-    "id": "breakfast",
-    "zh": "早餐吃飯／早餐吃麵包",
-    "ko": "아침에 밥 / 아침에 빵",
-    "a": {
-      "e": "🍚",
-      "zh": "早餐吃飯",
-      "ko": "아침에 밥"
+    {
+      "id": "breakfast",
+      "zh": "早餐吃飯／早餐吃麵包",
+      "ko": "아침에 밥 / 아침에 빵",
+      "ask": {
+        "zh": "你早餐比較喜歡吃什麼？",
+        "ko": "아침으로 뭘 먹는 걸 더 좋아해요?"
+      },
+      "a": {
+        "e": "🍚",
+        "zh": "飯",
+        "ko": "아침에 밥"
+      },
+      "b": {
+        "e": "🍞",
+        "zh": "麵包",
+        "ko": "아침에 빵"
+      }
     },
-    "b": {
-      "e": "🍞",
-      "zh": "早餐吃麵包",
-      "ko": "아침에 빵"
-    }
-  },
-  {
-    "id": "schedule",
-    "zh": "早起／熬夜",
-    "ko": "일찍 일어나기 / 늦게까지 깨어 있기",
-    "a": {
-      "e": "🌅",
-      "zh": "早起",
-      "ko": "일찍 일어나기"
+    {
+      "id": "schedule",
+      "zh": "早起／熬夜",
+      "ko": "일찍 일어나기 / 늦게까지 깨어 있기",
+      "ask": {
+        "zh": "你是早起型還是夜貓子？",
+        "ko": "아침형 인간이에요, 아니면 올빼미형 인간이에요?"
+      },
+      "a": {
+        "e": "🌅",
+        "zh": "早起",
+        "ko": "일찍 일어나기"
+      },
+      "b": {
+        "e": "🌙",
+        "zh": "熬夜",
+        "ko": "늦게까지 깨어 있기"
+      }
     },
-    "b": {
-      "e": "🌙",
-      "zh": "熬夜",
-      "ko": "늦게까지 깨어 있기"
-    }
-  },
-  {
-    "id": "contact",
-    "zh": "訊息聊天／打電話",
-    "ko": "메시지로 대화 / 전화하기",
-    "a": {
-      "e": "💬",
-      "zh": "訊息聊天",
-      "ko": "메시지로 대화"
+    {
+      "id": "contact",
+      "zh": "訊息聊天／打電話",
+      "ko": "메시지로 대화 / 전화하기",
+      "ask": {
+        "zh": "你比較喜歡用什麼方式跟朋友聊天？",
+        "ko": "친구와 연락할 때 문자와 전화 중 어느 쪽을 더 좋아해요?"
+      },
+      "a": {
+        "e": "💬",
+        "zh": "傳訊息",
+        "ko": "메시지로 대화"
+      },
+      "b": {
+        "e": "☎️",
+        "zh": "打電話",
+        "ko": "전화하기"
+      }
     },
-    "b": {
-      "e": "☎️",
-      "zh": "打電話",
-      "ko": "전화하기"
-    }
-  },
-  {
-    "id": "camera",
-    "zh": "拍照／被拍",
-    "ko": "사진 찍기 / 사진 찍히기",
-    "a": {
-      "e": "📸",
-      "zh": "拍照",
-      "ko": "사진 찍기"
+    {
+      "id": "camera",
+      "zh": "拍照／被拍",
+      "ko": "사진 찍기 / 사진 찍히기",
+      "ask": {
+        "zh": "你比較喜歡拍照還是被拍？",
+        "ko": "사진을 찍는 걸 좋아해요, 찍히는 걸 좋아해요?"
+      },
+      "a": {
+        "e": "📸",
+        "zh": "拍照",
+        "ko": "사진 찍기"
+      },
+      "b": {
+        "e": "🤳",
+        "zh": "被拍",
+        "ko": "사진 찍히기"
+      }
     },
-    "b": {
-      "e": "🤳",
-      "zh": "被拍",
-      "ko": "사진 찍히기"
-    }
-  },
-  {
-    "id": "perform",
-    "zh": "唱歌／跳舞",
-    "ko": "노래하기 / 춤추기",
-    "a": {
-      "e": "🎤",
-      "zh": "唱歌",
-      "ko": "노래하기"
+    {
+      "id": "perform",
+      "zh": "唱歌／跳舞",
+      "ko": "노래하기 / 춤추기",
+      "ask": {
+        "zh": "你比較想唱歌還是跳舞？",
+        "ko": "노래하고 싶어요, 춤추고 싶어요?"
+      },
+      "a": {
+        "e": "🎤",
+        "zh": "唱歌",
+        "ko": "노래하기"
+      },
+      "b": {
+        "e": "💃",
+        "zh": "跳舞",
+        "ko": "춤추기"
+      }
     },
-    "b": {
-      "e": "💃",
-      "zh": "跳舞",
-      "ko": "춤추기"
-    }
-  },
-  {
-    "id": "screen",
-    "zh": "電影／影集",
-    "ko": "영화 / 드라마 시리즈",
-    "a": {
-      "e": "🎬",
-      "zh": "電影",
-      "ko": "영화"
+    {
+      "id": "screen",
+      "zh": "電影／影集",
+      "ko": "영화 / 드라마",
+      "ask": {
+        "zh": "你比較喜歡看什麼？",
+        "ko": "영화와 드라마 중 뭘 더 좋아해요?"
+      },
+      "a": {
+        "e": "🎬",
+        "zh": "電影",
+        "ko": "영화"
+      },
+      "b": {
+        "e": "📺",
+        "zh": "影集",
+        "ko": "드라마"
+      }
     },
-    "b": {
-      "e": "📺",
-      "zh": "影集",
-      "ko": "드라마 시리즈"
-    }
-  },
-  {
-    "id": "animation",
-    "zh": "動畫／真人戲劇",
-    "ko": "애니메이션 / 실사 드라마",
-    "a": {
-      "e": "🎨",
-      "zh": "動畫",
-      "ko": "애니메이션"
+    {
+      "id": "animation",
+      "zh": "動畫／真人戲劇",
+      "ko": "애니메이션 / 실사 드라마",
+      "ask": {
+        "zh": "你比較喜歡看動畫還是真人戲劇？",
+        "ko": "애니메이션과 실사 드라마 중 뭘 더 좋아해요?"
+      },
+      "a": {
+        "e": "🎨",
+        "zh": "動畫",
+        "ko": "애니메이션"
+      },
+      "b": {
+        "e": "🎭",
+        "zh": "真人戲劇",
+        "ko": "실사 드라마"
+      }
     },
-    "b": {
-      "e": "🎭",
-      "zh": "真人戲劇",
-      "ko": "실사 드라마"
-    }
-  },
-  {
-    "id": "activity",
-    "zh": "運動／打電動",
-    "ko": "운동 / 게임",
-    "a": {
-      "e": "🏀",
-      "zh": "運動",
-      "ko": "운동"
+    {
+      "id": "activity",
+      "zh": "運動／打電動",
+      "ko": "운동 / 게임",
+      "ask": {
+        "zh": "你空閒時比較喜歡做什麼？",
+        "ko": "시간이 있을 때 뭘 하는 걸 더 좋아해요?"
+      },
+      "a": {
+        "e": "🏀",
+        "zh": "運動",
+        "ko": "운동"
+      },
+      "b": {
+        "e": "🎮",
+        "zh": "打電動",
+        "ko": "게임"
+      }
     },
-    "b": {
-      "e": "🎮",
-      "zh": "打電動",
-      "ko": "게임"
-    }
-  },
-  {
-    "id": "planning",
-    "zh": "計畫好再出發／想到就出發",
-    "ko": "계획한 뒤 출발 / 생각나면 바로 출발",
-    "a": {
-      "e": "🗓️",
-      "zh": "計畫好再出發",
-      "ko": "계획한 뒤 출발"
+    {
+      "id": "planning",
+      "zh": "計畫好再出發／想到就出發",
+      "ko": "계획한 뒤 출발 / 생각나면 바로 출발",
+      "ask": {
+        "zh": "出門時，你是哪一種人？",
+        "ko": "외출할 때 미리 계획하는 편이에요, 즉흥적으로 나가는 편이에요?"
+      },
+      "a": {
+        "e": "🗓️",
+        "zh": "計畫好再出發",
+        "ko": "계획한 뒤 출발"
+      },
+      "b": {
+        "e": "🚀",
+        "zh": "想到就出發",
+        "ko": "생각나면 바로 출발"
+      }
     },
-    "b": {
-      "e": "🚀",
-      "zh": "想到就出發",
-      "ko": "생각나면 바로 출발"
-    }
-  },
-  {
-    "id": "punctual",
-    "zh": "提早到／準時到",
-    "ko": "일찍 도착 / 제시간에 도착",
-    "a": {
-      "e": "⏰",
-      "zh": "提早到",
-      "ko": "일찍 도착"
+    {
+      "id": "punctual",
+      "zh": "提早到／準時到",
+      "ko": "일찍 도착 / 제시간에 도착",
+      "ask": {
+        "zh": "跟朋友見面時，你通常什麼時候到？",
+        "ko": "친구와 약속이 있을 때 일찍 도착하는 편이에요, 딱 맞춰 도착하는 편이에요?"
+      },
+      "a": {
+        "e": "⏰",
+        "zh": "提早到",
+        "ko": "일찍 도착"
+      },
+      "b": {
+        "e": "⌚",
+        "zh": "準時到",
+        "ko": "제시간에 도착"
+      }
     },
-    "b": {
-      "e": "⌚",
-      "zh": "準時到",
-      "ko": "제시간에 도착"
-    }
-  },
-  {
-    "id": "homework",
-    "zh": "先做功課／最後一刻再做",
-    "ko": "숙제 먼저 / 마지막 순간에 하기",
-    "a": {
-      "e": "📝",
-      "zh": "先做功課",
-      "ko": "숙제 먼저"
+    {
+      "id": "homework",
+      "zh": "先做功課／最後一刻再做",
+      "ko": "숙제 미리 하기 / 마감 직전에 하기",
+      "ask": {
+        "zh": "你通常什麼時候寫功課？",
+        "ko": "숙제를 미리 해 놓는 편이에요, 마감 직전에 하는 편이에요?"
+      },
+      "a": {
+        "e": "📝",
+        "zh": "先做功課",
+        "ko": "숙제 미리 하기"
+      },
+      "b": {
+        "e": "⏳",
+        "zh": "最後一刻再做",
+        "ko": "마감 직전에 하기"
+      }
     },
-    "b": {
-      "e": "⏳",
-      "zh": "最後一刻再做",
-      "ko": "마지막 순간에 하기"
-    }
-  },
-  {
-    "id": "money",
-    "zh": "錢存起來／錢花在喜歡的東西上",
-    "ko": "저축하기 / 좋아하는 것에 쓰기",
-    "a": {
-      "e": "🐷",
-      "zh": "錢存起來",
-      "ko": "저축하기"
+    {
+      "id": "money",
+      "zh": "錢存起來／錢花在喜歡的東西上",
+      "ko": "저축하기 / 좋아하는 것에 쓰기",
+      "ask": {
+        "zh": "你通常怎麼用錢？",
+        "ko": "돈은 보통 어떻게 써요?"
+      },
+      "a": {
+        "e": "🐷",
+        "zh": "存起來",
+        "ko": "저축하기"
+      },
+      "b": {
+        "e": "🛍️",
+        "zh": "花在喜歡的東西上",
+        "ko": "좋아하는 것에 쓰기"
+      }
     },
-    "b": {
-      "e": "🛍️",
-      "zh": "錢花在喜歡的東西上",
-      "ko": "좋아하는 것에 쓰기"
-    }
-  },
-  {
-    "id": "attraction",
-    "zh": "遊樂園／水族館",
-    "ko": "놀이공원 / 수족관",
-    "a": {
-      "e": "🎡",
-      "zh": "遊樂園",
-      "ko": "놀이공원"
+    {
+      "id": "attraction",
+      "zh": "遊樂園／水族館",
+      "ko": "놀이공원 / 수족관",
+      "ask": {
+        "zh": "出去玩一天，你比較想去哪裡？",
+        "ko": "하루 놀러 간다면 어디에 가고 싶어요?"
+      },
+      "a": {
+        "e": "🎡",
+        "zh": "遊樂園",
+        "ko": "놀이공원"
+      },
+      "b": {
+        "e": "🐠",
+        "zh": "水族館",
+        "ko": "수족관"
+      }
     },
-    "b": {
-      "e": "🐠",
-      "zh": "水族館",
-      "ko": "수족관"
+    {
+      "id": "timetravel",
+      "zh": "回到過去／前往未來",
+      "ko": "과거로 가기 / 미래로 가기",
+      "ask": {
+        "zh": "如果你有時光機，你想去哪裡？",
+        "ko": "타임머신이 있다면 과거와 미래 중 어디로 가고 싶어요?"
+      },
+      "a": {
+        "e": "🕰️",
+        "zh": "回到過去",
+        "ko": "과거로 가기"
+      },
+      "b": {
+        "e": "🛸",
+        "zh": "前往未來",
+        "ko": "미래로 가기"
+      }
     }
-  },
-  {
-    "id": "timetravel",
-    "zh": "回到過去／前往未來",
-    "ko": "과거로 가기 / 미래로 가기",
-    "a": {
-      "e": "🕰️",
-      "zh": "回到過去",
-      "ko": "과거로 가기"
-    },
-    "b": {
-      "e": "🛸",
-      "zh": "前往未來",
-      "ko": "미래로 가기"
-    }
-  }
 ];
 const QBY = Object.fromEntries(BANK.map(q => [q.id, q]));
 const DEFAULT_SEL = BANK.map(q => q.id);
@@ -3617,7 +3758,7 @@ function startRoom() {
     app.innerHTML = `<div class="wrap">
       <div class="topbar"><span class="roomtag">${TESTR ? "🧪 測試房間 · 테스트 방" : "房間 · 방 " + LBL}</span><button class="linkbtn" id="leave">← 換房間 · 방 선택</button></div>
       <div class="card">
-        <h1 class="join-brand">默契二選一 <span class="brand-version">test 33</span><span class="brand-ko" lang="ko">텔레파시 둘 중 하나</span></h1>
+        <h1 class="join-brand">默契二選一 <span class="brand-version">test 34</span><span class="brand-ko" lang="ko">텔레파시 밸런스 게임</span></h1>
         <div class="muted">${tri({zh:"你們的默契有多好？一起來試試！", ko:"우리 얼마나 잘 통할까요? 같이 알아봐요!"})}</div>
         <label class="field"><span class="lbl">${tri({zh:"你的名字", ko:"이름"}, "inline")}</span>
           <input id="nm" type="text" maxlength="16" autocomplete="off" placeholder="例如：小安／민지" value="${esc(me ? me.n : "")}"></label>
@@ -3713,6 +3854,7 @@ function startRoom() {
     app.innerHTML = `<div class="wrap">${header()}
       <div class="card">
         <div class="qhead">題目 · 문제 ${st.qi + 1} / ${st.total}</div>
+        <h1 class="ask-prompt">${tri(q.ask)}</h1>
         <div class="choices direct-choices">${choiceBtn(q, "A")}${choiceBtn(q, "B")}</div>
         <div class="hint">${mine ? tri({zh:"已送出！等待大家作答…", ko:"보냈어요! 모두를 기다리는 중…"}) : tri({zh:"選一個！送出後不能更改。", ko:"하나를 골라요! 보낸 후에는 바꿀 수 없어요."})}</div>
         <div class="status">
@@ -3732,7 +3874,7 @@ function startRoom() {
     return (st.history || []).filter(h => h.res && ["A", "B"].includes(h.res[me.pid]) && h.res[me.pid] === h.res[pid]);
   }
   function sharedChoiceDescription(q, key) {
-    const descriptions = {"pets": [["喜歡貓", "고양이를 좋아해요"], ["喜歡狗", "강아지를 좋아해요"]], "landscape": [["喜歡去海邊", "바다에 가는 걸 좋아해요"], ["喜歡去山上", "산에 가는 걸 좋아해요"]], "outing": [["放假喜歡旅遊", "쉬는 날 여행하는 걸 좋아해요"], ["放假喜歡宅在家", "쉬는 날 집에 있는 걸 좋아해요"]], "drink": [["喜歡喝冰飲", "차가운 음료를 좋아해요"], ["喜歡喝熱飲", "따뜻한 음료를 좋아해요"]], "place": [["喜歡待在家鄉", "고향에 있는 걸 좋아해요"], ["喜歡到國外", "해외에 가는 걸 좋아해요"]], "personality": [["個性偏外向", "외향적인 편이에요"], ["個性偏內向", "내향적인 편이에요"]], "season": [["喜歡夏天", "여름을 좋아해요"], ["喜歡冬天", "겨울을 좋아해요"]], "living": [["喜歡城市", "도시를 좋아해요"], ["喜歡鄉村", "시골을 좋아해요"]], "weather": [["喜歡晴天", "맑은 날을 좋아해요"], ["喜歡雨天", "비 오는 날을 좋아해요"]], "color": [["喜歡黑色", "검은색을 좋아해요"], ["喜歡白色", "흰색을 좋아해요"]], "staple": [["主食偏好飯", "밥을 더 좋아해요"], ["主食偏好麵", "면을 더 좋아해요"]], "curry": [["吃咖哩時會攪拌", "카레라이스를 비벼 먹어요"], ["吃咖哩時不攪拌", "카레라이스를 비비지 않고 먹어요"]], "hand": [["慣用左手", "왼손잡이예요"], ["慣用右手", "오른손잡이예요"]], "reading": [["喜歡看漫畫", "만화 읽기를 좋아해요"], ["喜歡看小說", "소설 읽기를 좋아해요"]], "palette": [["喜歡亮色系", "밝은 색 계열을 좋아해요"], ["喜歡暗色系", "어두운 색 계열을 좋아해요"]], "fastfood": [["速食偏好麥當勞", "패스트푸드는 맥도날드를 더 좋아해요"], ["速食偏好肯德基", "패스트푸드는 케이에프씨를 더 좋아해요"]], "phonebrand": [["手機偏好三星手機", "삼성 휴대폰을 더 좋아해요"], ["手機偏好蘋果手機", "애플 아이폰을 더 좋아해요"]], "energy": [["平常一直覺得很累", "평소에 늘 피곤한 편이에요"], ["睡一下就覺得睡飽了", "잠깐 자도 개운한 편이에요"]], "device": [["偏好使用手機", "휴대폰 사용을 더 좋아해요"], ["偏好使用電腦", "컴퓨터 사용을 더 좋아해요"]], "sociallife": [["喜歡團體生活", "함께 생활하는 걸 좋아해요"], ["喜歡個人生活", "혼자 생활하는 걸 좋아해요"]], "flavor": [["喜歡甜食", "단 음식을 좋아해요"], ["喜歡鹹食", "짭짤한 음식을 좋아해요"]], "breakfast": [["早餐喜歡吃飯", "아침으로 밥을 좋아해요"], ["早餐喜歡吃麵包", "아침으로 빵을 좋아해요"]], "schedule": [["喜歡早起", "일찍 일어나는 걸 좋아해요"], ["喜歡熬夜", "늦게까지 깨어 있는 걸 좋아해요"]], "contact": [["聊天偏好傳訊息", "대화는 메시지로 하는 걸 더 좋아해요"], ["聊天偏好打電話", "대화는 전화로 하는 걸 더 좋아해요"]], "camera": [["喜歡幫別人拍照", "다른 사람의 사진을 찍어 주는 걸 좋아해요"], ["喜歡被拍照", "사진 찍히는 걸 좋아해요"]], "perform": [["喜歡唱歌", "노래하는 걸 좋아해요"], ["喜歡跳舞", "춤추는 걸 좋아해요"]], "screen": [["喜歡看電影", "영화 보는 걸 좋아해요"], ["喜歡看影集", "드라마 시리즈 보는 걸 좋아해요"]], "animation": [["喜歡看動畫", "애니메이션 보는 걸 좋아해요"], ["喜歡看真人戲劇", "실사 드라마 보는 걸 좋아해요"]], "activity": [["喜歡運動", "운동하는 걸 좋아해요"], ["喜歡打電動", "게임하는 걸 좋아해요"]], "planning": [["出門前喜歡先計畫", "외출 전에 계획 세우는 걸 좋아해요"], ["喜歡想到就出發", "생각나면 바로 떠나는 걸 좋아해요"]], "punctual": [["習慣提早到", "약속 시간보다 일찍 도착하는 편이에요"], ["習慣準時到", "약속 시간에 맞춰 도착하는 편이에요"]], "homework": [["功課喜歡先做完", "숙제를 미리 끝내는 편이에요"], ["功課習慣最後一刻才做", "숙제를 마지막 순간에 하는 편이에요"]], "money": [["喜歡把錢存起來", "돈을 저축하는 걸 좋아해요"], ["喜歡把錢花在喜歡的東西上", "좋아하는 것에 돈을 쓰는 걸 좋아해요"]], "attraction": [["喜歡去遊樂園", "놀이공원에 가는 걸 좋아해요"], ["喜歡去水族館", "수족관에 가는 걸 좋아해요"]], "timetravel": [["想回到過去", "과거로 가 보고 싶어요"], ["想前往未來", "미래로 가 보고 싶어요"]]};
+    const descriptions = {"pets": [["喜歡貓", "고양이를 좋아해요"], ["喜歡狗", "강아지를 좋아해요"]], "landscape": [["喜歡去海邊", "바다에 가는 걸 좋아해요"], ["喜歡去山上", "산에 가는 걸 좋아해요"]], "outing": [["放假喜歡旅遊", "쉬는 날 여행하는 걸 좋아해요"], ["放假喜歡宅在家", "쉬는 날 집에 있는 걸 좋아해요"]], "drink": [["喜歡喝冰飲", "차가운 음료를 좋아해요"], ["喜歡喝熱飲", "따뜻한 음료를 좋아해요"]], "place": [["喜歡待在家鄉", "고향에 있는 걸 좋아해요"], ["喜歡到國外", "해외에 가는 걸 좋아해요"]], "personality": [["個性偏外向", "외향적인 편이에요"], ["個性偏內向", "내향적인 편이에요"]], "season": [["喜歡夏天", "여름을 좋아해요"], ["喜歡冬天", "겨울을 좋아해요"]], "living": [["喜歡城市", "도시를 좋아해요"], ["喜歡鄉村", "시골을 좋아해요"]], "weather": [["喜歡晴天", "맑은 날을 좋아해요"], ["喜歡雨天", "비 오는 날을 좋아해요"]], "color": [["喜歡黑色", "검은색을 좋아해요"], ["喜歡白色", "흰색을 좋아해요"]], "staple": [["主食偏好飯", "밥을 더 좋아해요"], ["主食偏好麵", "면을 더 좋아해요"]], "curry": [["吃咖哩時會攪拌", "카레라이스를 비벼 먹어요"], ["吃咖哩時不攪拌", "카레라이스를 비비지 않고 먹어요"]], "hand": [["慣用左手", "왼손잡이예요"], ["慣用右手", "오른손잡이예요"]], "reading": [["喜歡看漫畫", "만화 읽기를 좋아해요"], ["喜歡看小說", "소설 읽기를 좋아해요"]], "palette": [["喜歡亮色系", "밝은 색 계열을 좋아해요"], ["喜歡暗色系", "어두운 색 계열을 좋아해요"]], "fastfood": [["速食偏好麥當勞", "패스트푸드는 맥도날드를 더 좋아해요"], ["速食偏好肯德基", "패스트푸드는 KFC를 더 좋아해요"]], "phonebrand": [["手機偏好三星手機", "삼성폰을 더 좋아해요"], ["手機偏好蘋果手機", "아이폰을 더 좋아해요"]], "energy": [["平常一直覺得很累", "평소에 늘 피곤한 편이에요"], ["睡一下就覺得睡飽了", "잠깐 자도 개운한 편이에요"]], "device": [["偏好使用手機", "휴대폰 사용을 더 좋아해요"], ["偏好使用電腦", "컴퓨터 사용을 더 좋아해요"]], "sociallife": [["喜歡團體生活", "함께 생활하는 걸 좋아해요"], ["喜歡個人生活", "혼자 생활하는 걸 좋아해요"]], "flavor": [["喜歡甜食", "단 음식을 좋아해요"], ["喜歡鹹食", "짭짤한 음식을 좋아해요"]], "breakfast": [["早餐喜歡吃飯", "아침으로 밥을 좋아해요"], ["早餐喜歡吃麵包", "아침으로 빵을 좋아해요"]], "schedule": [["喜歡早起", "일찍 일어나는 걸 좋아해요"], ["喜歡熬夜", "늦게까지 깨어 있는 걸 좋아해요"]], "contact": [["聊天偏好傳訊息", "대화는 메시지로 하는 걸 더 좋아해요"], ["聊天偏好打電話", "대화는 전화로 하는 걸 더 좋아해요"]], "camera": [["喜歡幫別人拍照", "다른 사람의 사진을 찍어 주는 걸 좋아해요"], ["喜歡被拍照", "사진 찍히는 걸 좋아해요"]], "perform": [["喜歡唱歌", "노래하는 걸 좋아해요"], ["喜歡跳舞", "춤추는 걸 좋아해요"]], "screen": [["喜歡看電影", "영화 보는 걸 좋아해요"], ["喜歡看影集", "드라마 보는 걸 좋아해요"]], "animation": [["喜歡看動畫", "애니메이션 보는 걸 좋아해요"], ["喜歡看真人戲劇", "실사 드라마 보는 걸 좋아해요"]], "activity": [["喜歡運動", "운동하는 걸 좋아해요"], ["喜歡打電動", "게임하는 걸 좋아해요"]], "planning": [["出門前喜歡先計畫", "외출 전에 계획 세우는 걸 좋아해요"], ["喜歡想到就出發", "생각나면 바로 떠나는 걸 좋아해요"]], "punctual": [["習慣提早到", "약속 시간보다 일찍 도착하는 편이에요"], ["習慣準時到", "약속 시간에 맞춰 도착하는 편이에요"]], "homework": [["功課喜歡先做完", "숙제를 미리 끝내는 편이에요"], ["功課習慣最後一刻才做", "숙제를 마지막 순간에 하는 편이에요"]], "money": [["喜歡把錢存起來", "돈을 저축하는 걸 좋아해요"], ["喜歡把錢花在喜歡的東西上", "좋아하는 것에 돈을 쓰는 걸 좋아해요"]], "attraction": [["喜歡去遊樂園", "놀이공원에 가는 걸 좋아해요"], ["喜歡去水族館", "수족관에 가는 걸 좋아해요"]], "timetravel": [["想回到過去", "과거로 가 보고 싶어요"], ["想前往未來", "미래로 가 보고 싶어요"]]};
     const answer = key === "A" ? q.a : q.b;
     const label = descriptions[q.id] && descriptions[q.id][key === "A" ? 0 : 1];
     return { ...answer, zh: label ? label[0] : (q.zh ? q.zh + "：" + answer.zh : answer.zh), ko: label ? label[1] : (q.ko ? q.ko + ": " + answer.ko : answer.ko) };
@@ -3775,7 +3917,7 @@ function startRoom() {
     const col = k => { const o = k === "A" ? q.a : q.b, list = listOf(k); return `<section class="answer-result ${k}"><div class="answer-result-heading"><span class="result-emoji">${esc(o.e)}</span>${tri(o)}<span class="result-count">${list.length}<small>人 · 명</small></span></div>${list.length ? chipsFor(list) : `<div class="result-empty">${tri({zh:"這題沒有人選這個",ko:"이번에는 아무도 고르지 않았어요"})}</div>`}</section>`; };
     const discoveries = matchDiscoveries();
     const last = st.qi + 1 >= st.total;
-    app.innerHTML = `<div class="wrap reveal-layout">${header()}<div class="reveal-content"><div class="card reveal-question"><div class="completion-heading"><span class="completion-icon">✓</span><div><div class="qhead">${st.qi + 1} / ${st.total}</div><h1>${tri({zh:"這題完成！",ko:"이번 문제 완료!"})}</h1></div></div><div class="completed-question">${tri(q)}</div>${discoveries.notice}<div class="answer-results">${col("A")}${col("B")}</div></div>${discoveries.milestones}</div>${scoreCards()}<div class="card discussion">${leadBar(`<button class="btn teal" data-act="next">${last ? "查看交流紀錄 · 기록 보기" : "下一題 ▶ · 다음 문제"}</button>${last ? "" : '<button class="btn ghost sm" data-act="finish">結束並查看交流紀錄 · 마치기</button>'}`)}${waitLeader({zh:"等待組長按下一題。", ko:"조장이 곧 다음 문제를 시작해요."})}</div></div>`;
+    app.innerHTML = `<div class="wrap reveal-layout">${header()}<div class="reveal-content"><div class="card reveal-question"><div class="completion-heading"><span class="completion-icon">✓</span><div><div class="qhead">${st.qi + 1} / ${st.total}</div><h1>${tri({zh:"這題完成！",ko:"이번 문제 완료!"})}</h1></div></div><div class="completed-question">${tri(q.ask)}</div>${discoveries.notice}<div class="answer-results">${col("A")}${col("B")}</div></div>${discoveries.milestones}</div>${scoreCards()}<div class="card discussion">${leadBar(`<button class="btn teal" data-act="next">${last ? "查看交流紀錄 · 기록 보기" : "下一題 ▶ · 다음 문제"}</button>${last ? "" : '<button class="btn ghost sm" data-act="finish">結束並查看交流紀錄 · 마치기</button>'}`)}${waitLeader({zh:"等待組長按下一題。", ko:"조장이 곧 다음 문제를 시작해요."})}</div></div>`;
   }
   function personalRanking(state, selfId) {
     const valid = a => a === "A" || a === "B";
@@ -3830,7 +3972,7 @@ function startLanding() {
   };
   function render() {
     app.innerHTML = `<div class="wrap">
-      <div class="topbar"><span class="landing-brand"><strong>默契二選一</strong><span class="brand-version">test 33</span><span class="brand-ko" lang="ko">텔레파시 둘 중 하나</span></span><span class="conn"><span class="dot ${conn}"></span></span></div>
+      <div class="topbar"><span class="landing-brand"><strong>默契二選一</strong><span class="brand-version">test 34</span><span class="brand-ko" lang="ko">텔레파시 밸런스 게임</span></span><span class="conn"><span class="dot ${conn}"></span></span></div>
       <div class="card">
         <h1 class="room-choice-title">${tri({zh:"選擇你的房間", ko:"방을 선택하세요"}, "inline")}</h1>
       </div>
