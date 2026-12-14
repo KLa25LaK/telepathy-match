@@ -79,6 +79,11 @@ body.dual-pane .action-stack{margin-top:8px}
 body.dual-pane .leadbar{margin-top:8px;padding-top:8px;gap:6px}
 body.dual-pane .btn{min-height:38px;padding:8px 12px;font-size:14px}
 body.dual-pane .stats-scroll{max-height:calc(100dvh - 255px)}
+body.dual-pane .done-hero{padding:10px 12px;gap:10px}
+body.dual-pane .done-hero-icon{font-size:30px}
+body.dual-pane .done-hero h1{font-size:18px}
+body.dual-pane .status-split{gap:8px}
+body.dual-pane .status-box{padding:10px 11px;min-height:76px}
 
 /* floating ambient hearts & sparkles */
 .bg-fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
@@ -392,6 +397,30 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 .qdot.cur{background:linear-gradient(135deg,var(--rose),var(--lav));border-color:transparent;color:#fff;transform:scale(1.1);box-shadow:0 3px 8px rgba(214,82,148,.3)}
 .submit-banner{margin-top:10px;padding:11px 13px;border-radius:16px;background:linear-gradient(135deg,#e9fbf3,#fff3f8);border:1.5px solid #a9e5c9;text-align:center}
 
+/* post-quiz completion status board */
+.done-status-card{display:flex;flex-direction:column;gap:12px}
+.done-hero{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#fff5fa,#f5efff);border:1.5px solid #f4cde1}
+.done-hero.all-done{background:linear-gradient(135deg,#e7fbf2 0%,#fff4df 55%,#ffe8f3 100%);border-color:#9fe0c0;box-shadow:0 8px 22px rgba(51,157,115,.14)}
+.done-hero-icon{font-size:38px;line-height:1;flex:none}
+.done-hero-body{flex:1;min-width:0}
+.done-hero h1{font-size:21px;margin:0 0 3px}
+.done-hero.all-done h1{color:#1b6849}
+.done-prog-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:12px;font-weight:800;color:#8e4170}
+.done-hero.all-done .done-prog-row{color:#1d6b4b}
+.status-split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.status-box{border-radius:16px;padding:12px 13px;border:1.5px solid var(--line);display:flex;flex-direction:column;gap:8px;min-height:94px}
+.status-box.done-box{background:linear-gradient(155deg,#edfcf5,#f7fffb);border-color:#b2e6cc}
+.status-box.wait-box{background:linear-gradient(155deg,#fff8ef,#fff3f8);border-color:#f6d4bc}
+.status-box.wait-box.cleared{background:linear-gradient(155deg,#fff9e8,#fff2f8);border-color:#f4d08c;align-items:center;justify-content:center;text-align:center}
+.status-box-head{font-size:12px;font-weight:850;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.status-box.done-box .status-box-head{color:var(--ok-ink)}
+.status-box.wait-box .status-box-head{color:#a1522b}
+.cleared-badge{font-size:13px;font-weight:850;color:#9b4a16;background:rgba(255,255,255,.88);border:1.5px solid #f5cf86;border-radius:999px;padding:6px 13px;box-shadow:0 3px 10px rgba(245,174,66,.16)}
+.next-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:480px){
+  .status-split,.next-actions{grid-template-columns:1fr}
+}
+
 /* stats stage (tabbed single-screen card with always-visible CTA) */
 .stats-card{display:flex;flex-direction:column;gap:10px}
 .stats-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -571,8 +600,7 @@ safe-buffer/index.js:
   (*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE *)
 */
 </script>
-<script>
-"use strict";
+<script>"use strict";
 /* ================= 20 fixed topics + 120 4-language (zh/en/ko/ja) follow-up questions ================= */
 const BANK = [
   {
@@ -1814,14 +1842,26 @@ const I18N = {
     removeBtn: "移出",
     removeConfirm: "確定要移出這位同學嗎？",
     soloConfirm: "目前只有你一個人，確定要開始測驗嗎？",
-    quizSubmittedTitle: "你已經交卷了！",
-    quizSubmittedSub: "心跳加速中…等其他同學填完就會自動揭曉默契統計！",
+    quizSubmittedTitle: "你已經答完 20 題了！",
+    quizSubmittedSub: "即時查看誰已答完、誰還在作答，全員答完後即可進入下一關！",
+    allSubmittedTitle: "全員都答完了！",
+    allSubmittedSub: "太棒了！大家都完成了 20 題測驗，現在可以查看默契統計或進入羅盤問答囉！",
+    doneGroupTitle: n => `✅ 已答完 (${n} 人)`,
+    pendingGroupTitle: n => `⏳ 還沒答完 (${n} 人)`,
+    allClearedBadge: "✨ 全員完成・無人未答！",
+    goStatsBtn: "💘 查看默契統計",
+    goRouletteDirectBtn: "🎡 直接進入羅盤問答",
+    waitNextStageAllDone: "🎉 全員都答完了！等待組長前往下一關（默契統計／羅盤問答）…",
+    waitOthersQuiz: "等待其他同學完成 20 題測驗…",
+    leaderSkipHint: "👑 組長可不等未完成同學，提前進入下一關：",
     submitStatus: "交卷進度",
-    submittedCount: (d, t) => `${d} / ${t} 人已交卷`,
-    statusDone: "✓ 已交卷",
-    statusFilling: "填寫中",
-    forceStats: n => `不等待，直接看統計 (${n}人)`,
-    forceStatsConfirm: n => `目前有 ${n} 人已交卷，確定直接進入默契統計嗎？`,
+    submittedCount: (d, t) => `${d} / ${t} 人已答完`,
+    statusDone: "✓ 已答完",
+    statusFilling: "作答中",
+    forceStats: n => `提前看默契統計 (${n}人)`,
+    forceStatsConfirm: n => `目前有 ${n} 人已答完，確定不等其他同學、直接進入默契統計嗎？`,
+    forceRoulette: n => `提前進羅盤問答 (${n}人)`,
+    forceRouletteConfirm: n => `目前有 ${n} 人已答完，確定不等其他同學、直接進入羅盤問答嗎？`,
     noSubmissionYet: "目前還沒有人交卷",
     quizLabel: "心動測驗",
     answeredProgress: (a, t) => `已完成 ${a}/${t}`,
@@ -1998,14 +2038,26 @@ const I18N = {
     removeBtn: "Remove",
     removeConfirm: "Remove this player from the room?",
     soloConfirm: "You are currently alone. Start the quiz anyway?",
-    quizSubmittedTitle: "Submitted!",
-    quizSubmittedSub: "Exciting! Compatibility results will reveal automatically once everyone finishes.",
+    quizSubmittedTitle: "All 20 Questions Submitted!",
+    quizSubmittedSub: "See who has finished and who is still answering—once everyone is done, head to the next stage!",
+    allSubmittedTitle: "Everyone Has Finished!",
+    allSubmittedSub: "Awesome! All teammates completed the 20-question quiz. Check compatibility stats or jump straight into the Roulette Q&A!",
+    doneGroupTitle: n => `✅ Finished (${n})`,
+    pendingGroupTitle: n => `⏳ Still Answering (${n})`,
+    allClearedBadge: "✨ Everyone Done — 0 Left!",
+    goStatsBtn: "💘 View Match Stats",
+    goRouletteDirectBtn: "🎡 Go to Roulette Q&A",
+    waitNextStageAllDone: "🎉 Everyone is done! Waiting for the leader to start the next stage…",
+    waitOthersQuiz: "Waiting for remaining teammates to finish…",
+    leaderSkipHint: "👑 Leader can move on early without waiting:",
     submitStatus: "Submission Status",
-    submittedCount: (d, t) => `${d} / ${t} submitted`,
+    submittedCount: (d, t) => `${d} / ${t} finished`,
     statusDone: "✓ Done",
     statusFilling: "Answering",
-    forceStats: n => `Show Stats Now (${n} done)`,
-    forceStatsConfirm: n => `${n} player(s) have submitted. Jump straight to compatibility stats?`,
+    forceStats: n => `Stats Early (${n} done)`,
+    forceStatsConfirm: n => `${n} player(s) have finished. Skip waiting and view compatibility stats now?`,
+    forceRoulette: n => `Roulette Early (${n} done)`,
+    forceRouletteConfirm: n => `${n} player(s) have finished. Skip waiting and go straight to Roulette Q&A?`,
     noSubmissionYet: "No one has submitted yet",
     quizLabel: "Match Quiz",
     answeredProgress: (a, t) => `${a}/${t} done`,
@@ -2181,14 +2233,26 @@ const I18N = {
     removeBtn: "내보내기",
     removeConfirm: "이 친구를 방에서 내보낼까요?",
     soloConfirm: "지금은 혼자예요. 그래도 테스트를 시작할까요?",
-    quizSubmittedTitle: "제출 완료했어요!",
-    quizSubmittedSub: "두근두근! 다른 친구들이 모두 제출하면 텔레파시 통계가 자동으로 열려요!",
+    quizSubmittedTitle: "20문제 제출 완료!",
+    quizSubmittedSub: "누가 완료했고 누가 작성 중인지 실시간으로 확인해요. 모두 끝나면 다음 단계로 이동할 수 있어요!",
+    allSubmittedTitle: "모두 답변을 완료했어요!",
+    allSubmittedSub: "최고예요! 모둠원 모두가 20문제를 마쳤어요. 텔레파시 통계를 보거나 바로 룰렛 질문으로 넘어가요!",
+    doneGroupTitle: n => `✅ 완료한 친구 (${n}명)`,
+    pendingGroupTitle: n => `⏳ 아직 작성 중 (${n}명)`,
+    allClearedBadge: "✨ 전원 완료! 남은 친구 없음",
+    goStatsBtn: "💘 텔레파시 통계 보기",
+    goRouletteDirectBtn: "🎡 바로 룰렛 질문 시작",
+    waitNextStageAllDone: "🎉 모두 완료했어요! 조장이 다음 단계(통계/룰렛)로 이동하기를 기다리는 중…",
+    waitOthersQuiz: "아직 작성 중인 친구들을 기다리는 중…",
+    leaderSkipHint: "👑 조장은 기다리지 않고 먼저 다음 단계로 갈 수 있어요:",
     submitStatus: "제출 현황",
-    submittedCount: (d, t) => `${d} / ${t}명 제출 완료`,
+    submittedCount: (d, t) => `${d} / ${t}명 완료`,
     statusDone: "✓ 완료",
     statusFilling: "작성 중",
-    forceStats: n => `바로 통계 보기 (${n}명)`,
-    forceStatsConfirm: n => `현재 ${n}명이 제출했어요. 바로 통계를 볼까요?`,
+    forceStats: n => `먼저 통계 보기 (${n}명)`,
+    forceStatsConfirm: n => `현재 ${n}명이 완료했어요. 기다리지 않고 바로 통계를 볼까요?`,
+    forceRoulette: n => `먼저 룰렛 가기 (${n}명)`,
+    forceRouletteConfirm: n => `현재 ${n}명이 완료했어요. 기다리지 않고 바로 룰렛 질문으로 갈까요?`,
     noSubmissionYet: "아직 제출한 친구가 없어요",
     quizLabel: "밸런스 테스트",
     answeredProgress: (a, t) => `${a}/${t} 완료`,
@@ -2364,14 +2428,26 @@ const I18N = {
     removeBtn: "退出させる",
     removeConfirm: "このメンバーをルームから退出させますか？",
     soloConfirm: "現在1人だけです。このままスタートしますか？",
-    quizSubmittedTitle: "提出完了！",
-    quizSubmittedSub: "ドキドキ…みんなが提出すると自動で相性スコアが発表されます！",
+    quizSubmittedTitle: "20問すべて回答完了！",
+    quizSubmittedSub: "回答済み・回答中のメンバーをリアルタイムで確認できます。全員終わったら次のステージへ進みましょう！",
+    allSubmittedTitle: "全員回答完了しました！",
+    allSubmittedSub: "ばっちり！メンバー全員が20問を完了しました。相性スコアを見るか、そのままルーレット質問へ進みましょう！",
+    doneGroupTitle: n => `✅ 回答済み (${n}人)`,
+    pendingGroupTitle: n => `⏳ まだ回答中 (${n}人)`,
+    allClearedBadge: "✨ 全員完了・未回答なし！",
+    goStatsBtn: "💘 相性スコアを見る",
+    goRouletteDirectBtn: "🎡 そのままルーレットへ",
+    waitNextStageAllDone: "🎉 全員完了しました！リーダーが次のステージへ進むのを待っています…",
+    waitOthersQuiz: "他のメンバーが20問を終えるのを待っています…",
+    leaderSkipHint: "👑 リーダーは待たずに次のステージへ進めます：",
     submitStatus: "提出状況",
-    submittedCount: (d, t) => `${d} / ${t}人 提出済み`,
+    submittedCount: (d, t) => `${d} / ${t}人 回答済み`,
     statusDone: "✓ 完了",
     statusFilling: "回答中",
-    forceStats: n => `待たずに結果を見る (${n}人)`,
-    forceStatsConfirm: n => `現在${n}人が提出済みです。このまま結果発表に進みますか？`,
+    forceStats: n => `先に結果を見る (${n}人)`,
+    forceStatsConfirm: n => `現在${n}人が回答済みです。待たずに相性スコアへ進みますか？`,
+    forceRoulette: n => `先にルーレットへ (${n}人)`,
+    forceRouletteConfirm: n => `現在${n}人が回答済みです。待たずにルーレット質問へ進みますか？`,
     noSubmissionYet: "まだ誰も提出していません",
     quizLabel: "ときめき二択",
     answeredProgress: (a, t) => `${a}/${t} 完了`,
@@ -2706,6 +2782,17 @@ function baseQuery(extra = {}) {
 }
 const landingURL = () => baseQuery();
 const switchBrokerURL = b => { const p = new URLSearchParams(location.search); p.set("b", b); return location.pathname + "?" + p.toString(); };
+function roomShareQuery(rId) {
+  const p = new URLSearchParams();
+  if (params.get("b")) p.set("b", params.get("b"));
+  if (params.get("s")) p.set("s", params.get("s"));
+  p.set("r", rId);
+  return "?" + p.toString();
+}
+function roomShareLink(rId) {
+  if (location.protocol === "http:" || location.protocol === "https:") return new URL(baseQuery({ r: rId }), location.href).href;
+  return roomShareQuery(rId);
+}
 
 function sanitizeRoomList(raw) {
   if (!Array.isArray(raw)) return DEFAULT_ROOMS.slice();
@@ -2725,6 +2812,51 @@ function sanitizeRoomList(raw) {
     });
   }
   return out;
+}
+
+function unpackRoomConfig(raw) {
+  if (Array.isArray(raw)) return { rev: 0, rooms: sanitizeRoomList(raw) };
+  if (raw && typeof raw === "object" && Array.isArray(raw.rooms)) {
+    return { rev: Number(raw.rev) || 0, rooms: sanitizeRoomList(raw.rooms) };
+  }
+  return { rev: 0, rooms: DEFAULT_ROOMS.slice() };
+}
+function loadRoomConfig() {
+  return unpackRoomConfig(LS.get(CFG_CACHE_KEY, null));
+}
+function storeRoomConfig(rev, rooms) {
+  LS.set(CFG_CACHE_KEY, { v: 1, rev, rooms });
+}
+function packRoomConfig(rev, rooms) {
+  return JSON.stringify({ v: 1, rev, rooms });
+}
+function cachedEpoch(rId) {
+  const v = LS.get(EP_CACHE_KEY(rId), null);
+  return v ? String(v) : "";
+}
+function roomEpochTopics(rId, e, withState) {
+  const b = `${TOP(S, rId)}/e${e}`;
+  return withState ? [`${b}/leader`, `${b}/state`, `${b}/on/+`] : [`${b}/leader`, `${b}/on/+`];
+}
+function copyText(text) {
+  const fallback = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).then(() => true, fallback);
+  }
+  return Promise.resolve(fallback());
 }
 
 function promptPassword2026(title, subtitle, onSuccess) {
@@ -2931,10 +3063,15 @@ function startRoom(rawRoomId) {
   if (DUAL) document.body.classList.add("dual-pane");
   if (AUTO_LANG) uiLang = AUTO_LANG;
 
-  const cachedRooms = sanitizeRoomList(LS.get(CFG_CACHE_KEY, DEFAULT_ROOMS));
+  const bootCfg = loadRoomConfig();
+  let liveRooms = bootCfg.rooms;
+  let cfgRevSeen = bootCfg.rev;
+  let cfgReady = false;
+  let pendingDelete = false;
+  let roomWasListed = liveRooms.some(r => r.id === ROOM_ID);
   let roomMeta = TESTR
     ? (TEST_ROOMS.find(x => x.id === ROOM_ID) || { id: ROOM_ID, name: "測試房", en: "Test Room", ko: "테스트 방", ja: "テスト部屋" })
-    : (cachedRooms.find(x => x.id === ROOM_ID) || { id: ROOM_ID, name: `第 ${ROOM_ID} 組`, en: `Group ${ROOM_ID}`, ko: `${ROOM_ID}모둠`, ja: `グループ ${ROOM_ID}` });
+    : (liveRooms.find(x => x.id === ROOM_ID) || { id: ROOM_ID, name: `第 ${ROOM_ID} 組`, en: `Group ${ROOM_ID}`, ko: `${ROOM_ID}모둠`, ja: `グループ ${ROOM_ID}` });
 
   // Optimistic epoch from localStorage cache -> 0ms instant boot, zero second connection!
   let EP = LS.get(EP_CACHE_KEY(ROOM_ID), "0") || "0";
@@ -2966,7 +3103,7 @@ function startRoom(rawRoomId) {
   let openKeys = new Set();
   let statsModalOpen = false;
   let spinning = false, pendingRender = false, animatedSpinSeq = -1, wheelAngle = 0, wheelRaf = null;
-  let lastRenderedStep = "", celebratedStatsG = -1;
+  let lastRenderedStep = "", celebratedStatsG = -1, celebratedAllDoneG = -1;
   const app = $("#app");
 
   const ids = () => LS.get(IDS, []);
@@ -3074,9 +3211,17 @@ function startRoom(rawRoomId) {
         const subs = [RTOP(ROOM_ID), `${base}/state`, `${base}/leader`, `${base}/on/+`];
         if (!TESTR) subs.push(CFG_TOP);
         if (isLeader) subs.push(`${base}/p/+`, `${base}/cmd`);
-        c.subscribe(subs, { qos: 1 });
-        // Mark epoch confirmed quickly if no retained reset arrives
-        setTimeout(() => { epochConfirmed = true; }, 320);
+        // Mark epoch confirmed only after the broker acknowledged the subscription
+        // (retained reset is delivered right after SUBACK), plus a short grace period,
+        // so slow networks don't mistake the retained reset for a live teacher reset.
+        c.subscribe(subs, { qos: 1 }, () => {
+          setTimeout(() => { if (!dead) epochConfirmed = true; }, 600);
+        });
+        setTimeout(() => {
+          if (dead || cfgReady) return;
+          cfgReady = true;
+          syncListed();
+        }, 1500);
         if (me) {
           publishMe();
           if (isLeader) claimTopic();
@@ -3100,12 +3245,7 @@ function startRoom(rawRoomId) {
   function onMessage(t, m) {
     if (t === RTOP(ROOM_ID)) return onReset(m);
     if (t === CFG_TOP) {
-      try {
-        const list = sanitizeRoomList(JSON.parse(m));
-        LS.set(CFG_CACHE_KEY, list);
-        const found = list.find(x => x.id === ROOM_ID);
-        if (found) { roomMeta = found; requestRender(); }
-      } catch (e) {}
+      try { applyRoomConfig(JSON.parse(m)); } catch (e) {}
       return;
     }
     if (dead || !t.startsWith(base + "/")) return;
@@ -3173,11 +3313,49 @@ function startRoom(rawRoomId) {
     }
   }
 
+  function kickDeleted() {
+    if (dead || TESTR || DUAL) return;
+    dead = true;
+    isLeader = false;
+    clearTimeout(pubTimer);
+    clearTimeout(autoStatsTimer);
+    clearTimeout(claimTimer);
+    try { if (client) client.end(true); } catch (e) {}
+    alert(T().deletedAlert);
+    location.href = landingURL();
+  }
+  function syncListed() {
+    const listed = liveRooms.some(r => r.id === ROOM_ID);
+    const removed = roomWasListed && !listed;
+    roomWasListed = listed;
+    if (TESTR || DUAL) return;
+    if (removed || (pendingDelete && !listed)) kickDeleted();
+    else if (pendingDelete && listed) pendingDelete = false;
+  }
+  function applyRoomConfig(raw) {
+    const pack = unpackRoomConfig(raw);
+    cfgReady = true;
+    if (pack.rev < cfgRevSeen) { syncListed(); return; }
+    cfgRevSeen = pack.rev;
+    liveRooms = pack.rooms;
+    storeRoomConfig(cfgRevSeen, liveRooms);
+    const found = liveRooms.find(x => x.id === ROOM_ID);
+    if (found) roomMeta = found;
+    syncListed();
+    if (!dead) requestRender();
+  }
   function onReset(m) {
     let R = null; try { R = JSON.parse(m); } catch (e) {}
-    const id = R && R.id ? R.id : "0";
-    if (dead || id === EP) { epochConfirmed = true; return; }
-    // If initial retained reset arrives on boot before user interacted, switch seamlessly in-place!
+    const id = R && R.id ? String(R.id) : "0";
+    if (dead) return;
+    if (R && R.action === "deleted" && !TESTR && !DUAL) {
+      if (epochConfirmed) { kickDeleted(); return; }
+      pendingDelete = true;
+      if (cfgReady) syncListed();
+      return;
+    }
+    if (id === EP) { epochConfirmed = true; return; }
+    // Retained reset on boot switches epoch in place. A later reset reloads the room.
     if (!epochConfirmed) {
       epochConfirmed = true;
       switchEpochInPlace(id);
@@ -3186,11 +3364,6 @@ function startRoom(rawRoomId) {
     LS.set(EP_CACHE_KEY(ROOM_ID), id);
     dead = true; isLeader = false; clearTimeout(pubTimer); clearTimeout(autoStatsTimer); clearTimeout(claimTimer);
     try { client.end(true); } catch (e) {}
-    if (R && R.action === "deleted" && !DUAL) {
-      alert(T().deletedAlert);
-      location.href = landingURL();
-      return;
-    }
     if (DUAL) { location.reload(); return; }
     alert(T().resetAlert);
     location.reload();
@@ -3280,18 +3453,10 @@ function startRoom(rawRoomId) {
   }
 
   function checkAutoStats() {
-    if (!isLeader || L.phase !== "quiz") return;
-    const act = active();
-    if (!act.length) return;
-    if (act.every(pid => !!L.submissions[pid])) {
-      clearTimeout(autoStatsTimer);
-      autoStatsTimer = setTimeout(() => {
-        if (isLeader && L.phase === "quiz" && active().every(pid => !!L.submissions[pid])) {
-          L.phase = "stats";
-          schedulePub(0);
-        }
-      }, 500);
-    }
+    // Keep everyone on the completion status dashboard when all finish so they can clearly see
+    // who finished, who is left, "Everyone finished!", and click to go to Stats or Roulette.
+    clearTimeout(autoStatsTimer);
+    autoStatsTimer = null;
   }
 
   function buildState() {
@@ -3379,6 +3544,21 @@ function startRoom(rawRoomId) {
       for (const pid in P) intake(pid);
       schedulePub(0);
     },
+    goStats() {
+      if (!isLeader || L.phase !== "quiz") return;
+      if (!submittedActive().length) { toast(T().noSubmissionYet); return; }
+      clearTimeout(autoStatsTimer);
+      L.phase = "stats";
+      schedulePub(0);
+    },
+    goRouletteDirect() {
+      if (!isLeader || L.phase !== "quiz") return;
+      if (!submittedActive().length) { toast(T().noSubmissionYet); return; }
+      clearTimeout(autoStatsTimer);
+      L.phase = "roulette";
+      L.turn = null; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null;
+      schedulePub(0);
+    },
     forceStats() {
       if (!isLeader || L.phase !== "quiz") return;
       const done = submittedActive().length;
@@ -3386,6 +3566,16 @@ function startRoom(rawRoomId) {
       if (!confirm(T().forceStatsConfirm(done))) return;
       clearTimeout(autoStatsTimer);
       L.phase = "stats";
+      schedulePub(0);
+    },
+    forceRoulette() {
+      if (!isLeader || L.phase !== "quiz") return;
+      const done = submittedActive().length;
+      if (!done) { toast(T().noSubmissionYet); return; }
+      if (!confirm(T().forceRouletteConfirm(done))) return;
+      clearTimeout(autoStatsTimer);
+      L.phase = "roulette";
+      L.turn = null; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null;
       schedulePub(0);
     },
     startRoulette() {
@@ -3939,14 +4129,86 @@ function startRoom(rawRoomId) {
     const t = T();
     const sub = mySubmitted();
     if (sub) {
-      app.innerHTML = `<div class="wrap">${header()}
-        <div class="card center">
-          <div style="font-size:48px;margin-bottom:6px">💌</div>
-          <h1>${esc(t.quizSubmittedTitle)}</h1>
-          <p class="small muted">${esc(t.quizSubmittedSub)}</p>
+      const r = roster();
+      const subs = (st && st.submissions) || {};
+      const prog = (st && st.progress) || {};
+      const isSub = pid => !!subs[pid] || (me && pid === me.pid && !!sub);
+      const doneList = r.filter(([pid]) => isSub(pid));
+      const pendingList = r.filter(([pid]) => !isSub(pid));
+      const allDoneGroup = r.length > 0 && pendingList.length === 0;
+      const pctAll = r.length ? Math.round((doneList.length / r.length) * 100) : 100;
+
+      if (allDoneGroup && celebratedAllDoneG !== st.g) {
+        celebratedAllDoneG = st.g;
+        setTimeout(() => spawnHearts(18), 100);
+      }
+
+      const doneChipsHtml = doneList.length
+        ? chipsFor(doneList, () => ({ cls: "done", suffix: ` <span class="badge-mini">✓</span>` }))
+        : `<div class="xs muted">—</div>`;
+      const pendingChipsHtml = pendingList.length
+        ? chipsFor(pendingList, pid => {
+            const n = (me && pid === me.pid) ? Object.keys(myDraft()).length : (prog[pid] || 0);
+            return { cls: "", suffix: ` <span class="badge-mini muted">${n}/${ALL_QIDS.length}</span>` };
+          })
+        : `<div class="cleared-badge">${esc(t.allClearedBadge)}</div>`;
+
+      let actionHtml = "";
+      if (allDoneGroup) {
+        actionHtml = isLeader
+          ? `<div class="leadbar" style="margin-top:2px;padding-top:10px">
+              <div class="next-actions">
+                <button type="button" class="btn block" data-act="goStats">${esc(t.goStatsBtn)}</button>
+                <button type="button" class="btn pink block" data-act="goRouletteDirect">${esc(t.goRouletteDirectBtn)}</button>
+              </div>
+            </div>`
+          : (!leaderOnline()
+              ? waitLeader(t.waitNextStageAllDone)
+              : `<div class="waiting" style="padding:8px 4px"><span class="spinner"></span><span>${esc(t.waitNextStageAllDone)}</span></div>`);
+      } else {
+        actionHtml = isLeader
+          ? `<div class="leadbar" style="margin-top:2px;padding-top:10px">
+              <div class="who">${esc(t.leaderSkipHint)}</div>
+              <div class="lead-row">
+                <button type="button" class="btn ghost sm" data-act="forceStats">${esc(t.forceStats(doneList.length))}</button>
+                <button type="button" class="btn ghost sm" data-act="forceRoulette">${esc(t.forceRoulette(doneList.length))}</button>
+              </div>
+            </div>`
+          : (!leaderOnline()
+              ? waitLeader(t.waitOthersQuiz)
+              : `<div class="waiting" style="padding:8px 4px"><span class="spinner"></span><span>${esc(t.waitOthersQuiz)}</span></div>`);
+      }
+
+      app.innerHTML = `<div class="wrap fit-game">${header()}
+        <div class="game-main">
+        <div class="card done-status-card">
+          <div class="done-hero ${allDoneGroup ? "all-done" : ""}">
+            <div class="done-hero-icon">${allDoneGroup ? "🎉" : "💌"}</div>
+            <div class="done-hero-body">
+              <h1>${esc(allDoneGroup ? t.allSubmittedTitle : t.quizSubmittedTitle)}</h1>
+              <p class="xs muted" style="margin:0">${esc(allDoneGroup ? t.allSubmittedSub : t.quizSubmittedSub)}</p>
+              <div class="done-prog-row">
+                <span>${esc(t.submitStatus)}</span>
+                <span>${esc(t.submittedCount(doneList.length, r.length))}</span>
+              </div>
+              <div class="pbar" style="margin-top:5px"><i style="width:${pctAll}%"></i></div>
+            </div>
+          </div>
+
+          <div class="status-split">
+            <div class="status-box done-box">
+              <div class="status-box-head"><span>${esc(t.doneGroupTitle(doneList.length))}</span></div>
+              ${doneChipsHtml}
+            </div>
+            <div class="status-box wait-box ${allDoneGroup ? "cleared" : ""}">
+              ${pendingList.length ? `<div class="status-box-head"><span>${esc(t.pendingGroupTitle(pendingList.length))}</span></div>` : ""}
+              ${pendingChipsHtml}
+            </div>
+          </div>
+
+          ${actionHtml}
         </div>
-        <div class="card quiz-tracker" id="quizTracker">${quizTrackerHtml()}</div>
-        ${!isLeader && !leaderOnline() ? waitLeader(t.syncingRoom) : ""}
+        </div>
       </div>`;
       return;
     }
@@ -4416,14 +4678,25 @@ function startTestHub() {
     });
   }
 
-  function setEp(rId, e) {
+  function setEp(rId, e, persist = true) {
     if (ep[rId] === e) return;
-    if (ep[rId] !== undefined && client) client.unsubscribe([`${TOP(S, rId)}/e${ep[rId]}/leader`, `${TOP(S, rId)}/e${ep[rId]}/on/+`]);
+    if (ep[rId] !== undefined && client) {
+      try { client.unsubscribe(roomEpochTopics(rId, ep[rId], false)); } catch (err) {}
+    }
     ep[rId] = e;
-    LS.set(EP_CACHE_KEY(rId), e);
+    if (persist) LS.set(EP_CACHE_KEY(rId), e);
     info[rId] = { lead: null, on: {} };
-    if (client && client.connected) client.subscribe([`${TOP(S, rId)}/e${e}/leader`, `${TOP(S, rId)}/e${e}/on/+`], { qos: 1 });
+    if (client && client.connected) client.subscribe(roomEpochTopics(rId, e, false), { qos: 1 });
     later();
+  }
+  function watchEpoch(rId) {
+    if (ep[rId] !== undefined) {
+      client.subscribe(roomEpochTopics(rId, ep[rId], false), { qos: 1 });
+      return;
+    }
+    const cached = cachedEpoch(rId);
+    if (cached) setEp(rId, cached, false);
+    else setTimeout(() => { if (ep[rId] === undefined) setEp(rId, "0", false); }, 1200);
   }
 
   render();
@@ -4434,8 +4707,7 @@ function startTestHub() {
     onConnect: c => {
       for (const r of TEST_ROOMS) {
         c.subscribe(RTOP(r.id), { qos: 1 });
-        if (ep[r.id] !== undefined) c.subscribe([`${TOP(S, r.id)}/e${ep[r.id]}/leader`, `${TOP(S, r.id)}/e${ep[r.id]}/on/+`], { qos: 1 });
-        else setTimeout(() => { if (ep[r.id] === undefined) setEp(r.id, "0"); }, 600);
+        watchEpoch(r.id);
       }
     },
     onMessage: (tp, m) => {
@@ -4544,53 +4816,92 @@ function startDualView(initialTr) {
    ====================================================================== */
 function startAdmin() {
   const app = $("#app");
-  let rooms = sanitizeRoomList(LS.get(CFG_CACHE_KEY, DEFAULT_ROOMS));
+  const bootCfg = loadRoomConfig();
+  let rooms = bootCfg.rooms;
+  let cfgRev = bootCfg.rev;
   const info = {}, ep = {};
   let conn = "re", client = null;
+  let timer = null;
+  let viewSig = "";
+  function later() { clearTimeout(timer); timer = setTimeout(render, 180); }
 
   function ensureTracked(rId) {
     if (!info[rId]) info[rId] = { lead: null, on: {}, phase: null };
-    if (client && client.connected) {
-      client.subscribe(RTOP(rId), { qos: 1 });
-      if (ep[rId] !== undefined) {
-        client.subscribe([`${TOP(S, rId)}/e${ep[rId]}/leader`, `${TOP(S, rId)}/e${ep[rId]}/state`, `${TOP(S, rId)}/e${ep[rId]}/on/+`], { qos: 1 });
-      } else {
-        setTimeout(() => { if (ep[rId] === undefined) setEp(rId, "0"); }, 600);
-      }
+    if (!client || !client.connected) return;
+    client.subscribe(RTOP(rId), { qos: 1 });
+    if (ep[rId] !== undefined) client.subscribe(roomEpochTopics(rId, ep[rId], true), { qos: 1 });
+    else {
+      const cached = cachedEpoch(rId);
+      if (cached) setEp(rId, cached, false);
+      else setTimeout(() => { if (ep[rId] === undefined) setEp(rId, "0", false); }, 1200);
     }
   }
-  function setEp(rId, e) {
+  function setEp(rId, e, persist = true) {
     if (ep[rId] === e) return;
     if (ep[rId] !== undefined && client) {
-      client.unsubscribe([`${TOP(S, rId)}/e${ep[rId]}/leader`, `${TOP(S, rId)}/e${ep[rId]}/state`, `${TOP(S, rId)}/e${ep[rId]}/on/+`]);
+      try { client.unsubscribe(roomEpochTopics(rId, ep[rId], true)); } catch (err) {}
     }
     ep[rId] = e;
-    LS.set(EP_CACHE_KEY(rId), e);
+    if (persist) LS.set(EP_CACHE_KEY(rId), e);
     info[rId] = { lead: null, on: {}, phase: null };
-    if (client && client.connected) {
-      client.subscribe([`${TOP(S, rId)}/e${e}/leader`, `${TOP(S, rId)}/e${e}/state`, `${TOP(S, rId)}/e${e}/on/+`], { qos: 1 });
-    }
+    if (client && client.connected) client.subscribe(roomEpochTopics(rId, e, true), { qos: 1 });
     later();
   }
+  function publishReset(rId, action) {
+    const newEp = rid(10);
+    client.publish(RTOP(rId), JSON.stringify({ id: newEp, action, t: Date.now() }), { qos: 1, retain: true });
+    if (action === "deleted") {
+      if (ep[rId] !== undefined && client) {
+        try { client.unsubscribe(roomEpochTopics(rId, ep[rId], true)); } catch (err) {}
+      }
+      delete ep[rId];
+      delete info[rId];
+      LS.set(EP_CACHE_KEY(rId), newEp);
+    } else {
+      setEp(rId, newEp, true);
+    }
+  }
   function saveRooms(nextList) {
-    rooms = sanitizeRoomList(nextList);
-    LS.set(CFG_CACHE_KEY, rooms);
-    if (!client || !client.connected) { toast(T().notConnected); return; }
-    client.publish(CFG_TOP, JSON.stringify(rooms), { qos: 1, retain: true });
+    if (!client || !client.connected) { toast(T().notConnected); return false; }
+    const next = sanitizeRoomList(nextList);
+    const prevIds = new Set(rooms.map(r => r.id));
+    const nextIds = new Set(next.map(r => r.id));
+    for (const id of prevIds) if (!nextIds.has(id)) publishReset(id, "deleted");
+    for (const id of nextIds) if (!prevIds.has(id)) publishReset(id, "reset");
+    cfgRev += 1;
+    rooms = next;
+    storeRoomConfig(cfgRev, rooms);
+    client.publish(CFG_TOP, packRoomConfig(cfgRev, rooms), { qos: 1, retain: true });
     rooms.forEach(r => ensureTracked(r.id));
     render();
+    return true;
   }
-  function resetRoomIds(ids, action = "reset") {
-    if (!client || !client.connected) { toast(T().notConnected); return; }
-    ids.forEach(rId => {
-      const newEp = rid(10);
-      client.publish(RTOP(rId), JSON.stringify({ id: newEp, action, t: Date.now() }), { qos: 1, retain: true });
-      setEp(rId, newEp);
-    });
+  function resetRoomIds(ids) {
+    if (!client || !client.connected) { toast(T().notConnected); return false; }
+    ids.forEach(rId => publishReset(rId, "reset"));
+    return true;
   }
 
   function render() {
     const t = T();
+    const prevName = $("#newRoomName");
+    const keepName = prevName ? {
+      v: prevName.value,
+      focused: document.activeElement === prevName,
+      s: prevName.selectionStart,
+      e: prevName.selectionEnd
+    } : null;
+    const sig = JSON.stringify({
+      lang: uiLang, conn, rev: cfgRev,
+      rooms,
+      stat: rooms.map(r => {
+        const I = info[r.id] || {};
+        const on = I.on || {};
+        return [r.id, I.phase || "", Object.keys(on).filter(pid => on[pid]).length, I.lead && on[I.lead.pid] ? I.lead.n : ""];
+      })
+    });
+    if (sig === viewSig && prevName) return;
+    viewSig = sig;
     const nextNum = rooms.reduce((m, r) => Math.max(m, parseInt(r.id, 10) || 0), 0) + 1;
     app.innerHTML = `<div class="wrap wide">
       <div class="topbar">
@@ -4608,6 +4919,7 @@ function startAdmin() {
           <div>
             <h2>${esc(t.addRoomTitle)}</h2>
             <div class="xs muted">${esc(t.adminSub)}</div>
+            ${conn !== "ok" ? `<div class="xs" style="color:var(--rose-deep);margin-top:4px">${esc(t.notConnected)}</div>` : ""}
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button type="button" class="btn ghost xs-btn" data-preset="4">${esc(t.preset4)}</button>
@@ -4633,7 +4945,6 @@ function startAdmin() {
           const I = info[r.id] || { lead: null, on: {}, phase: null };
           const people = Object.keys(I.on).filter(pid => I.on[pid]).length;
           const ldOn = I.lead && I.on[I.lead.pid];
-          const url = new URL(baseQuery({ r: r.id }), location.href).href;
           const pText = t.phases[I.phase] || t.phases.none;
           return `<div class="admin-row">
             <div>
@@ -4642,10 +4953,10 @@ function startAdmin() {
                 <span class="phase-pill">${esc(pText)}</span>
                 <span class="small muted">${ldOn ? `👑 ${esc(I.lead.n)} · ` : ""}👥 ${people}</span>
               </div>
-              <div class="xs muted" style="margin-top:5px;word-break:break-all">${esc(t.directUrl)}<code>?r=${esc(r.id)}</code></div>
+              <div class="xs muted" style="margin-top:5px;word-break:break-all">${esc(t.directUrl)}<code>${esc(roomShareQuery(r.id))}</code></div>
             </div>
             <div class="admin-acts">
-              <button type="button" class="btn ghost xs-btn" data-copy="${esc(url)}">${esc(t.copyLink)}</button>
+              <button type="button" class="btn ghost xs-btn" data-copy-room="${esc(r.id)}">${esc(t.copyLink)}</button>
               <a class="btn ghost xs-btn" href="${esc(baseQuery({ r: r.id }))}" target="_blank">${esc(t.openRoom)}</a>
               <button type="button" class="btn gold xs-btn" data-reset-one="${esc(r.id)}">${esc(t.resetShort)}</button>
               <button type="button" class="btn coral xs-btn" data-del-one="${esc(r.id)}">${esc(t.delShort)}</button>
@@ -4655,33 +4966,48 @@ function startAdmin() {
       </div>
     </div>`;
 
-    bindLangBar(render);
-    $("#addRoomBtn").onclick = () => {
+    if (keepName) {
+      const inp = $("#newRoomName");
+      if (inp) {
+        inp.value = keepName.v;
+        if (keepName.focused) {
+          inp.focus();
+          if (inp.setSelectionRange && keepName.s != null) inp.setSelectionRange(keepName.s, keepName.e);
+        }
+      }
+    }
+    const submitNew = () => {
       const typed = ($("#newRoomName").value || "").trim();
       const rm = typed
         ? { id: String(nextNum), name: typed, en: typed, ko: typed, ja: typed, custom: true }
         : { id: String(nextNum), name: `第 ${nextNum} 組`, en: `Group ${nextNum}`, ko: `${nextNum}모둠`, ja: `グループ ${nextNum}`, custom: false };
-      saveRooms([...rooms, rm]);
+      if (!saveRooms([...rooms, rm])) return;
+      const inp = $("#newRoomName");
+      if (inp) inp.value = "";
       toast(t.addedToast(roomDisplayName(rm)));
     };
+    bindLangBar(render);
+    $("#addRoomBtn").onclick = submitNew;
+    $("#newRoomName").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); submitNew(); } };
     app.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => {
       const n = Number(b.dataset.preset);
       if (!confirm(t.presetConfirm(n))) return;
       const list = Array.from({ length: n }, (_, i) => ({
         id: String(i + 1), name: `第 ${i + 1} 組`, en: `Group ${i + 1}`, ko: `${i + 1}모둠`, ja: `グループ ${i + 1}`, custom: false
       }));
-      saveRooms(list);
+      if (!saveRooms(list)) return;
       toast(t.presetToast(n));
     });
-    app.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => {
-      navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy).then(() => toast(t.copiedLink)).catch(() => toast(b.dataset.copy));
+    app.querySelectorAll("[data-copy-room]").forEach(b => b.onclick = () => {
+      const link = roomShareLink(b.dataset.copyRoom);
+      copyText(link).then(ok => toast(ok ? t.copiedLink : link));
     });
     app.querySelectorAll("[data-reset-one]").forEach(b => b.onclick = () => {
       const rId = b.dataset.resetOne;
       const rm = rooms.find(x => x.id === rId);
       const nm = rm ? roomDisplayName(rm) : rId;
       if (!confirm(t.resetTestConfirm(nm))) return;
-      resetRoomIds([rId], "reset");
+      if (!resetRoomIds([rId])) return;
       toast(t.resetDoneToast(nm));
     });
     app.querySelectorAll("[data-del-one]").forEach(b => b.onclick = () => {
@@ -4689,21 +5015,18 @@ function startAdmin() {
       const rm = rooms.find(x => x.id === rId);
       const nm = rm ? roomDisplayName(rm) : rId;
       if (!confirm(t.delConfirm(nm))) return;
-      resetRoomIds([rId], "deleted");
-      saveRooms(rooms.filter(x => x.id !== rId));
+      if (!saveRooms(rooms.filter(x => x.id !== rId))) return;
       toast(t.delToast(nm));
     });
     $("#resetAllBtn").onclick = () => {
       if (!rooms.length) return;
       if (!confirm(t.resetAllConfirm(rooms.length))) return;
-      resetRoomIds(rooms.map(r => r.id), "reset");
+      if (!resetRoomIds(rooms.map(r => r.id))) return;
       toast(t.resetAllToast);
     };
   }
 
   render();
-  let timer = null;
-  const later = () => { clearTimeout(timer); timer = setTimeout(render, 180); };
   client = connectMQTT(URLB, {
     status: s => { conn = s; later(); },
     onConnect: c => {
@@ -4713,8 +5036,14 @@ function startAdmin() {
     onMessage: (tp, m) => {
       if (tp === CFG_TOP) {
         try {
-          rooms = sanitizeRoomList(JSON.parse(m));
-          LS.set(CFG_CACHE_KEY, rooms);
+          const pack = unpackRoomConfig(JSON.parse(m));
+          if (pack.rev < cfgRev) {
+            if (client && client.connected) client.publish(CFG_TOP, packRoomConfig(cfgRev, rooms), { qos: 1, retain: true });
+            return;
+          }
+          cfgRev = pack.rev;
+          rooms = pack.rooms;
+          storeRoomConfig(cfgRev, rooms);
           rooms.forEach(r => ensureTracked(r.id));
           later();
         } catch (e) {}
@@ -4740,7 +5069,9 @@ function startAdmin() {
    ====================================================================== */
 function startLanding() {
   const app = $("#app");
-  let rooms = sanitizeRoomList(LS.get(CFG_CACHE_KEY, DEFAULT_ROOMS));
+  const bootCfg = loadRoomConfig();
+  let rooms = bootCfg.rooms;
+  let cfgRev = bootCfg.rev;
   const info = {}, ep = {};
   let conn = "re", client = null;
 
@@ -4748,17 +5079,23 @@ function startLanding() {
     if (!info[rId]) info[rId] = { lead: null, on: {} };
     if (client && client.connected) {
       client.subscribe(RTOP(rId), { qos: 1 });
-      if (ep[rId] !== undefined) client.subscribe([`${TOP(S, rId)}/e${ep[rId]}/leader`, `${TOP(S, rId)}/e${ep[rId]}/on/+`], { qos: 1 });
-      else setTimeout(() => { if (ep[rId] === undefined) setEp(rId, "0"); }, 600);
+      if (ep[rId] !== undefined) client.subscribe(roomEpochTopics(rId, ep[rId], false), { qos: 1 });
+      else {
+        const cached = cachedEpoch(rId);
+        if (cached) setEp(rId, cached, false);
+        else setTimeout(() => { if (ep[rId] === undefined) setEp(rId, "0", false); }, 1200);
+      }
     }
   }
-  function setEp(rId, e) {
+  function setEp(rId, e, persist = true) {
     if (ep[rId] === e) return;
-    if (ep[rId] !== undefined && client) client.unsubscribe([`${TOP(S, rId)}/e${ep[rId]}/leader`, `${TOP(S, rId)}/e${ep[rId]}/on/+`]);
+    if (ep[rId] !== undefined && client) {
+      try { client.unsubscribe(roomEpochTopics(rId, ep[rId], false)); } catch (err) {}
+    }
     ep[rId] = e;
-    LS.set(EP_CACHE_KEY(rId), e);
+    if (persist) LS.set(EP_CACHE_KEY(rId), e);
     info[rId] = { lead: null, on: {} };
-    if (client && client.connected) client.subscribe([`${TOP(S, rId)}/e${e}/leader`, `${TOP(S, rId)}/e${e}/on/+`], { qos: 1 });
+    if (client && client.connected) client.subscribe(roomEpochTopics(rId, e, false), { qos: 1 });
     later();
   }
 
@@ -4852,8 +5189,11 @@ function startLanding() {
     onMessage: (tp, m) => {
       if (tp === CFG_TOP) {
         try {
-          rooms = sanitizeRoomList(JSON.parse(m));
-          LS.set(CFG_CACHE_KEY, rooms);
+          const pack = unpackRoomConfig(JSON.parse(m));
+          if (pack.rev < cfgRev) return;
+          cfgRev = pack.rev;
+          rooms = pack.rooms;
+          storeRoomConfig(cfgRev, rooms);
           rooms.forEach(r => ensureTracked(r.id));
           later();
         } catch (e) {}
@@ -4862,7 +5202,7 @@ function startLanding() {
       const parts = tp.split("/");
       const rId = parts[2] ? parts[2].slice(2) : "";
       if (!info[rId]) return;
-      if (parts[3] === "reset") { let R = null; try { R = JSON.parse(m); } catch (e) {} setEp(rId, R && R.id ? R.id : "0"); return; }
+      if (parts[3] === "reset") { let R = null; try { R = JSON.parse(m); } catch (e) {} setEp(rId, R && R.id ? String(R.id) : "0"); return; }
       if (parts[3] !== "e" + ep[rId]) return;
       try {
         if (parts[4] === "leader") info[rId].lead = m ? JSON.parse(m) : null;
