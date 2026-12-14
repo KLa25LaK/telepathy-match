@@ -12,6 +12,8 @@
   --pri:#75428c; --pri-dark:#542568;
   --pink:#f5bdd5; --pink-border:#e59fbe; --pink-ink:#69344f;
   --gold:#efb84c; --gold-soft:#fff5d6; --gold-ink:#7b5816;
+  --tw:#3b69b5; --tw-soft:#eaf2ff; --tw-border:#bdd2f7;
+  --kr:#c74d7c; --kr-soft:#ffeaf2; --kr-border:#f3bdd2;
   --ok:#3f9c73; --ok-soft:#e7f7ef; --ok-ink:#26694b;
   --warn-soft:#fff0f3; --warn-border:#f0b6c7; --warn-ink:#9d3556;
   --shadow:0 4px 0 #f2e1ec;
@@ -29,32 +31,42 @@ body{
   min-height:100vh;
   -webkit-font-smoothing:antialiased;
 }
+body.dual-host{overflow:hidden;height:100dvh}
+body.dual-pane .wrap{padding:10px 10px 44px}
+body.dual-pane .card{padding:14px 13px;border-radius:16px}
+body.dual-pane .roulette-grid{grid-template-columns:1fr!important}
+body.dual-pane .wheel-card{position:static!important}
+body.dual-pane .wheel-stage{width:min(250px,74vw);height:min(250px,74vw)}
+body.dual-pane .hl-grid{grid-template-columns:1fr!important}
+
 button{font-family:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit;font-size:16px}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #9d7ec4;outline-offset:2px}
 
-.wrap{width:100%;max-width:720px;margin:0 auto;padding:16px 16px 64px}
+.wrap{width:100%;max-width:740px;margin:0 auto;padding:16px 16px 64px}
 .wrap.wide{max-width:1080px}
 
 /* typography & bilingual */
 .tri{display:inline-block;min-width:0}
 .tri .zh{display:block;color:var(--ink);font-weight:700;line-height:1.4;overflow-wrap:anywhere}
 .tri .ko{display:block;font-size:.82em;font-weight:500;color:var(--muted);line-height:1.4;margin-top:2px;overflow-wrap:anywhere;word-break:keep-all}
+.tri.kr-main .ko{font-size:1em;font-weight:700;color:var(--ink);margin-top:0}
+.tri.kr-main .zh{font-size:.82em;font-weight:500;color:var(--muted);margin-top:2px}
 .tri.inline{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
-.tri.inline .ko{margin-top:0}
+.tri.inline .ko,.tri.inline .zh{margin-top:0}
 h1{font-size:24px;margin:0 0 8px;line-height:1.25}
 h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 .muted{color:var(--muted)}
 .small{font-size:13px}
 .xs{font-size:12px}
 .center{text-align:center}
-.qhead{font-size:12px;font-weight:800;color:#835d8f;letter-spacing:.6px;text-transform:uppercase}
+.qhead{font-size:12px;font-weight:800;color:#835d8f;letter-spacing:.5px}
 
 /* cards & topbar */
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
 .card + .card{margin-top:12px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.topbar-right{display:flex;align-items:center;gap:6px;margin-left:auto}
+.topbar-right{display:flex;align-items:center;gap:5px;margin-left:auto;flex-wrap:wrap}
 .roomtag{display:inline-flex;align-items:center;gap:5px;font-weight:800;background:#fff;color:#874268;border:1px solid #efd5e5;box-shadow:0 2px 0 #efdce8;border-radius:999px;padding:6px 13px;font-size:13px}
 .roomtag::before{content:"♡";color:#e58ab0}
 .landing-brand{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;color:#5d3b6b}
@@ -67,7 +79,7 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 @keyframes pulse{50%{opacity:.3}}
 
 /* buttons */
-.btn{border:1.5px solid transparent;border-radius:13px;padding:11px 16px;font-size:15px;font-weight:750;background:var(--pri);color:#fff;box-shadow:0 3px 0 var(--pri-dark);transition:transform .08s,filter .15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;text-align:center}
+.btn{border:1.5px solid transparent;border-radius:13px;padding:11px 16px;font-size:15px;font-weight:750;background:var(--pri);color:#fff;box-shadow:0 3px 0 var(--pri-dark);transition:transform .08s,filter .15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;text-align:center;text-decoration:none}
 .btn .tri .zh,.btn .tri .ko{color:inherit}
 .btn .tri .ko{opacity:.9;font-size:.78em}
 .btn:not(:disabled):hover{filter:brightness(1.05)}
@@ -77,20 +89,27 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 .btn.gold{background:#ffe599;color:#6c4c14;border-color:#e6c05e;box-shadow:0 3px 0 #d9b14c}
 .btn.coral{background:#ef7c97;color:#fff;border-color:#d9627e;box-shadow:0 3px 0 #be4b67}
 .btn.ghost{background:#fff;color:#745078;border-color:#e7d6ea;box-shadow:0 2px 0 #f0e3f2}
-.btn.sm{padding:7px 12px;font-size:13px;min-height:36px;border-radius:10px}
+.btn.sm{padding:6px 11px;font-size:13px;min-height:34px;border-radius:10px}
+.btn.xs-btn{padding:4px 9px;font-size:12px;min-height:30px;border-radius:9px}
 .btn.block{width:100%}
-.linkbtn{background:none;border:none;color:#78557b;font-size:13px;font-weight:600;padding:5px 8px;border-radius:8px}
+.linkbtn{background:none;border:none;color:#78557b;font-size:13px;font-weight:650;padding:5px 8px;border-radius:8px;text-decoration:none}
 .linkbtn:hover{background:#f8ecf4}
 
-/* form fields & role pick */
-.field{display:block;margin:14px 0}
-.field > .lbl{display:block;font-weight:700;font-size:14px;color:#593c62;margin-bottom:6px}
+/* form fields & country auto-login */
+.field{display:block;margin:12px 0}
+.field > .lbl{display:block;font-weight:700;font-size:13px;color:#593c62;margin-bottom:5px}
 .field input[type=text],.field input[type=password],.field select{width:100%;padding:12px 14px;border-radius:13px;border:1.5px solid #ecdaeb;background:#fffafd;color:#503756;font-size:16px}
 .field input::placeholder{color:#9d87a2}
-.rolepick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rolepick button{padding:13px 10px;border-radius:14px;border:1.5px solid #eeddeb;background:#fffafd;color:#65436c;font-size:15px;font-weight:700;min-height:52px;transition:all .15s}
-.rolepick button.on{background:#fce2ef;border-color:#e8a4c7;box-shadow:0 3px 0 #efbfd7;color:#79345e}
-.rolepick button.on::after{content:" ♡";color:#dc7faa}
+
+.country-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.country-btn{border:2px solid var(--line);border-radius:20px;padding:22px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;transition:transform .1s,box-shadow .15s}
+.country-btn:hover{transform:translateY(-2px)}
+.country-btn:active{transform:translateY(2px);box-shadow:none!important}
+.country-btn.tw{background:var(--tw-soft);border-color:var(--tw-border);color:#264c8a;box-shadow:0 4px 0 #bdd2f7}
+.country-btn.kr{background:var(--kr-soft);border-color:var(--kr-border);color:#8f2c55;box-shadow:0 4px 0 #f3bdd2}
+.country-flag{font-size:48px;line-height:1}
+.country-title{font-size:21px;font-weight:900}
+.country-sub{font-size:12px;opacity:.85;font-weight:650}
 
 /* chips */
 .chips{display:flex;flex-wrap:wrap;gap:7px}
@@ -101,14 +120,45 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 .chip.done{background:var(--ok-soft);border-color:#b5e2cc;color:var(--ok-ink)}
 .chip.skip{background:#f5f0f7;border-style:dashed;color:#8e7996;text-decoration:line-through}
 .chip .badge-mini{font-size:11px;font-weight:700;opacity:.85}
+.flag-mini{font-size:14px;line-height:1}
 
-/* landing rooms */
+/* landing rooms & entry portals */
 .room-entry-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:13px 16px;margin-top:9px}
 .room-entry-info{min-width:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .room-entry-row .roomtag{background:#faedf7;box-shadow:none;border-radius:10px}
-.test-entry-row{margin-top:14px;background:#fffafd;border:1.5px dashed #dfc4df}
-.test-entry-row .roomtag{background:#f0e8fb;color:#71518b;border:0}
-.test-entry-note{grid-column:1/-1;font-size:12px;color:var(--muted)}
+.portal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.portal-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 15px;border-radius:18px;border:1.5px dashed #d8bedc;background:#fffafd;text-align:left;color:var(--ink);transition:transform .1s}
+.portal-card:hover{transform:translateY(-2px);background:#fff}
+.portal-card strong{font-size:15px;color:var(--pri)}
+.portal-card span{font-size:12px;color:var(--muted)}
+
+/* test hub (6 test rooms) */
+.test-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+.test-card{display:flex;flex-direction:column;gap:10px;padding:16px}
+.test-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* dual-view split screen */
+.dual-shell{display:flex;flex-direction:column;height:100dvh;width:100vw;overflow:hidden;background:#f7edf5}
+.dual-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#fff;border-bottom:1.5px solid var(--line);box-shadow:0 2px 10px rgba(73,51,79,.06);z-index:10}
+.dual-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dual-tabs{display:flex;gap:5px;flex-wrap:wrap}
+.dual-tab{border:1.5px solid #e6d3e8;background:#fffafd;color:#6e4c79;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:750;min-height:30px}
+.dual-tab.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.dual-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dual-frames{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+.dual-frames.three{grid-template-columns:1fr 1fr 1fr}
+.dual-pane{display:flex;flex-direction:column;min-height:0;background:#fff;border:1.5px solid #e7d4e6;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(73,51,79,.08)}
+.dual-pane-head{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;font-size:12px;font-weight:800;border-bottom:1px solid var(--line)}
+.dual-pane-head.tw{background:var(--tw-soft);color:#264c8a}
+.dual-pane-head.kr{background:var(--kr-soft);color:#8f2c55}
+.dual-pane iframe{flex:1;width:100%;height:100%;border:0;background:var(--bg)}
+
+/* teacher admin */
+.admin-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:13px 15px;border:1.5px solid var(--line);border-radius:16px;background:#fffafd;margin-top:9px}
+.admin-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.phase-pill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#f1e6f6;color:var(--pri)}
+.admin-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.add-form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:10px}
 
 /* quiz stage */
 .quiz-tracker{display:flex;flex-direction:column;gap:8px;padding:13px 16px;background:#fffafd}
@@ -117,16 +167,16 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 .pbar > i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b));border-radius:999px;transition:width .25s ease}
 .quiz-card{padding:20px 18px}
 .ask-prompt{margin:10px 0 16px}
-.ask-prompt .zh{font-size:26px;font-weight:850;line-height:1.3;color:var(--ink)}
-.ask-prompt .ko{font-size:16px;font-weight:600;margin-top:6px;color:#715577}
+.ask-prompt .zh,.ask-prompt .tri.kr-main .ko{font-size:25px;font-weight:850;line-height:1.3;color:var(--ink)}
+.ask-prompt .ko,.ask-prompt .tri.kr-main .zh{font-size:15px;font-weight:600;margin-top:5px;color:#715577}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.choice{position:relative;border:2px solid transparent;border-radius:20px;padding:20px 12px 16px;min-height:178px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;transition:transform .1s,box-shadow .15s,border-color .15s}
+.choice{position:relative;border:2px solid transparent;border-radius:20px;padding:20px 12px 16px;min-height:172px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;transition:transform .1s,box-shadow .15s,border-color .15s}
 .choice.A{background:var(--a-soft);border-color:var(--a-border);color:var(--a-ink);box-shadow:0 4px 0 #efd1df}
 .choice.B{background:var(--b-soft);border-color:var(--b-border);color:var(--b-ink);box-shadow:0 4px 0 #ddd3f1}
 .choice .letter{position:absolute;top:11px;left:11px;font-weight:850;font-size:12px;border-radius:8px;padding:2px 8px;background:#fff;border:1px solid currentColor;opacity:.9}
 .choice .emo{font-size:44px;line-height:1;margin-top:6px}
-.choice .tri .zh{font-size:20px;font-weight:800;color:inherit}
-.choice .tri .ko{font-size:13px;color:inherit;opacity:.82}
+.choice .tri .zh,.choice .tri.kr-main .ko{font-size:19px;font-weight:800;color:inherit}
+.choice .tri .ko,.choice .tri.kr-main .zh{font-size:13px;color:inherit;opacity:.82}
 .choice.sel.A{border-color:#d85c91;box-shadow:0 0 0 3px #f6c3d9,0 4px 0 #d85c91;transform:translateY(-2px)}
 .choice.sel.B{border-color:#785cc8;box-shadow:0 0 0 3px #d6c8f5,0 4px 0 #785cc8;transform:translateY(-2px)}
 .choice.sel::after{content:"✓";position:absolute;top:10px;right:12px;width:24px;height:24px;border-radius:50%;background:var(--pri);color:#fff;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center}
@@ -144,7 +194,7 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 .hl-box.same{background:#eef9f2;border-color:#c2e4cf}
 .hl-box.split{background:#f3edff;border-color:#dcd0f3}
 .hl-k{font-size:12px;font-weight:800;color:#7e5c8c;margin-bottom:5px;display:flex;align-items:center;gap:5px}
-.hl-val{font-size:17px;font-weight:800;color:var(--ink)}
+.hl-val{font-size:16px;font-weight:800;color:var(--ink)}
 .hl-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .hl-tag{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #e7d8e8;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:650}
 
@@ -162,11 +212,10 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 .rank-score b{font-size:20px;font-weight:850;color:var(--pri)}
 .rank-score small{display:block;font-size:11px;color:var(--muted)}
 .rank-body{padding:0 14px 14px;border-top:1px dashed #e9d7eb}
-.shared-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:7px;margin-top:10px}
+.shared-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:7px;margin-top:10px}
 .shared-pill{display:flex;align-items:flex-start;gap:7px;padding:8px 10px;background:#fff;border:1px solid #ece0ee;border-radius:11px}
 .shared-pill > span:first-child{font-size:19px;line-height:1.1;flex:none}
-.shared-pill .zh{font-size:12px}
-.shared-pill .ko{font-size:11px}
+.shared-pill .zh,.shared-pill .ko{font-size:12px}
 
 .qbreakdown{margin-top:12px}
 .qbreakdown > summary{cursor:pointer;font-weight:750;font-size:14px;color:var(--pri);padding:8px 4px}
@@ -179,17 +228,17 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 /* roulette stage */
 .roulette-grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
 .wheel-card{text-align:center;padding:18px 16px}
-.wheel-stage{position:relative;width:min(330px,82vw);height:min(330px,82vw);margin:10px auto 14px;display:flex;align-items:center;justify-content:center}
+.wheel-stage{position:relative;width:min(320px,80vw);height:min(320px,80vw);margin:10px auto 14px;display:flex;align-items:center;justify-content:center}
 .wheel-pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:5;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:28px solid var(--pri);filter:drop-shadow(0 3px 3px rgba(73,51,79,.32));transition:transform .08s}
 .wheel-pointer.tick{transform:translateX(-50%) rotate(-12deg)}
 #wheelCanvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 8px 24px rgba(117,66,140,.16)}
-.wheel-hub{position:absolute;width:54px;height:54px;border-radius:50%;background:#fff;border:3px solid var(--pri);box-shadow:0 3px 10px rgba(73,51,79,.2);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--gold);pointer-events:none}
+.wheel-hub{position:absolute;width:50px;height:50px;border-radius:50%;background:#fff;border:3px solid var(--pri);box-shadow:0 3px 10px rgba(73,51,79,.2);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--gold);pointer-events:none}
 .wheel-status{font-size:14px;font-weight:700;color:var(--pri);min-height:22px;margin-bottom:10px}
 
 .turn-card{padding:20px 18px;animation:popIn .32s ease-out}
 @keyframes popIn{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
 .speaker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.speaker-name{font-size:24px;font-weight:900;color:var(--pri);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.speaker-name{font-size:23px;font-weight:900;color:var(--pri);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .streak-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800}
 .streak-badge.s2{background:#fff0d4;color:#9a5200;border:1.5px solid #f2c46d}
 .streak-badge.s3{background:#ffe4ec;color:#a5224c;border:1.5px solid #eb93b0}
@@ -200,23 +249,23 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 .picked-q{font-size:13px;color:var(--muted);margin-bottom:6px}
 .picked-ans{display:flex;align-items:center;gap:10px}
 .picked-ans .emo{font-size:32px;line-height:1}
-.picked-ans .zh{font-size:17px}
+.picked-ans .zh,.picked-ans .tri.kr-main .ko{font-size:17px}
 .picked-same{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(73,51,79,.15);font-size:12px;color:var(--ink)}
 
 .followup-box{padding:18px 16px;border-radius:18px;background:linear-gradient(155deg,#683980,#84519c);color:#fff;box-shadow:0 6px 18px rgba(101,55,125,.22);margin:14px 0}
 .followup-k{font-size:12px;font-weight:800;letter-spacing:.8px;color:#ffe599;margin-bottom:8px;display:flex;align-items:center;gap:6px}
-.followup-box .tri .zh{color:#fff;font-size:21px;font-weight:800;line-height:1.45}
-.followup-box .tri .ko{color:#f0e3f9;font-size:15px;font-weight:500;margin-top:8px;line-height:1.5}
+.followup-box .tri .zh,.followup-box .tri.kr-main .ko{color:#fff;font-size:20px;font-weight:800;line-height:1.45}
+.followup-box .tri .ko,.followup-box .tri.kr-main .zh{color:#f0e3f9;font-size:14px;font-weight:500;margin-top:6px;line-height:1.5}
 
-.streak3-box{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--warn-soft);border:1.5px dashed var(--warn-border)}
-.streak3-box .zh{font-size:13px;color:var(--warn-ink)}
-.streak3-box .ko{font-size:12px;color:#994d66}
+.streak3-box{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--warn-soft);border:1.5px dashed var(--warn-border);color:var(--warn-ink);font-size:13px;font-weight:650}
 
 .action-stack{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .leadbar{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}
 .leadbar .who{font-size:11px;font-weight:800;color:#8a6394;letter-spacing:.6px}
 .lead-row{display:flex;flex-wrap:wrap;gap:8px}
-.lead-row > .btn{flex:1 1 150px}
+.lead-row > .btn{flex:1 1 140px}
+
+.room-footer{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 
 .hist-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .hist-item{padding:10px 12px;border-radius:12px;background:#fffafd;border:1px solid var(--line);font-size:13px}
@@ -226,9 +275,7 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 .spinner{width:16px;height:16px;border:2.5px solid #edddec;border-top-color:var(--pri);border-radius:50%;animation:spin 1s linear infinite;flex:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-.disclaimer{background:#fff0f6;border:1px dashed #dca9c7;border-radius:12px;padding:11px 13px;margin-top:14px}
-.disclaimer .zh{font-size:12px;color:#74405e}
-.disclaimer .ko{font-size:11px;color:#7c5a74}
+.disclaimer{background:#fff0f6;border:1px dashed #dca9c7;border-radius:12px;padding:11px 13px;margin-top:14px;font-size:12px;color:#74405e}
 
 /* modal & toast */
 .modal{position:fixed;inset:0;background:rgba(58,38,68,.62);backdrop-filter:blur(5px);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -240,31 +287,30 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 /* responsive */
 @media(min-width:640px){
   .hl-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .ask-prompt .zh{font-size:32px}
-  .ask-prompt .ko{font-size:18px}
-  .choice{min-height:205px}
-  .choice .emo{font-size:52px}
-  .choice .tri .zh{font-size:22px}
-  .followup-box .tri .zh{font-size:23px}
+  .ask-prompt .zh,.ask-prompt .tri.kr-main .ko{font-size:30px}
+  .choice{min-height:198px}
+  .choice .emo{font-size:50px}
+  .choice .tri .zh,.choice .tri.kr-main .ko{font-size:21px}
 }
 @media(min-width:900px){
-  .wrap{padding:24px 24px 64px}
-  .roulette-grid{grid-template-columns:minmax(340px,400px) minmax(0,1fr);gap:18px}
+  .wrap{padding:22px 24px 64px}
+  .roulette-grid{grid-template-columns:minmax(330px,390px) minmax(0,1fr);gap:18px}
   .wheel-card{position:sticky;top:16px}
 }
-@media(max-width:480px){
+@media(max-width:760px){
+  .dual-frames,.dual-frames.three{grid-template-columns:1fr;overflow-y:auto}
+  .dual-pane{min-height:460px}
+  .add-form{grid-template-columns:1fr}
+}
+@media(max-width:520px){
   .wrap{padding:12px 12px 56px}
   .card{padding:15px 14px;border-radius:17px}
-  .ask-prompt .zh{font-size:22px}
-  .ask-prompt .ko{font-size:14px}
+  .ask-prompt .zh,.ask-prompt .tri.kr-main .ko{font-size:21px}
   .choices{gap:9px}
-  .choice{min-height:158px;padding:16px 8px 14px}
+  .choice{min-height:152px;padding:16px 8px 14px}
   .choice .emo{font-size:36px}
-  .choice .tri .zh{font-size:17px}
-  .choice .tri .ko{font-size:12px}
-  .followup-box .tri .zh{font-size:18px}
-  .followup-box .tri .ko{font-size:14px}
-  .room-entry-row{padding:11px 12px}
+  .portal-grid{grid-template-columns:1fr}
+  .admin-row{grid-template-columns:1fr}
   .qb-cols{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -294,81 +340,6 @@ safe-buffer/index.js:
 </script>
 <script>
 "use strict";
-/* ================= helpers ================= */
-const $ = (s, el = document) => el.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const SS = {
-  get(k, d) { try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
-  del(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
-};
-const LS = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-};
-function rid(n = 8) {
-  const a = "abcdefghjkmnpqrstuvwxyz23456789";
-  let s = "";
-  const r = crypto.getRandomValues(new Uint8Array(n));
-  for (const x of r) s += a[x % a.length];
-  return s;
-}
-function randInt(max) {
-  if (max <= 1) return 0;
-  const arr = new Uint32Array(1);
-  crypto.getRandomValues(arr);
-  return arr[0] % max;
-}
-function tri(o, cls = "") {
-  if (!o) return "";
-  return `<span class="tri ${cls}">${o.zh ? `<span class="zh">${esc(o.zh)}</span>` : ""}${o.ko ? `<span class="ko" lang="ko">${esc(o.ko)}</span>` : ""}</span>`;
-}
-function toast(msg) {
-  const t = document.createElement("div");
-  t.className = "toast";
-  t.textContent = msg;
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2600);
-}
-
-/* ================= gentle Web Audio tick for wheel ================= */
-let soundOn = true, audioCtx = null;
-function playTick(pitch = 620, dur = 0.03) {
-  if (!soundOn) return;
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!audioCtx) audioCtx = new AC();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(pitch, audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + dur);
-  } catch (e) {}
-}
-function playChime() {
-  if (!soundOn) return;
-  playTick(523, 0.12);
-  setTimeout(() => playTick(659, 0.14), 90);
-  setTimeout(() => playTick(784, 0.2), 180);
-}
-
-/* ================= MQTT & routing ================= */
-const BROKERS = {
-  hivemq: { name: "HiveMQ（預設）", url: "wss://broker.hivemq.com:8884/mqtt" },
-  emqx:   { name: "EMQX（備用 1）", url: "wss://broker.emqx.io:8084/mqtt" },
-  mosq:   { name: "Mosquitto（備用 2）", url: "wss://test.mosquitto.org:8081" }
-};
-function brokerUrl(id) { if (/^wss?:\/\//.test(id || "")) return id; return (BROKERS[id] || BROKERS.hivemq).url; }
-const TOP = (S, r) => `kmatch35/${S}/r${r}`;
-
-/* ================= 20 fixed topics + 120 bilingual follow-up questions ================= */
 const BANK = [
   {
     id: "pets",
@@ -854,7 +825,80 @@ const BANK = [
 const QBY = Object.fromEntries(BANK.map(q => [q.id, q]));
 const ALL_QIDS = BANK.map(q => q.id);
 
-/* ================= MQTT helper ================= */
+/* ================= helpers ================= */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const SS = {
+  get(k, d) { try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+};
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+function rid(n = 8) {
+  const a = "abcdefghjkmnpqrstuvwxyz23456789";
+  let s = "";
+  const r = crypto.getRandomValues(new Uint8Array(n));
+  for (const x of r) s += a[x % a.length];
+  return s;
+}
+function randInt(max) {
+  if (max <= 1) return 0;
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return arr[0] % max;
+}
+function tri(o, cls = "") {
+  if (!o) return "";
+  return `<span class="tri ${cls}">${o.zh ? `<span class="zh">${esc(o.zh)}</span>` : ""}${o.ko ? `<span class="ko" lang="ko">${esc(o.ko)}</span>` : ""}</span>`;
+}
+function flagOf(c) { return c === "tw" ? "🇹🇼" : c === "kr" ? "🇰🇷" : ""; }
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+/* ================= gentle Web Audio tick for wheel ================= */
+let soundOn = true, audioCtx = null;
+function playTick(pitch = 620, dur = 0.03) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(pitch, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+function playChime() {
+  if (!soundOn) return;
+  playTick(523, 0.12);
+  setTimeout(() => playTick(659, 0.14), 90);
+  setTimeout(() => playTick(784, 0.2), 180);
+}
+
+/* ================= MQTT & config ================= */
+const BROKERS = {
+  hivemq: { name: "HiveMQ（預設）", url: "wss://broker.hivemq.com:8884/mqtt" },
+  emqx:   { name: "EMQX（備用 1）", url: "wss://broker.emqx.io:8084/mqtt" },
+  mosq:   { name: "Mosquitto（備用 2）", url: "wss://test.mosquitto.org:8081" }
+};
+function brokerUrl(id) { if (/^wss?:\/\//.test(id || "")) return id; return (BROKERS[id] || BROKERS.hivemq).url; }
+
 function connectMQTT(url, opts) {
   const c = mqtt.connect(url, {
     clientId: "km_" + rid(12),
@@ -874,28 +918,31 @@ function connectMQTT(url, opts) {
   return c;
 }
 
-/* ================= router ================= */
 const params = new URLSearchParams(location.search);
-const ROOMS = 5;
 const TODAY = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "");
 const S = (params.get("s") || ("tk" + TODAY)).replace(/[^a-z0-9]/gi, "").slice(0, 16);
 const BROKER_ID = params.get("b") || "hivemq";
 const URLB = brokerUrl(BROKER_ID);
-const RTOP = r => `kmatch35/${S}/r${r}/reset`;
 
-function readEpoch(r) {
-  return new Promise(res => {
-    let done = false;
-    const c = mqtt.connect(URLB, { clientId: "km_" + rid(12), clean: true, keepalive: 20, reconnectPeriod: 2000, connectTimeout: 8000 });
-    const fin = e => { if (done) return; done = true; try { c.end(true); } catch (_) {} res(e); };
-    c.on("connect", () => { c.subscribe(RTOP(r), { qos: 1 }); setTimeout(() => fin("0"), 1400); });
-    c.on("message", (t, m) => { let R = null; try { R = JSON.parse(m.toString()); } catch (_) {} fin(R && R.id ? R.id : "0"); });
-    c.on("error", () => {});
-    setTimeout(() => fin(null), 10000);
-  });
-}
+const CFG_TOP = `kmatch35/${S}/config/rooms`;
+const TOP = (session, rId) => `kmatch35/${session}/r_${rId}`;
+const RTOP = rId => `kmatch35/${S}/r_${rId}/reset`;
 
-const RESET_HASH = "29lyr04fql0", LEAD_HASH = "29lyr04fql0";
+const DEFAULT_ROOMS = [
+  { id: "1", name: "第 1 組", ko: "1모둠" },
+  { id: "2", name: "第 2 組", ko: "2모둠" },
+  { id: "3", name: "第 3 組", ko: "3모둠" },
+  { id: "4", name: "第 4 組", ko: "4모둠" },
+  { id: "5", name: "第 5 組", ko: "5모둠" }
+];
+const TEST_ROOMS = Array.from({ length: 6 }, (_, i) => ({
+  id: "t" + (i + 1),
+  name: `測試房 ${i + 1}`,
+  ko: `테스트 방 ${i + 1}`
+}));
+const isTestRoomId = id => /^t[1-6]$/.test(String(id || ""));
+
+const PASS_HASH = "29lyr04fql0"; // cyrb53("2026")
 function cyrb53(str, seed = 7) {
   let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
   for (let i = 0, ch; i < str.length; i++) {
@@ -909,11 +956,126 @@ function cyrb53(str, seed = 7) {
   h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }
-const roomLabel = r => r === 0 ? "測試" : String(r);
-const landingURL = () => location.pathname + (params.get("b") ? "?b=" + encodeURIComponent(params.get("b")) : "") + (params.get("s") ? (params.get("b") ? "&" : "?") + "s=" + encodeURIComponent(params.get("s")) : "");
+const AUTH_KEY = "kmatch35_auth_2026";
+const isAuthed2026 = () => !!SS.get(AUTH_KEY, false);
+const setAuthed2026 = () => SS.set(AUTH_KEY, true);
+const checkPass2026 = v => cyrb53(String(v || "").trim()) === PASS_HASH;
+
+function baseQuery(extra = {}) {
+  const p = new URLSearchParams();
+  if (params.get("b")) p.set("b", params.get("b"));
+  if (params.get("s")) p.set("s", params.get("s"));
+  for (const [k, v] of Object.entries(extra)) {
+    if (v !== null && v !== undefined && v !== "") p.set(k, v);
+  }
+  const qs = p.toString();
+  return location.pathname + (qs ? "?" + qs : "");
+}
+const landingURL = () => baseQuery();
 const switchBrokerURL = b => { const p = new URLSearchParams(location.search); p.set("b", b); return location.pathname + "?" + p.toString(); };
 
-if (params.get("r")) startRoom(); else startLanding();
+function sanitizeRoomList(raw) {
+  if (!Array.isArray(raw)) return DEFAULT_ROOMS.slice();
+  const out = [];
+  const seen = new Set();
+  for (const item of raw) {
+    if (!item || item.id === undefined || item.id === null) continue;
+    const id = String(item.id).replace(/[^a-z0-9]/gi, "").slice(0, 12);
+    if (!id || seen.has(id) || isTestRoomId(id)) continue;
+    seen.add(id);
+    out.push({
+      id,
+      name: String(item.name || ("第 " + id + " 組")).slice(0, 20),
+      ko: String(item.ko || (id + "모둠")).slice(0, 20)
+    });
+  }
+  return out;
+}
+
+function readEpoch(rId) {
+  return new Promise(res => {
+    let done = false;
+    const c = mqtt.connect(URLB, { clientId: "km_" + rid(12), clean: true, keepalive: 20, reconnectPeriod: 2000, connectTimeout: 8000 });
+    const fin = e => { if (done) return; done = true; try { c.end(true); } catch (_) {} res(e); };
+    c.on("connect", () => { c.subscribe(RTOP(rId), { qos: 1 }); setTimeout(() => fin("0"), 1400); });
+    c.on("message", (t, m) => { let R = null; try { R = JSON.parse(m.toString()); } catch (_) {} fin(R && R.id ? R.id : "0"); });
+    c.on("error", () => {});
+    setTimeout(() => fin(null), 10000);
+  });
+}
+
+function promptPassword2026(title, subtitle, onSuccess) {
+  if (isAuthed2026()) { onSuccess(); return; }
+  const m = document.createElement("div");
+  m.className = "modal";
+  m.innerHTML = `<div class="box" style="max-width:400px">
+    <div class="modal-head">
+      <h2>🔒 ${esc(title)}</h2>
+      <button type="button" class="close-x" id="pwClose">×</button>
+    </div>
+    <p class="small muted">${esc(subtitle)}</p>
+    <label class="field">
+      <span class="lbl">請輸入密碼 · 비밀번호</span>
+      <input id="pwInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+    </label>
+    <div id="pwErr" class="small" style="color:var(--warn-ink);min-height:18px"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+      <button type="button" class="btn ghost sm" id="pwCancel">取消</button>
+      <button type="button" class="btn sm" id="pwOk">確認進入</button>
+    </div>
+  </div>`;
+  document.body.appendChild(m);
+  const close = () => m.remove();
+  m.onclick = e => { if (e.target === m) close(); };
+  $("#pwClose", m).onclick = close;
+  $("#pwCancel", m).onclick = close;
+  const inp = $("#pwInput", m);
+  inp.focus();
+  const submit = () => {
+    if (!checkPass2026(inp.value)) {
+      $("#pwErr", m).textContent = "密碼錯誤，請重試 · 비밀번호가 틀렸어요";
+      inp.value = "";
+      inp.focus();
+      return;
+    }
+    setAuthed2026();
+    close();
+    onSuccess();
+  };
+  $("#pwOk", m).onclick = submit;
+  inp.onkeydown = e => { if (e.key === "Enter") submit(); };
+}
+
+function renderGatePage(title, subtitle, onUnlocked) {
+  const app = $("#app");
+  app.innerHTML = `<div class="wrap" style="max-width:460px;padding-top:36px">
+    <div class="card">
+      <h1>🔒 ${esc(title)}</h1>
+      <p class="small muted">${esc(subtitle)}</p>
+      <label class="field">
+        <span class="lbl">請輸入密碼（進入後本次瀏覽不需重複輸入）</span>
+        <input id="gatePw" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+      </label>
+      <div id="gateErr" class="small" style="color:var(--warn-ink);min-height:18px;margin-bottom:8px"></div>
+      <button type="button" class="btn block" id="gateGo">解鎖進入</button>
+      <div class="center" style="margin-top:12px"><a class="linkbtn" href="${esc(landingURL())}">← 回首頁</a></div>
+    </div>
+  </div>`;
+  const inp = $("#gatePw");
+  inp.focus();
+  const go = () => {
+    if (!checkPass2026(inp.value)) {
+      $("#gateErr").textContent = "密碼錯誤，請再試一次";
+      inp.value = "";
+      inp.focus();
+      return;
+    }
+    setAuthed2026();
+    onUnlocked();
+  };
+  $("#gateGo").onclick = go;
+  inp.onkeydown = e => { if (e.key === "Enter") go(); };
+}
 
 /* ================= compatibility calculation ================= */
 function computeStats(state, selfPid) {
@@ -933,14 +1095,20 @@ function computeStats(state, selfPid) {
           if (va === vb) shared.push(qid);
         }
       }
-      pairs.push({ a, b, nameA: names[a].n, nameB: names[b].n, same: shared.length, total, pct: total ? Math.round(shared.length / total * 100) : 0, shared });
+      pairs.push({
+        a, b,
+        nameA: names[a].n, cA: names[a].c,
+        nameB: names[b].n, cB: names[b].c,
+        same: shared.length, total,
+        pct: total ? Math.round(shared.length / total * 100) : 0,
+        shared
+      });
     }
   }
   pairs.sort((x, y) => y.same - x.same || y.pct - x.pct);
   const maxSame = pairs.length ? pairs[0].same : 0;
   const bestPairs = pairs.filter(p => p.total > 0 && p.same === maxSame);
 
-  // Personal ranking for selfPid
   const myRows = [];
   if (selfPid && subs[selfPid]) {
     for (const pid of pids) {
@@ -954,7 +1122,12 @@ function computeStats(state, selfPid) {
           if (va === vb) shared.push(qid);
         }
       }
-      myRows.push({ pid, name: names[pid].n, same: shared.length, total, pct: total ? Math.round(shared.length / total * 100) : 0, shared });
+      myRows.push({
+        pid, name: names[pid].n, c: names[pid].c,
+        same: shared.length, total,
+        pct: total ? Math.round(shared.length / total * 100) : 0,
+        shared
+      });
     }
     myRows.sort((x, y) => y.same - x.same || y.pct - x.pct);
     let prev = null, rank = 0, idx = 0;
@@ -966,7 +1139,6 @@ function computeStats(state, selfPid) {
     }
   }
 
-  // Question breakdown: unanimous & most split
   const qStats = ALL_QIDS.map(qid => {
     const pickA = [], pickB = [];
     for (const pid of pids) {
@@ -986,41 +1158,88 @@ function computeStats(state, selfPid) {
 }
 
 /* ======================================================================
-   ROOM ENGINE
+   ROUTER
    ====================================================================== */
-const GRACE = 45000;
+const MODE = params.get("mode");
+const RPARAM = params.get("r");
+if (RPARAM) {
+  startRoom(RPARAM);
+} else if (MODE === "tests") {
+  if (isAuthed2026()) startTestHub();
+  else renderGatePage("測試房間入口", "請輸入密碼進入 6 間雙視角測試房。", startTestHub);
+} else if (MODE === "dual") {
+  const tr = isTestRoomId(params.get("tr")) ? params.get("tr") : "t1";
+  if (isAuthed2026()) startDualView(tr);
+  else renderGatePage("雙視角測試室", "請輸入密碼進入雙視角測試室。", () => startDualView(tr));
+} else if (MODE === "admin") {
+  if (isAuthed2026()) startAdmin();
+  else renderGatePage("教師後台", "請輸入教師密碼以管理房間與重置資料。", startAdmin);
+} else {
+  startLanding();
+}
+
+/* ======================================================================
+   ROOM ENGINE (formal rooms + test rooms + dual-view iframe mode)
+   ====================================================================== */
+const GRACE = 35000;
 const WHEEL_COLORS = [
   "#ffd6e5", "#e6dbff", "#d9f4ea", "#fff0c2",
   "#ffe2d1", "#dceeff", "#f7d9f2", "#e4f5d6"
 ];
 
-function startRoom() {
-  const rp = params.get("r");
-  const TESTR = rp === "test" || rp === "0";
-  const RN = TESTR ? 0 : Math.max(1, Math.min(ROOMS, parseInt(rp, 10) || 1));
-  const LBL = roomLabel(RN);
+function startRoom(rawRoomId) {
+  const raw = String(rawRoomId || "1").trim();
+  const ROOM_ID = raw === "test" || raw === "0" ? "t1" : raw.replace(/[^a-z0-9]/gi, "").slice(0, 12) || "1";
+  const TESTR = isTestRoomId(ROOM_ID);
+  const DUAL = params.get("dual") === "1";
+  const SLOT = (params.get("slot") || "main").replace(/[^a-z0-9]/gi, "").slice(0, 10);
+  const AUTO_LANG = params.get("lang") === "kr" ? "kr" : (params.get("lang") === "tw" ? "tw" : null);
+  const AUTO_NAME = (params.get("name") || "").trim().slice(0, 16);
+
+  if (DUAL) document.body.classList.add("dual-pane");
+
+  let roomMeta = TESTR
+    ? (TEST_ROOMS.find(x => x.id === ROOM_ID) || { id: ROOM_ID, name: "測試房", ko: "테스트 방" })
+    : { id: ROOM_ID, name: `第 ${ROOM_ID} 組`, ko: `${ROOM_ID}모둠` };
+
   let base = null, EP = null, SKEY = null, IDS = null, RKEY = null;
-  let me = null; // { pid, n, lead, draft:{g,answers}, submitted:{g,answers}, at }
-  let st = null, leaderInfo = null, conn = "re", client = null, editing = false, dead = false, willPid = null;
+  let me = null; // { pid, n, c: "tw"|"kr", draft:{g,answers}, submitted:{g,answers}, at }
+  let st = null, leaderInfo = null, conn = "re", client = null, dead = false, willPid = null;
   const ON = {}, P = {}, offSince = {};
   let isLeader = false, L = null, pubTimer = null, autoStatsTimer = null;
-  let quizIdx = 0; // local current question index during quiz
-  let openKeys = new Set(); // preserve <details> open states across renders
+  let quizIdx = 0;
+  let showBothLang = false; // toggleable bilingual display inside room
+  let openKeys = new Set();
   let statsModalOpen = false;
   let spinning = false, pendingRender = false, animatedSpinSeq = -1, wheelAngle = 0, wheelRaf = null;
   let lastRenderedStep = "";
-  let touched = false, takePwVal = "";
   const app = $("#app");
+
+  // Language helpers: tailored to chosen country ("tw" or "kr"), with optional bilingual toggle!
+  const lang = () => (me && me.c) || AUTO_LANG || "tw";
+  const isKR = () => lang() === "kr";
+  const tx = (zh, ko) => isKR() ? ko : zh;
+  function disp(o, cls = "") {
+    if (!o) return "";
+    if (showBothLang) {
+      if (isKR()) return `<span class="tri kr-main ${cls}"><span class="ko" lang="ko">${esc(o.ko)}</span><span class="zh">${esc(o.zh)}</span></span>`;
+      return `<span class="tri ${cls}"><span class="zh">${esc(o.zh)}</span><span class="ko" lang="ko">${esc(o.ko)}</span></span>`;
+    }
+    if (isKR()) return `<span class="tri kr-main ${cls}"><span class="ko" lang="ko">${esc(o.ko)}</span></span>`;
+    return `<span class="tri ${cls}"><span class="zh">${esc(o.zh)}</span></span>`;
+  }
 
   const ids = () => LS.get(IDS, []);
   function save() {
     SS.set(SKEY, me);
-    const list = ids().filter(x => x.pid !== me.pid);
-    list.unshift(me);
-    LS.set(IDS, list.slice(0, 12));
+    if (!DUAL) {
+      const list = ids().filter(x => x.pid !== me.pid);
+      list.unshift(me);
+      LS.set(IDS, list.slice(0, 12));
+    }
   }
   function forgetMe() {
-    if (me) LS.set(IDS, ids().filter(x => x.pid !== me.pid));
+    if (me && !DUAL) LS.set(IDS, ids().filter(x => x.pid !== me.pid));
     SS.del(SKEY);
   }
   const leaderOnline = () => !!(leaderInfo && ON[leaderInfo.pid] === true);
@@ -1053,12 +1272,12 @@ function startRoom() {
     const sub = me.submitted && me.submitted.g === g ? me.submitted.answers : null;
     const dr = me.draft && me.draft.g === g ? me.draft.answers : {};
     const doneCount = sub ? ALL_QIDS.length : Object.keys(dr).length;
-    const payload = { n: me.n, g, doneCount, submitted: !!sub, answers: sub || undefined, ...(extra || {}) };
+    const payload = { n: me.n, c: me.c, g, doneCount, submitted: !!sub, answers: sub || undefined, ...(extra || {}) };
     client.publish(`${base}/p/${me.pid}`, JSON.stringify(payload), { qos: 1, retain: true });
   }
   function sendCmd(obj) {
     if (isLeader) { handleCmd(obj); return; }
-    if (!client || !client.connected) { toast("尚未連線，請稍後再試 · 연결을 확인해 주세요"); return; }
+    if (!client || !client.connected) { toast(tx("尚未連線，請稍後再試", "연결을 확인해 주세요")); return; }
     client.publish(`${base}/cmd`, JSON.stringify(obj), { qos: 1, retain: false });
   }
 
@@ -1069,22 +1288,40 @@ function startRoom() {
       will: me ? { topic: `${base}/on/${me.pid}`, payload: "0", qos: 1, retain: true } : undefined,
       status: s => { conn = s; const d = $("#conndot"); if (d) d.className = "dot " + s; },
       onConnect: c => {
-        c.subscribe([RTOP(RN), `${base}/state`, `${base}/leader`, `${base}/on/+`], { qos: 1 });
+        const subs = [RTOP(ROOM_ID), `${base}/state`, `${base}/leader`, `${base}/on/+`];
+        if (!TESTR) subs.push(CFG_TOP);
+        c.subscribe(subs, { qos: 1 });
         if (isLeader) c.subscribe([`${base}/p/+`, `${base}/cmd`], { qos: 1 });
+        const leadDelay = DUAL && SLOT !== "tw" ? 1300 : 750;
         setTimeout(() => {
           if (dead || !me) return;
           publishMe();
-          if (me.lead && !isLeader) setTimeout(tryLead, 1000);
-          else if (isLeader) claimTopic();
-        }, 500);
+          if (isLeader) claimTopic();
+          else setTimeout(autoClaimIfVacant, leadDelay);
+        }, 350);
         requestRender();
       },
       onMessage
     });
   }
 
+  function autoClaimIfVacant() {
+    if (dead || !me || isLeader) return;
+    if (!leaderInfo || (!leaderOnline() && leaderOffFor() >= GRACE)) {
+      becomeLeader();
+    }
+  }
+
   function onMessage(t, m) {
-    if (t === RTOP(RN)) return onReset(m);
+    if (t === RTOP(ROOM_ID)) return onReset(m);
+    if (t === CFG_TOP) {
+      try {
+        const list = sanitizeRoomList(JSON.parse(m));
+        const found = list.find(x => x.id === ROOM_ID);
+        if (found) { roomMeta = found; requestRender(); }
+      } catch (e) {}
+      return;
+    }
     if (dead) return;
     const rest = t.slice(base.length + 1);
     if (rest === "state") {
@@ -1102,24 +1339,20 @@ function startRoom() {
       }
       if (prevPhase !== st.phase && st.phase === "quiz") {
         quizIdx = 0;
-        // Re-publish me so leader knows our draft progress for this g
         if (me) publishMe();
       }
-      // On first load of an old settled turn, snap without replaying stale spin
       if (st.phase === "roulette" && st.turn && animatedSpinSeq === -1 && Date.now() - st.turn.at > 4500) {
         animatedSpinSeq = st.turn.spinSeq;
         wheelAngle = targetAngleFor(st.turn.wheelPids.length, st.turn.winnerIndex, st.turn.seedAngle || 0.5);
       }
       if (me && removedMe() && !isLeader) {
-        const keepN = me.n;
+        const keepN = me.n, keepC = me.c;
         forgetMe();
-        me = { pid: rid(10), n: keepN, lead: false, draft: null, submitted: null, at: Date.now() };
+        me = { pid: rid(10), n: keepN, c: keepC, draft: null, submitted: null, at: Date.now() };
         save();
-        toast("組長已把你移出，請重新加入 · 다시 입장해 주세요");
-        editing = true;
+        toast(tx("你已被移出房間，已自動重新加入", "방에서 제외되어 다시 입장해요"));
         connect();
       }
-      // If we receive a brand new spin, close stats modal and trigger animation!
       if (st.phase === "roulette" && st.turn && st.turn.spinSeq !== animatedSpinSeq) {
         statsModalOpen = false;
       }
@@ -1127,7 +1360,11 @@ function startRoom() {
     } else if (rest === "leader") {
       try { leaderInfo = m ? JSON.parse(m) : null; } catch (e) { leaderInfo = null; }
       if (leaderInfo && ON[leaderInfo.pid] === undefined) setOn(leaderInfo.pid, false);
-      if (isLeader && leaderInfo && leaderInfo.pid !== me.pid) stepDown(leaderInfo.n);
+      if (isLeader && leaderInfo && leaderInfo.pid !== me.pid) {
+        // Deterministic tie-breaker if two auto-claimed simultaneously
+        if (leaderInfo.pid < me.pid || leaderInfo.force) stepDown(leaderInfo.n);
+        else claimTopic();
+      }
       requestRender();
     } else if (rest.startsWith("on/")) {
       const pid = rest.slice(3);
@@ -1143,6 +1380,7 @@ function startRoom() {
         try {
           const o = JSON.parse(m);
           o.n = String(o.n || "").slice(0, 16);
+          o.c = o.c === "kr" ? "kr" : "tw";
           P[pid] = o;
         } catch (e) { return; }
       }
@@ -1161,20 +1399,27 @@ function startRoom() {
     if (dead || id === EP) return;
     dead = true; isLeader = false; clearTimeout(pubTimer); clearTimeout(autoStatsTimer);
     try { client.end(true); } catch (e) {}
-    alert(TESTR
-      ? "測試房間的紀錄已被清除，請重新選擇房間。\n테스트 방이 초기화되었어요. 다시 방을 선택해 주세요."
-      : "老師已重置這個房間，請重新選擇房間。\n방이 초기화되었어요. 다시 방을 선택해 주세요.");
-    location.href = landingURL();
+    if (R && R.action === "deleted" && !DUAL) {
+      alert(tx("老師已刪除此房間，將返回首頁。", "선생님이 이 방을 삭제했어요. 첫 화면으로 돌아가요."));
+      location.href = landingURL();
+      return;
+    }
+    if (DUAL) {
+      location.reload();
+      return;
+    }
+    alert(tx("房間資料已重置！請重新選擇國家進入。", "방 기록이 초기화되었어요! 다시 입장해 주세요."));
+    location.reload();
   }
 
   /* ---------- leader state machine ---------- */
   const blank = () => ({
     seq: 0, g: 1, phase: "lobby",
     players: {}, removed: {},
-    progress: {}, // pid -> doneCount (0..20)
-    submissions: {}, // pid -> { qid: "A"|"B" }
+    progress: {},
+    submissions: {},
     usedQids: [],
-    wheelExcluded: {}, // pid -> true (manual leader pause)
+    wheelExcluded: {},
     spinSeq: 0,
     turn: null,
     turnHistory: [],
@@ -1185,7 +1430,7 @@ function startRoom() {
     seq: s.seq || 0,
     g: s.g || 1,
     phase: s.phase || "lobby",
-    players: Object.fromEntries(Object.entries(s.names || {}).map(([pid, p]) => [pid, { n: p.n }])),
+    players: Object.fromEntries(Object.entries(s.names || {}).map(([pid, p]) => [pid, { n: p.n, c: p.c || "tw" }])),
     removed: Object.fromEntries((s.removed || []).map(p => [p, true])),
     progress: { ...(s.progress || {}) },
     submissions: { ...(s.submissions || {}) },
@@ -1198,38 +1443,29 @@ function startRoom() {
     lastSkippedName: s.lastSkippedName || null
   });
 
-  function claimTopic() {
+  function claimTopic(force = false) {
     if (client && client.connected && me) {
-      client.publish(`${base}/leader`, JSON.stringify({ pid: me.pid, n: me.n }), { qos: 1, retain: true });
+      client.publish(`${base}/leader`, JSON.stringify({ pid: me.pid, n: me.n, force: !!force }), { qos: 1, retain: true });
     }
   }
-  function tryLead() {
-    if (!me || isLeader) return;
-    if (leaderInfo && leaderInfo.pid !== me.pid && !canTake()) {
-      me.lead = false; save();
-      toast(leaderOnline()
-        ? `這組已經有組長：${leaderInfo.n}｜이미 조장이 있어요`
-        : "組長剛離線，45 秒後才能接任｜잠시 후 조장을 맡을 수 있어요");
-      requestRender();
-      return;
-    }
-    becomeLeader();
-  }
-  function becomeLeader() {
-    isLeader = true; me.lead = true; save(); claimTopic();
+  function becomeLeader(force = false) {
+    if (!me) return;
+    isLeader = true;
+    claimTopic(force);
     client.subscribe([`${base}/p/+`, `${base}/cmd`], { qos: 1 });
     const cands = [st ? fromState(st) : null, LS.get(RKEY, null)].filter(Boolean).sort((a, b) => b.seq - a.seq);
     L = cands[0] || blank();
-    if (!L.players[me.pid]) L.players[me.pid] = { n: me.n };
+    if (!L.players[me.pid]) L.players[me.pid] = { n: me.n, c: me.c };
+    else { L.players[me.pid].n = me.n; L.players[me.pid].c = me.c; }
     delete L.removed[me.pid];
     for (const pid in P) intake(pid);
-    schedulePub(600);
+    schedulePub(350);
     requestRender();
   }
   function stepDown(other) {
-    isLeader = false; L = null; me.lead = false; save();
+    isLeader = false; L = null;
     try { client.unsubscribe([`${base}/p/+`, `${base}/cmd`]); } catch (e) {}
-    toast(`${other} 現在是組長｜${other} 님이 조장이에요`);
+    if (!DUAL) toast(tx(`${other} 現在是組長`, `${other} 님이 조장이에요`));
     requestRender();
   }
   const active = () => Object.keys(L.players).filter(pid => !L.removed[pid]);
@@ -1247,10 +1483,11 @@ function startRoom() {
     }
     if (L.removed[pid]) return;
     if (!L.players[pid]) {
-      L.players[pid] = { n: p.n };
+      L.players[pid] = { n: p.n, c: p.c || "tw" };
       if (L.phase === "quiz") { clearTimeout(autoStatsTimer); autoStatsTimer = null; }
     } else {
       L.players[pid].n = p.n;
+      L.players[pid].c = p.c || L.players[pid].c || "tw";
     }
     if (L.phase === "quiz" && p.g === L.g) {
       L.progress[pid] = Math.max(0, Math.min(ALL_QIDS.length, Number(p.doneCount) || 0));
@@ -1287,10 +1524,10 @@ function startRoom() {
   function buildState() {
     const names = {};
     for (const pid of active()) {
-      names[pid] = { n: L.players[pid].n, on: pid === me.pid ? true : ON[pid] !== false };
+      names[pid] = { n: L.players[pid].n, c: L.players[pid].c || "tw", on: pid === me.pid ? true : ON[pid] !== false };
     }
     return {
-      v: 5,
+      v: 6,
       seq: L.seq,
       g: L.g,
       phase: L.phase,
@@ -1330,16 +1567,9 @@ function startRoom() {
   function doSpin({ by, excludePid = null }) {
     if (!isLeader || !L || L.phase !== "roulette") return;
     const remaining = ALL_QIDS.filter(id => !L.usedQids.includes(id));
-    if (!remaining.length) {
-      L.phase = "end";
-      schedulePub(0);
-      return;
-    }
+    if (!remaining.length) { L.phase = "end"; schedulePub(0); return; }
     const cands = wheelCandidates(excludePid);
-    if (!cands.length) {
-      toast("沒有可抽籤的同學 · 룰렛에 참여할 친구가 없어요");
-      return;
-    }
+    if (!cands.length) { toast(tx("沒有可抽籤的同學", "룰렛에 참여할 친구가 없어요")); return; }
     const winnerIndex = randInt(cands.length);
     const winnerPid = cands[winnerIndex];
     const qid = remaining[randInt(remaining.length)];
@@ -1353,7 +1583,7 @@ function startRoom() {
     L.spinSeq++;
     L.lastSkippedName = excludePid && L.players[excludePid] ? L.players[excludePid].n : null;
 
-    const turnObj = {
+    L.turn = {
       spinSeq: L.spinSeq,
       by,
       pid: winnerPid,
@@ -1366,15 +1596,14 @@ function startRoom() {
       seedAngle: 0.2 + Math.random() * 0.6,
       at: Date.now()
     };
-    L.turn = turnObj;
-    L.turnHistory.push({ spinSeq: L.spinSeq, pid: winnerPid, name: L.players[winnerPid].n, qid, ans, fi, streak: streakCount });
+    L.turnHistory.push({ spinSeq: L.spinSeq, pid: winnerPid, name: L.players[winnerPid].n, c: L.players[winnerPid].c, qid, ans, fi, streak: streakCount });
     schedulePub(0);
   }
 
   function handleCmd(cmd) {
     if (!isLeader || !L || !cmd) return;
     if (cmd.type === "spin" && L.phase === "roulette") {
-      if (cmd.spinSeq !== L.spinSeq) return; // stale duplicate click
+      if (cmd.spinSeq !== L.spinSeq) return;
       const expected = L.turn ? L.turn.pid : me.pid;
       if (cmd.by !== expected && cmd.by !== me.pid) return;
       doSpin({ by: cmd.by });
@@ -1387,41 +1616,27 @@ function startRoom() {
   const act = {
     startQuiz() {
       if (!isLeader || L.phase !== "lobby") return;
-      if (active().length < 2 && !confirm("目前只有你一個人，確定要開始測驗嗎？\n지금은 혼자예요. 테스트를 시작할까요?")) return;
+      if (active().length < 2 && !confirm(tx("目前只有你一個人，確定要開始測驗嗎？", "지금은 혼자예요. 테스트를 시작할까요?"))) return;
       L.phase = "quiz";
-      L.progress = {};
-      L.submissions = {};
-      L.usedQids = [];
-      L.wheelExcluded = {};
-      L.spinSeq = 0;
-      L.turn = null;
-      L.turnHistory = [];
-      L.streak = { pid: null, count: 0 };
-      L.lastSkippedName = null;
+      L.progress = {}; L.submissions = {}; L.usedQids = []; L.wheelExcluded = {};
+      L.spinSeq = 0; L.turn = null; L.turnHistory = []; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null;
       for (const pid in P) intake(pid);
       schedulePub(0);
     },
     forceStats() {
       if (!isLeader || L.phase !== "quiz") return;
       const done = submittedActive().length;
-      if (!done) { toast("目前還沒有人交卷 · 아직 제출한 친구가 없어요"); return; }
-      if (!confirm(`目前有 ${done} 人已交卷，確定不等待未交卷同學、直接進入默契統計嗎？\n현재 ${done}명이 제출했어요. 바로 통계를 볼까요?`)) return;
+      if (!done) { toast(tx("目前還沒有人交卷", "아직 제출한 친구가 없어요")); return; }
+      if (!confirm(tx(`目前有 ${done} 人已交卷，確定直接進入默契統計嗎？`, `현재 ${done}명이 제출했어요. 바로 통계를 볼까요?`))) return;
       clearTimeout(autoStatsTimer);
       L.phase = "stats";
       schedulePub(0);
     },
     startRoulette() {
       if (!isLeader || L.phase !== "stats") return;
-      if (!submittedActive().length) { toast("沒有已交卷的同學 · 제출한 친구가 없어요"); return; }
+      if (!submittedActive().length) { toast(tx("沒有已交卷的同學", "제출한 친구가 없어요")); return; }
       L.phase = "roulette";
-      L.turn = null;
-      L.streak = { pid: null, count: 0 };
-      L.lastSkippedName = null;
-      schedulePub(0);
-    },
-    backStats() {
-      if (!isLeader || L.phase !== "roulette") return;
-      L.phase = "stats";
+      L.turn = null; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null;
       schedulePub(0);
     },
     leaderSpin() {
@@ -1433,62 +1648,63 @@ function startRoom() {
       const skipPid = L.turn.pid;
       const others = wheelCandidates(skipPid);
       if (!others.length || (others.length === 1 && others[0] === skipPid)) {
-        toast("房內沒有其他同學可以轉了 · 다른 친구가 없어요");
+        toast(tx("房內沒有其他同學可以轉了", "다른 친구가 없어요"));
         return;
       }
-      // Return the unused 3rd-consecutive topic back into the pool
       L.usedQids = L.usedQids.filter(id => id !== L.turn.qid);
-      if (L.turnHistory.length && L.turnHistory[L.turnHistory.length - 1].spinSeq === L.turn.spinSeq) {
-        L.turnHistory.pop();
-      }
+      if (L.turnHistory.length && L.turnHistory[L.turnHistory.length - 1].spinSeq === L.turn.spinSeq) L.turnHistory.pop();
       doSpin({ by: me.pid, excludePid: skipPid });
     },
     toggleExclude(pid) {
       if (!isLeader || !L) return;
-      if (L.wheelExcluded[pid]) {
-        delete L.wheelExcluded[pid];
-      } else {
+      if (L.wheelExcluded[pid]) delete L.wheelExcluded[pid];
+      else {
         const remaining = submittedActive().filter(p => !L.wheelExcluded[p] && p !== pid);
-        if (!remaining.length) { toast("轉盤至少要保留一位同學 · 최소 1명은 남겨야 해요"); return; }
+        if (!remaining.length) { toast(tx("轉盤至少要保留一位同學", "최소 1명은 남겨야 해요")); return; }
         L.wheelExcluded[pid] = true;
       }
       schedulePub(0);
     },
     finishGame() {
       if (!isLeader) return;
-      if (!confirm("確定結束討論並查看總結畫面？\n토론을 마치고 요약 화면을 볼까요?")) return;
+      if (!confirm(tx("確定結束討論並查看總結？", "토론을 마치고 요약 화면을 볼까요?"))) return;
       L.phase = "end";
       schedulePub(0);
     },
     again() {
       if (!isLeader || L.phase !== "end") return;
-      L.g++;
-      L.phase = "lobby";
-      L.progress = {};
-      L.submissions = {};
-      L.usedQids = [];
-      L.wheelExcluded = {};
-      L.spinSeq = 0;
-      L.turn = null;
-      L.turnHistory = [];
-      L.streak = { pid: null, count: 0 };
-      L.lastSkippedName = null;
+      L.g++; L.phase = "lobby";
+      L.progress = {}; L.submissions = {}; L.usedQids = []; L.wheelExcluded = {};
+      L.spinSeq = 0; L.turn = null; L.turnHistory = []; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null;
       for (const pid in P) intake(pid);
       schedulePub(0);
     },
     remove(pid) {
       if (!isLeader || !L.players[pid] || pid === me.pid) return;
-      if (!confirm("移出這位同學？ · 이 친구를 방에서 내보낼까요?")) return;
+      if (!confirm(tx("移出這位同學？", "이 친구를 방에서 내보낼까요?"))) return;
       L.removed[pid] = true;
       checkAutoStats();
       schedulePub(0);
+    },
+    takeOver() {
+      if (!me || isLeader) return;
+      if (leaderOnline() && !confirm(tx("確定要接任這組的組長嗎？", "이 모둠의 조장을 맡을까요?"))) return;
+      becomeLeader(true);
+    },
+    resetRoom() {
+      const doIt = () => {
+        if (!confirm(tx("確定要重置這個房間的所有資料嗎？", "이 방의 모든 기록을 초기화할까요?"))) return;
+        if (!client || !client.connected) { toast(tx("尚未連線，請稍後再試", "연결을 확인해 주세요")); return; }
+        const newId = rid(10);
+        client.publish(RTOP(ROOM_ID), JSON.stringify({ id: newId, action: "reset", t: Date.now() }), { qos: 1, retain: true });
+      };
+      if (TESTR || isAuthed2026()) doIt();
+      else promptPassword2026("重置房間資料", "請輸入管理密碼以重置此房間的紀錄。", doIt);
     }
   };
 
   /* ---------- wheel drawing & animation ---------- */
   function targetAngleFor(n, winnerIdx, seedOffset) {
-    // Pointer is at top (-PI/2). Slice i spans [angle + i*arc, angle + (i+1)*arc].
-    // We want angle + (winnerIdx + seedOffset)*arc ≡ -PI/2 (mod 2*PI).
     const arc = (Math.PI * 2) / Math.max(1, n);
     let a = -Math.PI / 2 - (winnerIdx + seedOffset) * arc;
     a = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -1498,7 +1714,7 @@ function startRoom() {
   function drawWheel(canvas, pids, angle) {
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const size = Math.max(220, Math.round(rect.width || 320));
+    const size = Math.max(200, Math.round(rect.width || 300));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
       canvas.width = size * dpr;
@@ -1529,9 +1745,9 @@ function startRoom() {
         ctx.stroke();
       }
 
-      // Label (always right-side up!)
       const pid = pids[i];
-      const label = pid && names[pid] ? names[pid].n : "?";
+      const p = pid && names[pid] ? names[pid] : null;
+      const label = p ? `${flagOf(p.c)} ${p.n}`.trim() : "?";
       const mid = start + arc / 2;
       const flip = Math.cos(mid) < 0;
       ctx.save();
@@ -1540,14 +1756,13 @@ function startRoom() {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#49334f";
-      const fontSize = n <= 4 ? 17 : n <= 8 ? 15 : 13;
+      const fontSize = n <= 4 ? 15 : n <= 8 ? 13 : 12;
       ctx.font = `700 ${fontSize}px ui-rounded, "PingFang TC", "Apple SD Gothic Neo", sans-serif`;
-      const trimmed = label.length > 8 ? label.slice(0, 7) + "…" : label;
-      ctx.fillText(trimmed, flip ? -r * 0.58 : r * 0.58, 0);
+      const trimmed = label.length > 10 ? label.slice(0, 9) + "…" : label;
+      ctx.fillText(trimmed, flip ? -r * 0.57 : r * 0.57, 0);
       ctx.restore();
     }
 
-    // Outer cute ring
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.lineWidth = 6;
@@ -1574,9 +1789,9 @@ function startRoom() {
     const curNorm = ((startAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
     let delta = finalNorm - curNorm;
     if (delta < 0) delta += Math.PI * 2;
-    const spins = 5 + (turn.spinSeq % 2); // 5–6 full turns
+    const spins = 5 + (turn.spinSeq % 2);
     const totalDelta = spins * Math.PI * 2 + delta;
-    const duration = 3300;
+    const duration = 3100;
     const t0 = performance.now();
     let lastSlice = -1;
 
@@ -1587,42 +1802,42 @@ function startRoom() {
       const canvas = $("#wheelCanvas");
       if (canvas) drawWheel(canvas, pids, wheelAngle);
 
-      // Slice crossing tick
       const ptrAngle = ((-Math.PI / 2 - wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
       const curSlice = Math.floor(ptrAngle / arc);
       if (curSlice !== lastSlice && p < 0.99) {
         lastSlice = curSlice;
-        playTick(540 + (curSlice % 3) * 60, 0.025);
+        if (!DUAL || SLOT === "tw") playTick(540 + (curSlice % 3) * 60, 0.025);
         const ptr = $("#wheelPtr");
         if (ptr) { ptr.classList.add("tick"); setTimeout(() => ptr && ptr.classList.remove("tick"), 70); }
       }
 
-      if (p < 1) {
-        wheelRaf = requestAnimationFrame(frame);
-      } else {
+      if (p < 1) wheelRaf = requestAnimationFrame(frame);
+      else {
         spinning = false;
-        playChime();
+        if (!DUAL || SLOT === "tw") playChime();
         render();
       }
     }
     wheelRaf = requestAnimationFrame(frame);
   }
 
-  /* ---------- UI fragments ---------- */
+  /* ---------- UI helpers ---------- */
   function header(extraRight = "") {
+    const rTitle = isKR() ? roomMeta.ko : roomMeta.name;
     return `<div class="topbar">
-      <span class="roomtag">${TESTR ? "🧪 測試房間 · 테스트 방" : "第 " + LBL + " 組 · " + LBL + "모둠"}</span>
+      <span class="roomtag">${TESTR ? "🧪 " : ""}${esc(rTitle)}</span>
       <div class="topbar-right">
         ${extraRight}
-        <button class="linkbtn" id="leave">← 換房間 · 방 선택</button>
-        <span class="conn" title="連線狀態"><span id="conndot" class="dot ${conn}"></span></span>
+        ${me ? `<button type="button" class="btn ghost xs-btn" id="biToggle" title="切換雙語顯示">${showBothLang ? tx("雙語開", "이중언어 ON") : tx("🌐 雙語", "🌐 이중언어")}</button>` : ""}
+        ${!DUAL ? `<button type="button" class="linkbtn" id="leave">← ${tx("換房間", "방 선택")}</button>` : ""}
+        <span class="conn"><span id="conndot" class="dot ${conn}"></span></span>
       </div>
     </div>`;
   }
   function roster() {
     const n = Object.entries((st && st.names) || {});
     if (me && !n.find(([p]) => p === me.pid) && (!st || st.phase === "lobby")) {
-      n.push([me.pid, { n: me.n, on: true }]);
+      n.push([me.pid, { n: me.n, c: me.c, on: true }]);
     }
     return n;
   }
@@ -1630,24 +1845,22 @@ function startRoom() {
     const lp = st && st.leader ? st.leader.pid : (leaderInfo && leaderInfo.pid);
     return `<div class="chips">${list.map(([pid, p]) => {
       const info = fn ? fn(pid, p) : { cls: "", suffix: "" };
-      return `<span class="chip ${me && pid === me.pid ? "me" : ""} ${p.on === false ? "off" : ""} ${info.cls || ""}">${esc(p.n)}${pid === lp ? " 👑" : ""}${info.suffix || ""}</span>`;
+      return `<span class="chip ${me && pid === me.pid ? "me" : ""} ${p.on === false ? "off" : ""} ${info.cls || ""}"><span class="flag-mini">${flagOf(p.c)}</span>${esc(p.n)}${pid === lp ? " 👑" : ""}${info.suffix || ""}</span>`;
     }).join("")}</div>`;
   }
-  function waitLeader(msg) {
+  function waitLeader(zh, ko) {
     if (isLeader) return "";
     const nm = leaderInfo ? esc(leaderInfo.n) : "";
-    let h = `<div class="waiting"><span class="spinner"></span>${tri(msg)}</div>`;
+    let h = `<div class="waiting"><span class="spinner"></span><span>${tx(zh, ko)}</span></div>`;
     if (me && !leaderOnline()) {
       if (canTake()) {
         h += `<div class="leadbar">
-          <div class="small muted">${leaderInfo ? `組長 ${nm} 目前離線 · 조장 ${nm} 님이 오프라인이에요` : "這組還沒有組長 · 아직 조장이 없어요"}</div>
-          ${TESTR ? "" : `<input id="takePw" type="password" inputmode="numeric" autocomplete="off" placeholder="🔑 組長密碼 · 조장 비밀번호" style="padding:11px;border-radius:12px;border:1.5px solid var(--line);font-size:15px;text-align:center">`}
-          <button class="btn gold block" data-take>👑 我來當組長 · 제가 조장을 할게요</button>
-          <div id="takeMsg" class="small" style="color:var(--warn-ink)"></div>
+          <div class="small muted">${leaderInfo ? tx(`組長 ${nm} 目前離線`, `조장 ${nm} 님이 오프라인이에요`) : tx("目前還沒有組長", "아직 조장이 없어요")}</div>
+          <button type="button" class="btn gold block" data-act="takeOver">👑 ${tx("我來當組長", "제가 조장을 할게요")}</button>
         </div>`;
       } else {
         const sec = Math.max(1, Math.ceil((GRACE - leaderOffFor()) / 1000));
-        h += `<div class="leadbar"><div class="small muted center">${tri({ zh: `組長 ${nm} 暫時離線，約 ${sec} 秒後可由其他同學接任…`, ko: `조장 ${nm} 님이 잠시 오프라인이에요. 약 ${sec}초 후 다른 친구가 맡을 수 있어요.` })}</div></div>`;
+        h += `<div class="leadbar"><div class="small muted center">${tx(`組長 ${nm} 暫時離線，約 ${sec} 秒後可接任…`, `조장 ${nm} 님이 잠시 오프라인이에요. 약 ${sec}초 후 맡을 수 있어요.`)}</div></div>`;
       }
     }
     return h;
@@ -1657,20 +1870,18 @@ function startRoom() {
     const off = Object.entries(st.names || {}).filter(([pid, p]) => pid !== me.pid && !p.on);
     if (!off.length) return "";
     return `<div class="card" style="margin-top:12px">
-      <div class="qhead" style="margin-bottom:8px">離線同學 · 오프라인인 친구</div>
-      <div class="chips">${off.map(([pid, p]) => `<button class="btn ghost sm" data-remove="${pid}">移出 ${esc(p.n)} · 내보내기</button>`).join("")}</div>
+      <div class="qhead" style="margin-bottom:8px">${tx("離線同學", "오프라인인 친구")}</div>
+      <div class="chips">${off.map(([pid, p]) => `<button type="button" class="btn ghost sm" data-remove="${pid}">${tx("移出", "내보내기")} ${esc(p.n)}</button>`).join("")}</div>
     </div>`;
   }
-  function testBar() {
-    return TESTR
-      ? `<div class="center" style="margin-top:18px">
-          <button class="btn ghost sm" id="clearTest">🧹 清除測試紀錄 · 테스트 기록 지우기</button>
-          <div class="xs muted" style="margin-top:6px">${tri({ zh: "測試用房間：同一個瀏覽器可以開多個分頁，用不同名字加入。", ko: "테스트 방: 같은 브라우저에서 여러 탭을 열어 다른 이름으로 참여할 수 있어요." })}</div>
-        </div>`
-      : "";
+  function roomFooter() {
+    if (!me) return "";
+    return `<div class="room-footer">
+      <button type="button" class="btn ghost xs-btn" data-act="resetRoom">🔄 ${tx("重置此房間資料", "방 기록 초기화")}</button>
+      ${!isLeader ? `<button type="button" class="linkbtn" data-act="takeOver">👑 ${tx("接任組長", "조장 맡기")}</button>` : ""}
+    </div>`;
   }
 
-  /* ---------- quiz tracker HTML (can update in-place!) ---------- */
   function quizTrackerHtml() {
     const r = roster();
     const subs = (st && st.submissions) || {};
@@ -1678,41 +1889,37 @@ function startRoom() {
     const isSub = pid => !!subs[pid] || (me && pid === me.pid && !!mySubmitted());
     const doneCnt = r.filter(([pid]) => isSub(pid)).length;
     return `<div class="tracker-top">
-        <span class="qhead">交卷進度 · 제출 현황</span>
-        <span class="small" style="font-weight:800;color:var(--pri)">${doneCnt} / ${r.length} 人已交卷 · ${doneCnt}/${r.length}명 완료</span>
-      </div>
-      ${chipsFor(r, pid => {
-        if (isSub(pid)) return { cls: "done", suffix: ' <span class="badge-mini">✓ 已交卷</span>' };
-        const n = (me && pid === me.pid) ? Object.keys(myDraft()).length : (prog[pid] || 0);
-        return { cls: "", suffix: ` <span class="badge-mini muted">填寫中 ${n}/${ALL_QIDS.length}</span>` };
-      })}
-      ${isLeader && doneCnt > 0 && doneCnt < r.length ? `<div style="margin-top:6px;text-align:right"><button class="btn ghost sm" data-act="forceStats">不等待，直接看統計 (${doneCnt}人) · 바로 통계 보기</button></div>` : ""}`;
+      <span class="qhead">${tx("交卷進度", "제출 현황")}</span>
+      <span class="small" style="font-weight:800;color:var(--pri)">${doneCnt} / ${r.length} ${tx("人已交卷", "명 제출 완료")}</span>
+    </div>
+    ${chipsFor(r, pid => {
+      if (isSub(pid)) return { cls: "done", suffix: ` <span class="badge-mini">✓ ${tx("已交卷", "완료")}</span>` };
+      const n = (me && pid === me.pid) ? Object.keys(myDraft()).length : (prog[pid] || 0);
+      return { cls: "", suffix: ` <span class="badge-mini muted">${tx("填寫中", "작성 중")} ${n}/${ALL_QIDS.length}</span>` };
+    })}
+    ${isLeader && doneCnt > 0 && doneCnt < r.length ? `<div style="margin-top:6px;text-align:right"><button type="button" class="btn ghost sm" data-act="forceStats">${tx(`不等待，直接看統計 (${doneCnt}人)`, `바로 통계 보기 (${doneCnt}명)`)}</button></div>` : ""}`;
   }
 
-  /* ---------- compatibility stats content (shared by stage 2 & modal) ---------- */
   function statsBodyHtml(inModal = false) {
     const stats = computeStats(st, me ? me.pid : null);
     const names = (st && st.names) || {};
     const subs = (st && st.submissions) || {};
     if (stats.pids.length < 2) {
-      return `<div class="center muted" style="padding:18px 8px">
-        ${tri({ zh: "目前只有 1 位同學交卷，統計需要至少 2 位同學才能比較默契！（測試房可開多個分頁體驗）", ko: "현재 1명만 제출했어요. 텔레파시 통계는 2명 이상부터 비교할 수 있어요!" })}
-      </div>`;
+      return `<div class="center muted" style="padding:18px 8px">${tx("目前只有 1 位同學交卷，統計需要至少 2 位同學才能比較默契！", "현재 1명만 제출했어요. 텔레파시 통계는 2명 이상부터 비교할 수 있어요!")}</div>`;
     }
     const bestHtml = stats.bestPairs.length
-      ? stats.bestPairs.map(p => `<div>${esc(p.nameA)} ♡ ${esc(p.nameB)} <span class="small" style="color:var(--pri)">${p.same}/${p.total} (${p.pct}%)</span></div>`).join("")
+      ? stats.bestPairs.map(p => `<div>${flagOf(p.cA)} ${esc(p.nameA)} ♡ ${flagOf(p.cB)} ${esc(p.nameB)} <span class="small" style="color:var(--pri)">${p.same}/${p.total} (${p.pct}%)</span></div>`).join("")
       : "-";
     const unanHtml = stats.unanimous.length
       ? `<div class="hl-tags">${stats.unanimous.map(q => {
-          const item = QBY[q.qid];
-          const side = q.pickA.length ? item.a : item.b;
-          return `<span class="hl-tag">${esc(side.e)} ${esc(side.zh)}</span>`;
+          const item = QBY[q.qid], side = q.pickA.length ? item.a : item.b;
+          return `<span class="hl-tag">${esc(side.e)} ${esc(tx(side.zh, side.ko))}</span>`;
         }).join("")}</div>`
-      : `<div class="small muted">${tri({ zh: "沒有全員選同一邊的題目！大家超有個性", ko: "전원 일치한 문제가 없어요! 다들 개성이 넘쳐요" })}</div>`;
+      : `<div class="small muted">${tx("沒有全員選同一邊的題目！", "전원 일치한 문제가 없어요!")}</div>`;
     const splitHtml = stats.mostSplit.length
       ? `<div class="hl-tags">${stats.mostSplit.map(q => {
           const item = QBY[q.qid];
-          return `<span class="hl-tag">${esc(item.a.e)} ${q.pickA.length} : ${q.pickB.length} ${esc(item.b.e)} ${esc(item.zh)}</span>`;
+          return `<span class="hl-tag">${esc(item.a.e)} ${q.pickA.length}:${q.pickB.length} ${esc(item.b.e)} ${esc(tx(item.zh, item.ko))}</span>`;
         }).join("")}</div>`
       : `<div class="small muted">-</div>`;
 
@@ -1721,20 +1928,20 @@ function startRoom() {
       const sharedHtml = r.shared.length
         ? `<div class="shared-grid">${r.shared.map(qid => {
             const q = QBY[qid], side = subs[me.pid][qid] === "A" ? q.a : q.b;
-            return `<div class="shared-pill"><span>${esc(side.e)}</span>${tri(side.desc)}</div>`;
+            return `<div class="shared-pill"><span>${esc(side.e)}</span>${disp(side.desc)}</div>`;
           }).join("")}</div>`
-        : `<div class="small muted" style="padding-top:8px">${tri({ zh: "這輪沒有相同答案，等一下轉盤好好認識彼此吧！", ko: "이번엔 같은 답이 없었어요. 룰렛 토론으로 서로 알아가 봐요!" })}</div>`;
+        : `<div class="small muted" style="padding-top:8px">${tx("這輪沒有相同答案，等一下轉盤好好認識彼此吧！", "이번엔 같은 답이 없었어요. 룰렛 토론으로 서로 알아가 봐요!")}</div>`;
       return `<details class="rank-item ${r.rank === 1 ? "top1" : ""}" data-dkey="${dkey}" ${openKeys.has(dkey) ? "open" : ""}>
         <summary>
           <span class="rank-pos">${r.rank === 1 ? "👑" : r.rank}</span>
           <div class="rank-mid">
-            <div class="rank-name">${esc(r.name)}</div>
+            <div class="rank-name">${flagOf(r.c)} ${esc(r.name)}</div>
             <div class="rank-bar"><i style="width:${r.pct}%"></i></div>
           </div>
-          <div class="rank-score"><b>${r.pct}%</b><small>${r.same}/${r.total} 題相同 · 보기 ▾</small></div>
+          <div class="rank-score"><b>${r.pct}%</b><small>${r.same}/${r.total} ${tx("題相同 ▾", "문제 일치 ▾")}</small></div>
         </summary>
         <div class="rank-body">
-          <div class="xs muted" style="padding-top:8px">${tri({ zh: `你和 ${r.name} 共同選一樣的 ${r.same} 題：`, ko: `나와 ${r.name} 님이 같은 답을 고른 ${r.same}문제:` })}</div>
+          <div class="xs muted" style="padding-top:8px">${tx(`你和 ${r.name} 共同選一樣的 ${r.same} 題：`, `나와 ${r.name} 님이 같은 답을 고른 ${r.same}문제:`)}</div>
           ${sharedHtml}
         </div>
       </details>`;
@@ -1742,14 +1949,14 @@ function startRoom() {
 
     const qbKey = (inModal ? "m_" : "s_") + "qbreakdown";
     const qbHtml = `<details class="qbreakdown" data-dkey="${qbKey}" ${openKeys.has(qbKey) ? "open" : ""}>
-      <summary>📋 查看全部 ${ALL_QIDS.length} 題的投票分佈 · 전체 ${ALL_QIDS.length}문제 투표 결과 보기</summary>
+      <summary>📋 ${tx(`查看全部 ${ALL_QIDS.length} 題的投票分佈`, `전체 ${ALL_QIDS.length}문제 투표 결과 보기`)}</summary>
       <div>${stats.qStats.map((qs, idx) => {
         const q = QBY[qs.qid];
         return `<div class="qb-row">
-          <div class="small" style="font-weight:750">${idx + 1}. ${esc(q.ask.zh)} <span class="muted" style="font-weight:500" lang="ko">${esc(q.ask.ko)}</span></div>
+          <div class="small" style="font-weight:750">${idx + 1}. ${esc(tx(q.ask.zh, q.ask.ko))}</div>
           <div class="qb-cols">
-            <div class="qb-side A"><b>${esc(q.a.e)} ${esc(q.a.zh)} (${qs.pickA.length})</b><div class="muted">${qs.pickA.map(p => esc(names[p] ? names[p].n : "")).join("、") || "—"}</div></div>
-            <div class="qb-side B"><b>${esc(q.b.e)} ${esc(q.b.zh)} (${qs.pickB.length})</b><div class="muted">${qs.pickB.map(p => esc(names[p] ? names[p].n : "")).join("、") || "—"}</div></div>
+            <div class="qb-side A"><b>${esc(q.a.e)} ${esc(tx(q.a.zh, q.a.ko))} (${qs.pickA.length})</b><div class="muted">${qs.pickA.map(p => esc(names[p] ? names[p].n : "")).join("、") || "—"}</div></div>
+            <div class="qb-side B"><b>${esc(q.b.e)} ${esc(tx(q.b.zh, q.b.ko))} (${qs.pickB.length})</b><div class="muted">${qs.pickB.map(p => esc(names[p] ? names[p].n : "")).join("、") || "—"}</div></div>
           </div>
         </div>`;
       }).join("")}</div>
@@ -1758,31 +1965,29 @@ function startRoom() {
     return `
       <div class="hl-grid">
         <div class="hl-box best">
-          <div class="hl-k">🏆 全組最有默契 · 모둠 최고 텔레파시</div>
+          <div class="hl-k">🏆 ${tx("全組最有默契", "모둠 최고 텔레파시")}</div>
           <div class="hl-val">${bestHtml}</div>
         </div>
         <div class="hl-box same">
-          <div class="hl-k">✨ 全員一致 (${stats.unanimous.length} 題) · 전원 일치</div>
+          <div class="hl-k">✨ ${tx(`全員一致 (${stats.unanimous.length} 題)`, `전원 일치 (${stats.unanimous.length}문제)`)}</div>
           ${unanHtml}
         </div>
         <div class="hl-box split">
-          <div class="hl-k">⚡ 意見最分歧 · 의견이 가장 갈린 문제</div>
+          <div class="hl-k">⚡ ${tx("意見最分歧", "의견이 가장 갈린 문제")}</div>
           ${splitHtml}
         </div>
       </div>
-      ${myRankHtml ? `<div style="margin-top:16px">
-        <h2>${tri({ zh: "誰和我最有默契？（點人名看共同點）", ko: "나와 가장 잘 통하는 친구는? (이름을 눌러 공통점 보기)" })}</h2>
+      ${myRankHtml ? `<div style="margin-top:14px">
+        <h2>${tx("誰和我最有默契？（點人名看共同點）", "나와 가장 잘 통하는 친구는? (이름을 눌러 공통점 보기)")}</h2>
         <div class="ranking-list">${myRankHtml}</div>
       </div>` : ""}
-      ${qbHtml}
-    `;
+      ${qbHtml}`;
   }
 
   /* ---------- render controller ---------- */
   function requestRender() {
     if (spinning) { pendingRender = true; return; }
-    // During active quiz filling (before submitting), update only the live tracker in-place!
-    if (st && st.phase === "quiz" && me && !editing && inRoster() && !mySubmitted() && $("#quizTracker")) {
+    if (st && st.phase === "quiz" && me && inRoster() && !mySubmitted() && $("#quizTracker")) {
       $("#quizTracker").innerHTML = quizTrackerHtml();
       const offSlot = $("#offlineSlot");
       if (offSlot) offSlot.innerHTML = offlineCard();
@@ -1795,9 +2000,9 @@ function startRoom() {
   function render() {
     if (spinning) { pendingRender = true; return; }
     pendingRender = false;
-    if (!me || editing) {
-      if (app.querySelector("#nm")) return;
-      return renderJoin();
+    if (!me) {
+      if (app.querySelector("#countryPick")) return;
+      return renderCountryLogin();
     }
     if (!st || st.g === undefined) return renderNoState();
     if (!inRoster() && st.phase !== "lobby" && !isLeader) return renderLate();
@@ -1806,18 +2011,11 @@ function startRoom() {
 
     const wrap = app.querySelector(".wrap");
     if (wrap && st.phase !== "end") {
-      if (st.phase === "quiz" && !mySubmitted()) {
-        wrap.insertAdjacentHTML("beforeend", `<div id="offlineSlot">${offlineCard()}</div>`);
-      } else {
-        wrap.insertAdjacentHTML("beforeend", offlineCard());
-      }
+      if (st.phase === "quiz" && !mySubmitted()) wrap.insertAdjacentHTML("beforeend", `<div id="offlineSlot">${offlineCard()}</div>`);
+      else wrap.insertAdjacentHTML("beforeend", offlineCard());
     }
-    if (wrap) wrap.insertAdjacentHTML("beforeend", testBar());
-
-    // Stats modal during roulette
-    if (st.phase === "roulette" && statsModalOpen) {
-      renderStatsModal();
-    }
+    if (wrap) wrap.insertAdjacentHTML("beforeend", roomFooter());
+    if (st.phase === "roulette" && statsModalOpen) renderStatsModal();
     bindCommon();
 
     const step = `${st.g}:${st.phase}`;
@@ -1827,123 +2025,80 @@ function startRoom() {
     }
   }
 
-  function renderLate() {
-    app.innerHTML = `<div class="wrap">${header()}<div class="card center">
-      <h1>${tri({ zh: "正在加入這一組…", ko: "모둠에 입장하는 중…" })}</h1>
-      <div class="waiting"><span class="spinner"></span>${tri({ zh: "正在同步遊戲進度，馬上就能加入。", ko: "게임 진행 상황을 동기화하고 있어요." })}</div>
-    </div></div>`;
-  }
-
-  function renderNoState() {
-    app.innerHTML = `<div class="wrap">${header()}<div class="card">
-      <h1>${tri({ zh: "歡迎！", ko: "환영해요!" }, "inline")} 👋</h1>
-      ${me ? chipsFor([[me.pid, { n: me.n, on: true }]]) : ""}
-      ${isLeader
-        ? `<div class="waiting"><span class="spinner"></span>${tri({ zh: "正在準備房間…", ko: "방을 준비하는 중…" })}</div>`
-        : waitLeader({ zh: "等待組長加入…", ko: "조장이 들어오기를 기다리는 중…" })}
-      <div class="center" style="margin-top:8px"><button class="linkbtn" id="edit">修改資料 · 정보 수정</button></div>
-    </div></div>`;
-  }
-
-  function renderJoin() {
-    let lead = me ? !!me.lead : null;
+  /* ---------- COUNTRY ONE-TAP AUTO-LOGIN ---------- */
+  function renderCountryLogin() {
     app.innerHTML = `<div class="wrap">
       <div class="topbar">
-        <span class="roomtag">${TESTR ? "🧪 測試房間 · 테스트 방" : "第 " + LBL + " 組 · " + LBL + "모둠"}</span>
-        <button class="linkbtn" id="leave">← 換房間 · 방 선택</button>
+        <span class="roomtag">${TESTR ? "🧪 " : ""}${esc(roomMeta.name)} · ${esc(roomMeta.ko)}</span>
+        <button type="button" class="linkbtn" id="leave">← 換房間 · 방 선택</button>
       </div>
-      <div class="card">
-        <h1><span class="landing-brand"><strong>默契二選一</strong><span class="brand-ko" lang="ko">텔레파시 밸런스 게임</span></span></h1>
-        <div class="muted small" style="margin-bottom:10px">${tri({ zh: "先做完 20 題默契測驗，再用俄羅斯轉盤聊聊彼此的選擇！", ko: "20문제 텔레파시 테스트를 마친 뒤, 룰렛으로 서로의 이야기를 나눠 봐요!" })}</div>
-        <label class="field">
-          <span class="lbl">${tri({ zh: "你的名字", ko: "이름" }, "inline")}</span>
-          <input id="nm" type="text" maxlength="16" autocomplete="off" placeholder="例如：小安／민지" value="${esc(me ? me.n : "")}">
+      <div class="card" id="countryPick">
+        <h1 class="center">${tri({ zh: "選擇你的國家，馬上登入！", ko: "국적을 선택하면 바로 입장해요!" })}</h1>
+        <label class="field" style="margin-top:14px">
+          <span class="lbl">${tri({ zh: "你的名字（選填，不填會自動取名）", ko: "이름 (선택 입력, 비워 두면 자동 지정)" }, "inline")}</span>
+          <input id="optName" type="text" maxlength="16" autocomplete="off" placeholder="例如：小安／민지">
         </label>
-        <div class="field" id="roleBox">
-          <span class="lbl">${tri({ zh: "選擇角色（每組一位組長）", ko: "역할 선택 (모둠마다 조장 한 명)" }, "inline")}</span>
-          <div class="rolepick">
-            <button type="button" class="${lead === false ? "on" : ""}" data-l="0" aria-pressed="${lead === false}">🙋 組員<br><span class="xs muted">조원</span></button>
-            <button type="button" class="${lead === true ? "on" : ""}" data-l="1" aria-pressed="${lead === true}">👑 組長<br><span class="xs muted">조장</span></button>
-          </div>
-          <label class="field" id="pwBox" style="display:${!TESTR && lead && !(me && me.lead) ? "block" : "none"};margin-top:12px">
-            <span class="lbl">${tri({ zh: "🔑 組長密碼（老師提供）", ko: "🔑 조장 비밀번호 (선생님 안내)" }, "inline")}</span>
-            <input id="lpw" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
-          </label>
+        <div class="country-grid">
+          <button type="button" class="country-btn tw" data-country="tw">
+            <span class="country-flag">🇹🇼</span>
+            <span class="country-title">台灣</span>
+            <span class="country-sub">繁體中文 · 點擊自動登入</span>
+          </button>
+          <button type="button" class="country-btn kr" data-country="kr">
+            <span class="country-flag">🇰🇷</span>
+            <span class="country-title">한국</span>
+            <span class="country-sub">한국어 · 눌러서 바로 입장</span>
+          </button>
         </div>
-        <button id="go" class="btn block" disabled>${tri({ zh: "加入房間", ko: "입장하기" }, "inline")}</button>
-        <div id="goHint" class="xs muted center" style="margin-top:8px"></div>
       </div>
       ${prevIds()}
-      ${testBar()}
     </div>`;
 
-    const needPw = () => !TESTR && lead === true && !(me && me.lead);
-    function upd() {
-      const okN = !!$("#nm").value.trim(), okR = lead !== null, okP = !needPw() || !!$("#lpw").value.trim();
-      $("#pwBox").style.display = needPw() ? "block" : "none";
-      $("#go").disabled = !(okN && okR && okP);
-      $("#goHint").textContent = !okN ? "請輸入名字 · 이름을 입력하세요" : !okR ? "請選擇組員或組長 · 역할을 선택하세요" : !okP ? "請輸入組長密碼 · 비밀번호를 입력하세요" : "";
-    }
-    $("#nm").addEventListener("input", () => { touched = true; upd(); });
-    $("#lpw").addEventListener("input", upd);
-    $("#lpw").onkeydown = e => { if (e.key === "Enter" && !$("#go").disabled) $("#go").click(); };
-    upd();
-    app.querySelectorAll(".rolepick button").forEach(b => b.onclick = () => {
-      touched = true;
-      lead = b.dataset.l === "1";
-      app.querySelectorAll(".rolepick button").forEach(x => {
-        x.classList.toggle("on", x === b);
-        x.setAttribute("aria-pressed", String(x === b));
-      });
-      if (!lead) $("#lpw").value = "";
-      upd();
-      if (needPw()) $("#lpw").focus();
-    });
-    $("#go").onclick = () => {
-      const n = $("#nm").value.trim().slice(0, 16);
-      if (lead === null || !n) return;
-      const wantLead = lead === true;
-      if (needPw() && cyrb53($("#lpw").value.trim()) !== LEAD_HASH) {
-        $("#lpw").value = ""; upd();
-        $("#goHint").innerHTML = '<span style="color:var(--warn-ink);font-weight:700">組長密碼錯誤，請重試或改選組員 · 비밀번호가 틀렸어요.</span>';
-        $("#lpw").focus();
-        return;
-      }
-      const first = !client || willPid === null;
-      me = me ? { ...me, n, lead: wantLead } : { pid: rid(10), n, lead: wantLead, draft: null, submitted: null, at: Date.now() };
-      save(); editing = false;
-      if (first || willPid !== me.pid) connect();
-      else {
-        publishMe();
-        if (isLeader && !wantLead) {
-          isLeader = false; L = null;
-          try { client.unsubscribe([`${base}/p/+`, `${base}/cmd`]); } catch (e) {}
-          if (client.connected) client.publish(`${base}/leader`, "", { qos: 1, retain: true });
-        } else if (isLeader) {
-          L.players[me.pid] = { n: me.n }; claimTopic(); schedulePub();
-        } else if (wantLead) tryLead();
-      }
+    app.querySelectorAll("[data-country]").forEach(btn => btn.onclick = () => {
+      const c = btn.dataset.country;
+      const typed = ($("#optName").value || "").trim().slice(0, 16);
+      const existingNames = Object.values((st && st.names) || {});
+      const sameC = existingNames.filter(p => p.c === c).length;
+      const autoN = c === "tw" ? `台灣同學 ${sameC + 1}` : `한국 친구 ${sameC + 1}`;
+      me = { pid: rid(10), n: typed || autoN, c, draft: null, submitted: null, at: Date.now() };
+      save();
+      connect();
       render();
-    };
-    $("#nm").onkeydown = e => { if (e.key === "Enter" && !$("#go").disabled) $("#go").click(); };
+    });
     app.querySelectorAll("[data-resume]").forEach(b => b.onclick = () => {
       const x = ids().find(i => i.pid === b.dataset.resume);
       if (!x) return;
       if (ON[x.pid] === true) { toast("這個身分正在另一個分頁使用中 · 다른 탭에서 사용 중이에요"); return; }
-      me = x; save(); editing = false; connect(); render();
+      me = x; save(); connect(); render();
     });
     bindCommon();
   }
 
   function prevIds() {
-    if (me) return "";
+    if (me || DUAL) return "";
     const list = ids().filter(x => ON[x.pid] !== true);
     if (!list.length) return "";
     return `<div class="card" style="margin-top:12px">
       <div class="qhead" style="margin-bottom:8px">${tri({ zh: "回到之前的身分", ko: "이전 이름으로 계속하기" }, "inline")}</div>
-      <div class="chips">${list.map(x => `<button type="button" class="chip" data-resume="${esc(x.pid)}" style="cursor:pointer">${esc(x.n)}${x.lead ? " 👑" : ""}</button>`).join("")}</div>
-      <div class="xs muted" style="margin-top:8px">${tri({ zh: "斷線或關掉分頁後，點自己的名字就能回到原本的畫面。", ko: "연결이 끊겼다면 내 이름을 눌러 이어서 참여하세요." })}</div>
+      <div class="chips">${list.map(x => `<button type="button" class="chip" data-resume="${esc(x.pid)}" style="cursor:pointer">${flagOf(x.c)} ${esc(x.n)}</button>`).join("")}</div>
     </div>`;
+  }
+
+  function renderLate() {
+    app.innerHTML = `<div class="wrap">${header()}<div class="card center">
+      <h1>${tx("正在加入這一組…", "모둠에 입장하는 중…")}</h1>
+      <div class="waiting"><span class="spinner"></span><span>${tx("正在同步遊戲進度，馬上就能加入。", "게임 진행 상황을 동기화하고 있어요.")}</span></div>
+    </div></div>`;
+  }
+
+  function renderNoState() {
+    app.innerHTML = `<div class="wrap">${header()}<div class="card">
+      <h1>${tx("歡迎加入！", "환영해요!")} 👋</h1>
+      ${chipsFor([[me.pid, { n: me.n, c: me.c, on: true }]])}
+      ${isLeader
+        ? `<div class="waiting"><span class="spinner"></span><span>${tx("正在準備房間…", "방을 준비하는 중…")}</span></div>`
+        : waitLeader("正在連線並同步房間狀態…", "방 상태를 동기화하는 중…")}
+    </div></div>`;
   }
 
   function renderLobby() {
@@ -1951,32 +2106,44 @@ function startRoom() {
     const on = r.filter(([, p]) => p.on !== false).length;
     app.innerHTML = `<div class="wrap">${header()}
       <div class="card">
-        <h1>${tri({ zh: "歡迎加入！", ko: "환영해요!" }, "inline")} 👋</h1>
-        <p class="muted small">${tri({ zh: "等大家都進來後，會先各自完成 20 題心理測驗，再一起看默契統計與轉盤聊天！", ko: "모두 모이면 20문제 테스트를 먼저 각자 풀고, 텔레파시 통계와 룰렛 토론을 시작해요!" })}</p>
-        <div class="qhead" style="margin:14px 0 8px">房內同學 · 모둠원 (${on})</div>
+        <h1>${tx("歡迎加入！", "환영해요!")} 👋</h1>
+        <p class="muted small">${tx("等大家都進來後，會先各自完成 20 題心理測驗，再一起看默契統計與轉盤聊天！", "모두 모이면 20문제 테스트를 각자 풀고, 텔레파시 통계와 룰렛 토론을 시작해요!")}</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px">
+          <span class="qhead">${tx("房內同學", "모둠원")} (${on})</span>
+          <button type="button" class="linkbtn" id="renameBtn">✏️ ${tx("改名字", "이름 바꾸기")}</button>
+        </div>
         ${chipsFor(r)}
         ${isLeader ? `<div class="leadbar">
-          <div class="who">👑 組長控制 · 조장 컨트롤</div>
-          <div class="small muted">${tri({ zh: "大家都進來了嗎？人數不限，確認後即可開始測驗。", ko: "모두 들어왔나요? 확인 후 테스트를 시작해 주세요." })}</div>
-          <button class="btn block" data-act="startQuiz">▶ 開始 20 題默契測驗 · 테스트 시작</button>
-        </div>` : waitLeader({ zh: "等待組長開始測驗…", ko: "조장이 테스트를 시작하기를 기다리는 중…" })}
-        <div class="center" style="margin-top:10px"><button class="linkbtn" id="edit">修改資料 · 정보 수정</button></div>
+          <div class="who">👑 ${tx("組長控制", "조장 컨트롤")}</div>
+          <div class="small muted">${tx("大家都進來了嗎？確認後即可開始 20 題測驗。", "모두 들어왔나요? 확인 후 20문제 테스트를 시작해 주세요.")}</div>
+          <button type="button" class="btn block" data-act="startQuiz">▶ ${tx("開始 20 題默契測驗", "20문제 테스트 시작")}</button>
+        </div>` : waitLeader("等待組長開始測驗…", "조장이 테스트를 시작하기를 기다리는 중…")}
       </div>
     </div>`;
+    const rn = $("#renameBtn");
+    if (rn) rn.onclick = () => {
+      const next = prompt(tx("輸入新名字（最多 16 字）：", "새 이름을 입력하세요 (최대 16자):"), me.n);
+      if (next && next.trim()) {
+        me.n = next.trim().slice(0, 16);
+        save();
+        publishMe();
+        if (isLeader && L) { L.players[me.pid].n = me.n; claimTopic(); schedulePub(0); }
+        render();
+      }
+    };
   }
 
-  /* ---------- STAGE 1: QUIZ (self-paced 20 questions) ---------- */
   function renderQuiz() {
     const sub = mySubmitted();
     if (sub) {
       app.innerHTML = `<div class="wrap">${header()}
         <div class="card center">
           <div style="font-size:44px;margin-bottom:6px">✅</div>
-          <h1>${tri({ zh: "你已經交卷了！", ko: "제출 완료했어요!" })}</h1>
-          <p class="small muted">${tri({ zh: "等其他同學填完後，就會自動顯示全組默契統計！", ko: "다른 친구들이 모두 제출하면 텔레파시 통계가 자동으로 열려요!" })}</p>
+          <h1>${tx("你已經交卷了！", "제출 완료했어요!")}</h1>
+          <p class="small muted">${tx("等其他同學填完後，就會自動顯示全組默契統計！", "다른 친구들이 모두 제출하면 텔레파시 통계가 자동으로 열려요!")}</p>
         </div>
         <div class="card quiz-tracker" id="quizTracker">${quizTrackerHtml()}</div>
-        ${!isLeader ? waitLeader({ zh: "等待大家完成測驗…", ko: "모두가 테스트를 마칠 때까지 기다리는 중…" }) : ""}
+        ${!isLeader && !leaderOnline() ? waitLeader("組長離線中…", "조장이 오프라인이에요…") : ""}
       </div>`;
       return;
     }
@@ -1993,27 +2160,27 @@ function startRoom() {
       <div class="card quiz-tracker" id="quizTracker">${quizTrackerHtml()}</div>
       <div class="card quiz-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-          <span class="qhead">心理測驗 · 밸런스 테스트 ${quizIdx + 1} / ${ALL_QIDS.length}</span>
-          <span class="xs muted" style="font-weight:700">已填 ${answeredCount}/${ALL_QIDS.length}</span>
+          <span class="qhead">${tx("心理測驗", "밸런스 테스트")} ${quizIdx + 1} / ${ALL_QIDS.length}</span>
+          <span class="xs muted" style="font-weight:700">${tx("已填", "완료")} ${answeredCount}/${ALL_QIDS.length}</span>
         </div>
         <div class="pbar"><i style="width:${pct}%"></i></div>
-        <h1 class="ask-prompt">${tri(q.ask)}</h1>
+        <h1 class="ask-prompt">${disp(q.ask)}</h1>
         <div class="choices">
           <button type="button" class="choice A ${picked === "A" ? "sel" : ""}" data-pick="A">
-            <span class="letter">①</span><span class="emo">${esc(q.a.e)}</span>${tri(q.a)}
+            <span class="letter">①</span><span class="emo">${esc(q.a.e)}</span>${disp(q.a)}
           </button>
           <button type="button" class="choice B ${picked === "B" ? "sel" : ""}" data-pick="B">
-            <span class="letter">②</span><span class="emo">${esc(q.b.e)}</span>${tri(q.b)}
+            <span class="letter">②</span><span class="emo">${esc(q.b.e)}</span>${disp(q.b)}
           </button>
         </div>
         ${allDone ? `<div class="submit-banner">
-          <div class="small" style="font-weight:750;color:var(--ok-ink);margin-bottom:8px">${tri({ zh: "20 題全部填完了！確認沒問題就交卷吧！", ko: "20문제를 모두 답했어요! 제출해 볼까요?" })}</div>
-          <button type="button" class="btn block" id="submitQuiz">📨 送出測驗結果 · 제출하기</button>
+          <div class="small" style="font-weight:750;color:var(--ok-ink);margin-bottom:8px">${tx("20 題全部填完了！確認沒問題就交卷吧！", "20문제를 모두 답했어요! 제출해 볼까요?")}</div>
+          <button type="button" class="btn block" id="submitQuiz">📨 ${tx("送出測驗結果", "제출하기")}</button>
         </div>` : ""}
         <div class="quiz-nav">
-          <button type="button" class="btn ghost sm" id="qPrev" ${quizIdx === 0 ? "disabled" : ""}>← 上一題 · 이전</button>
-          <span class="xs muted">${tri({ zh: "交卷前都可以點題號修改", ko: "제출 전에 언제든 바꿀 수 있어요" })}</span>
-          <button type="button" class="btn ghost sm" id="qNext" ${quizIdx === ALL_QIDS.length - 1 ? "disabled" : ""}>下一題 · 다음 →</button>
+          <button type="button" class="btn ghost sm" id="qPrev" ${quizIdx === 0 ? "disabled" : ""}>← ${tx("上一題", "이전")}</button>
+          <span class="xs muted">${tx("交卷前可點題號修改", "제출 전 수정 가능")}</span>
+          <button type="button" class="btn ghost sm" id="qNext" ${quizIdx === ALL_QIDS.length - 1 ? "disabled" : ""}>${tx("下一題", "다음")} →</button>
         </div>
         <div class="qdots">${ALL_QIDS.map((id, i) => `<button type="button" class="qdot ${draft[id] ? "ans" : ""} ${i === quizIdx ? "cur" : ""}" data-qjump="${i}">${i + 1}</button>`).join("")}</div>
       </div>
@@ -2027,16 +2194,13 @@ function startRoom() {
       save();
       publishMe();
       if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
-      // Auto-advance smoothly to next unanswered question if not already done
       if (!wasDone) {
         let next = -1;
         for (let i = quizIdx + 1; i < ALL_QIDS.length; i++) { if (!d[ALL_QIDS[i]]) { next = i; break; } }
-        if (next === -1) {
-          for (let i = 0; i < quizIdx; i++) { if (!d[ALL_QIDS[i]]) { next = i; break; } }
-        }
+        if (next === -1) { for (let i = 0; i < quizIdx; i++) { if (!d[ALL_QIDS[i]]) { next = i; break; } } }
         if (next !== -1) {
           b.classList.add("sel");
-          setTimeout(() => { quizIdx = next; render(); }, 180);
+          setTimeout(() => { quizIdx = next; render(); }, 160);
           return;
         }
       }
@@ -2049,12 +2213,12 @@ function startRoom() {
     if (subBtn) subBtn.onclick = () => {
       const d = myDraft();
       const missing = ALL_QIDS.findIndex(id => !d[id]);
-      if (missing >= 0) { quizIdx = missing; toast("還有題目還沒填完喔 · 아직 안 푼 문제가 있어요"); render(); return; }
+      if (missing >= 0) { quizIdx = missing; toast(tx("還有題目還沒填完喔", "아직 안 푼 문제가 있어요")); render(); return; }
       me.submitted = { g: st.g, answers: { ...d } };
       save();
       publishMe();
       if (isLeader) {
-        P[me.pid] = { n: me.n, g: st.g, doneCount: ALL_QIDS.length, submitted: true, answers: me.submitted.answers };
+        P[me.pid] = { n: me.n, c: me.c, g: st.g, doneCount: ALL_QIDS.length, submitted: true, answers: me.submitted.answers };
         intake(me.pid);
         schedulePub(0);
       }
@@ -2062,23 +2226,21 @@ function startRoom() {
     };
   }
 
-  /* ---------- STAGE 2: COMPATIBILITY STATS ---------- */
   function renderStats() {
     app.innerHTML = `<div class="wrap wide">${header()}
       <div class="card">
-        <div class="qhead">階段二 · 2단계</div>
-        <h1>${tri({ zh: "默契統計出爐！", ko: "텔레파시 통계 결과!" })} ✨</h1>
-        <p class="small muted">${tri({ zh: "先看看你和誰最有默契、哪幾題全組想法最像或最不一樣，聊完就來轉俄羅斯轉盤！", ko: "누구와 가장 잘 통하는지, 어떤 문제가 일치했는지 확인하고 룰렛 토론을 시작해 봐요!" })}</p>
+        <div class="qhead">${tx("階段二", "2단계")}</div>
+        <h1>${tx("默契統計出爐！", "텔레파시 통계 결과!")} ✨</h1>
+        <p class="small muted">${tx("先看看你和誰最有默契、哪幾題全組想法最像或最不一樣，聊完就來轉俄羅斯轉盤！", "누구와 가장 잘 통하는지 확인하고 룰렛 토론을 시작해 봐요!")}</p>
         ${statsBodyHtml(false)}
         ${isLeader ? `<div class="leadbar">
-          <div class="who">👑 組長控制 · 조장 컨트롤</div>
-          <button class="btn block" data-act="startRoulette">🎡 進入俄羅斯轉盤討論 · 룰렛 토론 시작</button>
-        </div>` : waitLeader({ zh: "大家看完統計後，等待組長進入俄羅斯轉盤…", ko: "통계를 확인한 뒤 조장이 룰렛을 시작할 거예요…" })}
+          <div class="who">👑 ${tx("組長控制", "조장 컨트롤")}</div>
+          <button type="button" class="btn block" data-act="startRoulette">🎡 ${tx("進入俄羅斯轉盤討論", "룰렛 토론 시작")}</button>
+        </div>` : waitLeader("看完統計後，等待組長進入俄羅斯轉盤…", "통계를 확인한 뒤 조장이 룰렛을 시작할 거예요…")}
       </div>
     </div>`;
   }
 
-  /* ---------- STAGE 3: RUSSIAN ROULETTE + FOLLOW-UP DISCUSSION ---------- */
   function renderRoulette() {
     const names = (st && st.names) || {};
     const subs = (st && st.submissions) || {};
@@ -2091,145 +2253,136 @@ function startRoom() {
     const displayWheelPids = turn && turn.wheelPids && turn.wheelPids.length ? turn.wheelPids : (activeWheelPids.length ? activeWheelPids : subPids);
 
     const shouldAnimate = !!(turn && turn.spinSeq !== animatedSpinSeq);
-    const showTurnResult = !!(turn && !shouldAnimate && !spinning);
-
     const isMyTurn = !!(turn && me && turn.pid === me.pid);
-    const canFirstSpin = !turn && isLeader;
 
-    // Right panel content
     let rightHtml = "";
     if (!turn) {
       rightHtml = `<div class="card turn-card center">
-        <div style="font-size:46px;margin-bottom:8px">🎡</div>
-        <h1>${tri({ zh: "準備轉動俄羅斯轉盤！", ko: "룰렛을 돌릴 준비가 되었나요?" })}</h1>
-        <p class="small muted">${tri({ zh: "轉到哪位同學，就會抽出他剛剛選過的一題答案，並隨機出現 1 題延伸問題讓大家聊！已經聊過的主題之後不會重複出現。", ko: "당첨된 친구가 고른 답 중 하나를 뽑아 랜덤 꼬리 질문을 드려요! 이미 나온 주제는 다음 차례에서 제외돼요." })}</p>
+        <div style="font-size:44px;margin-bottom:8px">🎡</div>
+        <h1>${tx("準備轉動俄羅斯轉盤！", "룰렛을 돌릴 준비가 되었나요?")}</h1>
+        <p class="small muted">${tx("轉到哪位同學，就會抽出他選過的一題答案，並隨機出現 1 題延伸問題讓大家聊！已聊過的主題不會重複出現。", "당첨된 친구가 고른 답 중 하나를 뽑아 랜덤 꼬리 질문을 드려요! 이미 나온 주제는 다음 차례에서 제외돼요.")}</p>
         ${isLeader
-          ? `<button type="button" class="btn block" id="spinBtn" style="margin-top:12px">🎡 轉出第一位同學！· 첫 번째 친구 뽑기</button>`
-          : waitLeader({ zh: "等待組長轉出第一位同學…", ko: "조장이 첫 번째 친구를 뽑기를 기다리는 중…" })}
+          ? `<button type="button" class="btn block" id="spinBtn" style="margin-top:12px">🎡 ${tx("轉出第一位同學！", "첫 번째 친구 뽑기")}</button>`
+          : waitLeader("等待組長轉出第一位同學…", "조장이 첫 번째 친구를 뽑기를 기다리는 중…")}
       </div>`;
     } else if (shouldAnimate || spinning) {
       rightHtml = `<div class="card turn-card center" style="padding:36px 18px">
-        <div class="waiting"><span class="spinner"></span>${tri({ zh: "俄羅斯轉盤轉動中…會抽到誰呢？", ko: "룰렛이 돌아가고 있어요… 누가 뽑힐까요?" })}</div>
+        <div class="waiting"><span class="spinner"></span><span>${tx("俄羅斯轉盤轉動中…會抽到誰呢？", "룰렛이 돌아가고 있어요… 누가 뽑힐까요?")}</span></div>
       </div>`;
     } else {
-      const spName = names[turn.pid] ? names[turn.pid].n : "同學";
+      const sp = names[turn.pid] || { n: "?", c: "tw" };
+      const spName = sp.n;
       const q = QBY[turn.qid];
       const side = turn.ans === "A" ? q.a : q.b;
       const fq = side.followups[turn.fi] || side.followups[0];
       const samePeers = subPids.filter(pid => pid !== turn.pid && subs[pid] && subs[pid][turn.qid] === turn.ans).map(pid => names[pid].n);
       const streakBadge = turn.streak >= 3
-        ? `<span class="streak-badge s3">⚡ 連續第 ${turn.streak} 次抽中！· ${turn.streak}회 연속</span>`
+        ? `<span class="streak-badge s3">⚡ ${tx(`連續第 ${turn.streak} 次抽中！`, `${turn.streak}회 연속 당첨!`)}</span>`
         : turn.streak === 2
-          ? `<span class="streak-badge s2">🔥 連續第 2 次抽中！· 2회 연속</span>`
+          ? `<span class="streak-badge s2">🔥 ${tx("連續第 2 次抽中！", "2회 연속 당첨!")}</span>`
           : "";
       const hasOtherWheel = subPids.filter(pid => pid !== turn.pid).length > 0;
 
       rightHtml = `<div class="card turn-card">
         <div class="speaker-head">
           <div>
-            <div class="qhead">第 ${used.length} / ${ALL_QIDS.length} 題 · ${used.length} / ${ALL_QIDS.length}번째 주제</div>
-            <div class="speaker-name">🎯 ${esc(spName)} ${isMyTurn ? '<span class="xs" style="background:#fce2ef;color:#7e3859;padding:3px 9px;border-radius:999px">輪到你了！</span>' : ""}</div>
+            <div class="qhead">${tx(`第 ${used.length} / ${ALL_QIDS.length} 題`, `${used.length} / ${ALL_QIDS.length}번째 주제`)}</div>
+            <div class="speaker-name">🎯 ${flagOf(sp.c)} ${esc(spName)} ${isMyTurn ? `<span class="xs" style="background:#fce2ef;color:#7e3859;padding:3px 9px;border-radius:999px">${tx("輪到你了！", "내 차례!")}</span>` : ""}</div>
           </div>
           ${streakBadge}
         </div>
-        ${st.lastSkippedName ? `<div class="xs muted" style="margin-bottom:8px">ℹ️ ${tri({ zh: `本輪已暫時移出 ${st.lastSkippedName} 重轉，下一輪會自動放回轉盤。`, ko: `이번 차례만 ${st.lastSkippedName} 님을 제외하고 다시 돌렸어요. 다음 차례에 다시 포함돼요.` }, "inline")}</div>` : ""}
+        ${st.lastSkippedName ? `<div class="xs muted" style="margin-bottom:8px">ℹ️ ${tx(`本輪已暫時移出 ${st.lastSkippedName} 重轉，下一輪會自動放回轉盤。`, `이번 차례만 ${st.lastSkippedName} 님을 제외하고 다시 돌렸어요. 다음 차례에 다시 포함돼요.`)}</div>` : ""}
         <div class="picked-box ${turn.ans}">
-          <div class="picked-q">${tri(q.ask, "inline")}</div>
+          <div class="picked-q">${disp(q.ask, "inline")}</div>
           <div class="picked-ans">
             <span class="emo">${esc(side.e)}</span>
             <div>
-              <div class="xs muted">${esc(spName)} 選了 · 선택한 답</div>
-              ${tri(side)}
+              <div class="xs muted">${esc(spName)} ${tx("選了", "선택한 답")}</div>
+              ${disp(side)}
             </div>
           </div>
           <div class="picked-same">
             ${samePeers.length
-              ? `🤝 同樣選這個的同學：<b>${samePeers.map(esc).join("、")}</b> <span class="muted" lang="ko">(같은 선택: ${samePeers.map(esc).join(", ")})</span>`
-              : `🌟 ${esc(spName)} 是這題唯一選這個的人！ <span class="muted" lang="ko">(혼자 이 답을 골랐어요!)</span>`}
+              ? `🤝 ${tx("同樣選這個：", "같은 선택: ")}<b>${samePeers.map(esc).join("、")}</b>`
+              : `🌟 ${tx(`${spName} 是這題唯一選這個的人！`, `${spName} 님만 이 답을 골랐어요!`)}`}
           </div>
         </div>
         <div class="followup-box">
-          <div class="followup-k">💬 延伸問題 · 꼬리 질문</div>
-          ${tri(fq)}
+          <div class="followup-k">💬 ${tx("延伸問題", "꼬리 질문")}</div>
+          ${disp(fq)}
         </div>
         ${turn.streak >= 3 && hasOtherWheel ? `<div class="streak3-box">
-          ${tri({ zh: `⚡ ${spName} 已經連續第 ${turn.streak} 次被抽中了！組長可以先把他暫時移出轉盤、重轉一次（這題也會放回題庫）。`, ko: `⚡ ${spName} 님이 ${turn.streak}번 연속 당첨됐어요! 조장이 잠시 제외하고 다시 돌릴 수 있어요.` })}
-          ${isLeader ? `<button type="button" class="btn coral block" style="margin-top:9px" data-act="respinExclude">🔄 暫時移出 ${esc(spName)} 並重轉一次 · 잠시 제외 후 재추첨</button>` : ""}
+          ${tx(`⚡ ${spName} 已經連續第 ${turn.streak} 次被抽中了！組長可以先把他暫時移出轉盤、重轉一次（這題也會放回題庫）。`, `⚡ ${spName} 님이 ${turn.streak}번 연속 당첨됐어요! 조장이 잠시 제외하고 다시 돌릴 수 있어요.`)}
+          ${isLeader ? `<button type="button" class="btn coral block" style="margin-top:9px" data-act="respinExclude">🔄 ${tx(`暫時移出 ${spName} 並重轉一次`, `${spName} 님 잠시 제외 후 재추첨`)}</button>` : ""}
         </div>` : ""}
         <div class="action-stack">
           ${remainingCount > 0 ? (
             isMyTurn
-              ? `<button type="button" class="btn block" id="spinBtn">🎡 我回答完了，轉下一位！· 답변 완료, 다음 사람 돌리기</button>`
-              : `<div class="waiting" style="padding:8px 4px"><span class="spinner"></span>${tri({ zh: `等待 ${spName} 回答完並按下轉盤…`, ko: `${spName} 님이 답변한 뒤 룰렛을 돌릴 거예요…` })}</div>`
+              ? `<button type="button" class="btn block" id="spinBtn">🎡 ${tx("我回答完了，轉下一位！", "답변 완료, 다음 사람 돌리기!")}</button>`
+              : `<div class="waiting" style="padding:8px 4px"><span class="spinner"></span><span>${tx(`等待 ${spName} 回答完並按下轉盤…`, `${spName} 님이 답변한 뒤 룰렛을 돌릴 거예요…`)}</span></div>`
           ) : (
             `<div class="submit-banner">
-              <div class="small" style="font-weight:750;color:var(--ok-ink);margin-bottom:8px">${tri({ zh: "20 個主題已經全部抽完了！", ko: "20개 주제를 모두 완료했어요!" })}</div>
-              ${(isMyTurn || isLeader) ? `<button type="button" class="btn block" id="finishAllBtn">🏆 查看本次總結 · 요약 보기</button>` : ""}
+              <div class="small" style="font-weight:750;color:var(--ok-ink);margin-bottom:8px">${tx("20 個主題已經全部抽完了！", "20개 주제를 모두 완료했어요!")}</div>
+              ${(isMyTurn || isLeader) ? `<button type="button" class="btn block" id="finishAllBtn">🏆 ${tx("查看本次總結", "요약 보기")}</button>` : ""}
             </div>`
           )}
         </div>
         ${isLeader ? `<div class="leadbar">
-          <div class="who">👑 組長備用控制 · 조장 컨트롤</div>
+          <div class="who">👑 ${tx("組長備用控制", "조장 컨트롤")}</div>
           <div class="lead-row">
-            ${!isMyTurn && remainingCount > 0 ? `<button type="button" class="btn pink sm" data-act="leaderSpin">🎡 組長代轉下一位 · 대신 돌리기</button>` : ""}
-            <button type="button" class="btn ghost sm" data-act="finishGame">🏁 結束並看總結 · 마치기</button>
+            ${!isMyTurn && remainingCount > 0 ? `<button type="button" class="btn pink sm" data-act="leaderSpin">🎡 ${tx("組長代轉下一位", "대신 돌리기")}</button>` : ""}
+            <button type="button" class="btn ghost sm" data-act="finishGame">🏁 ${tx("結束並看總結", "마치기")}</button>
           </div>
-        </div>` : (!leaderOnline() ? waitLeader({ zh: "組長暫時離線，等待組長回來…", ko: "조장이 잠시 오프라인이에요. 기다리는 중…" }) : "")}
+        </div>` : (!leaderOnline() ? waitLeader("組長暫時離線，等待回來…", "조장이 잠시 오프라인이에요…") : "")}
       </div>`;
     }
 
-    // Topic history collapsible
     const hist = (st.turnHistory || []).slice().reverse();
     const hKey = "roulette_hist";
     const histHtml = hist.length ? `<details class="card" data-dkey="${hKey}" ${openKeys.has(hKey) ? "open" : ""}>
-      <summary style="cursor:pointer;font-weight:750;font-size:14px;color:var(--pri)">📜 已抽過的題目紀錄 (${hist.length} / ${ALL_QIDS.length}) · 완료한 주제</summary>
+      <summary style="cursor:pointer;font-weight:750;font-size:14px;color:var(--pri)">📜 ${tx(`已抽過的題目紀錄 (${hist.length} / ${ALL_QIDS.length})`, `완료한 주제 (${hist.length} / ${ALL_QIDS.length})`)}</summary>
       <div class="hist-list">${hist.map((h, i) => {
-        const q = QBY[h.qid];
-        const side = q ? (h.ans === "A" ? q.a : q.b) : null;
+        const q = QBY[h.qid], side = q ? (h.ans === "A" ? q.a : q.b) : null;
         const fq = side ? (side.followups[h.fi] || side.followups[0]) : null;
         return `<div class="hist-item">
-          <div class="hist-top"><span>#${hist.length - i} 🎯 ${esc(h.name)}</span><span>${side ? esc(side.e + " " + side.zh) : ""}</span></div>
-          ${fq ? `<div class="xs muted">${esc(fq.zh)}</div>` : ""}
+          <div class="hist-top"><span>#${hist.length - i} 🎯 ${flagOf(h.c)} ${esc(h.name)}</span><span>${side ? esc(side.e + " " + tx(side.zh, side.ko)) : ""}</span></div>
+          ${fq ? `<div class="xs muted">${esc(tx(fq.zh, fq.ko))}</div>` : ""}
         </div>`;
       }).join("")}</div>
     </details>` : "";
 
-    // Leader manual wheel management
     const mgrKey = "wheel_mgr";
     const mgrHtml = isLeader && subPids.length > 1 ? `<details style="margin-top:12px;text-align:left" data-dkey="${mgrKey}" ${openKeys.has(mgrKey) ? "open" : ""}>
-      <summary class="xs muted" style="cursor:pointer;font-weight:700">⚙️ 管理轉盤名單（可暫時移出／放回）· 룰렛 명단 관리</summary>
+      <summary class="xs muted" style="cursor:pointer;font-weight:700">⚙️ ${tx("管理轉盤名單（暫時移出／放回）", "룰렛 명단 관리")}</summary>
       <div class="chips" style="margin-top:8px">${subPids.map(pid => {
         const ex = !!wheelExcluded[pid];
-        return `<button type="button" class="chip ${ex ? "skip" : ""}" data-toggle-ex="${pid}" style="cursor:pointer">${esc(names[pid].n)} ${ex ? "（已暫停，點此放回）" : "✕"}</button>`;
+        return `<button type="button" class="chip ${ex ? "skip" : ""}" data-toggle-ex="${pid}" style="cursor:pointer">${flagOf(names[pid].c)} ${esc(names[pid].n)} ${ex ? tx("（點此放回）", "(복귀)") : "✕"}</button>`;
       }).join("")}</div>
     </details>` : "";
 
     app.innerHTML = `<div class="wrap wide">
-      ${header(`<button type="button" class="btn ghost sm" id="openStatsBtn">📊 默契統計</button>
-        <button type="button" class="linkbtn" id="soundBtn" title="音效開關">${soundOn ? "🔊" : "🔇"}</button>`)}
+      ${header(`<button type="button" class="btn ghost xs-btn" id="openStatsBtn">📊 ${tx("統計", "통계")}</button>
+        <button type="button" class="linkbtn" id="soundBtn" title="音效">${soundOn ? "🔊" : "🔇"}</button>`)}
       <div class="roulette-grid">
         <div class="card wheel-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
-            <span class="qhead">🎡 俄羅斯轉盤 · 룰렛</span>
-            <span class="xs muted" style="font-weight:700">剩餘 ${remainingCount} 題 · 남은 주제 ${remainingCount}개</span>
+            <span class="qhead">🎡 ${tx("俄羅斯轉盤", "룰렛")}</span>
+            <span class="xs muted" style="font-weight:700">${tx(`剩餘 ${remainingCount} 題`, `남은 주제 ${remainingCount}개`)}</span>
           </div>
           <div class="wheel-stage">
             <div class="wheel-pointer" id="wheelPtr"></div>
             <canvas id="wheelCanvas"></canvas>
             <div class="wheel-hub" aria-hidden="true">★</div>
           </div>
-          <div class="wheel-status" id="wheelStatus">
-            ${shouldAnimate ? "轉動中… · 돌아가는 중…" : turn ? `目前輪到：${esc(names[turn.pid] ? names[turn.pid].n : "")}` : "點擊按鈕開始轉動！"}
+          <div class="wheel-status">
+            ${shouldAnimate ? tx("轉動中…", "돌아가는 중…") : turn ? `${tx("目前輪到：", "현재 차례: ")}${esc(names[turn.pid] ? names[turn.pid].n : "")}` : tx("點擊按鈕開始轉動！", "버튼을 눌러 시작하세요!")}
           </div>
           <div class="chips" style="justify-content:center">
-            ${subPids.map(pid => `<span class="chip ${me && pid === me.pid ? "me" : ""} ${wheelExcluded[pid] ? "skip" : ""}">${esc(names[pid].n)}</span>`).join("")}
+            ${subPids.map(pid => `<span class="chip ${me && pid === me.pid ? "me" : ""} ${wheelExcluded[pid] ? "skip" : ""}">${flagOf(names[pid].c)} ${esc(names[pid].n)}</span>`).join("")}
           </div>
           ${mgrHtml}
         </div>
-        <div>
-          ${rightHtml}
-          ${histHtml}
-        </div>
+        <div>${rightHtml}${histHtml}</div>
       </div>
     </div>`;
 
@@ -2242,10 +2395,7 @@ function startRoom() {
     }
 
     const spinBtn = $("#spinBtn");
-    if (spinBtn) spinBtn.onclick = () => {
-      spinBtn.disabled = true;
-      sendCmd({ type: "spin", by: me.pid, spinSeq: st.spinSeq });
-    };
+    if (spinBtn) spinBtn.onclick = () => { spinBtn.disabled = true; sendCmd({ type: "spin", by: me.pid, spinSeq: st.spinSeq }); };
     const finAll = $("#finishAllBtn");
     if (finAll) finAll.onclick = () => sendCmd({ type: "finish_all", by: me.pid });
     const statsBtn = $("#openStatsBtn");
@@ -2262,8 +2412,8 @@ function startRoom() {
     m.className = "modal";
     m.innerHTML = `<div class="box">
       <div class="modal-head">
-        <h2>${tri({ zh: "📊 本輪默契統計", ko: "텔레파시 통계" }, "inline")}</h2>
-        <button type="button" class="close-x" id="closeStats" aria-label="關閉">×</button>
+        <h2>📊 ${tx("本輪默契統計", "텔레파시 통계")}</h2>
+        <button type="button" class="close-x" id="closeStats">×</button>
       </div>
       ${statsBodyHtml(true)}
     </div>`;
@@ -2274,32 +2424,29 @@ function startRoom() {
     bindDetailsPersist(m);
   }
 
-  /* ---------- STAGE 4: END SUMMARY ---------- */
   function renderEnd() {
     const hist = st.turnHistory || [];
     app.innerHTML = `<div class="wrap wide">${header()}
       <div class="card">
         <div class="center" style="margin-bottom:14px">
           <div style="font-size:44px">🏆</div>
-          <h1>${tri({ zh: "本輪交流完成！", ko: "이번 라운드 완료!" })}</h1>
-          <p class="small muted">${tri({ zh: `大家共完成了 20 題默契測驗，並聊了 ${hist.length} 個延伸話題！可以截圖保存這份默契紀錄。`, ko: `20문제 테스트를 마치고 ${hist.length}개의 꼬리 질문을 함께 나눴어요! 스크린샷으로 저장해 보세요.` })}</p>
+          <h1>${tx("本輪交流完成！", "이번 라운드 완료!")}</h1>
+          <p class="small muted">${tx(`大家共完成了 20 題默契測驗，並聊了 ${hist.length} 個延伸話題！可以截圖保存紀錄。`, `20문제 테스트를 마치고 ${hist.length}개의 꼬리 질문을 함께 나눴어요!`)}</p>
         </div>
         ${statsBodyHtml(false)}
         ${hist.length ? `<details class="qbreakdown" data-dkey="end_hist" ${openKeys.has("end_hist") ? "open" : ""}>
-          <summary>🎡 查看本次轉盤聊過的 ${hist.length} 題 · 룰렛 토론 기록 보기</summary>
+          <summary>🎡 ${tx(`查看本次轉盤聊過的 ${hist.length} 題`, `룰렛 토론 기록 (${hist.length}개) 보기`)}</summary>
           <div class="hist-list">${hist.map((h, i) => {
             const q = QBY[h.qid], side = q ? (h.ans === "A" ? q.a : q.b) : null;
             const fq = side ? (side.followups[h.fi] || side.followups[0]) : null;
             return `<div class="hist-item">
-              <div class="hist-top"><span>#${i + 1} 🎯 ${esc(h.name)}</span><span>${side ? esc(side.e + " " + side.zh) : ""}</span></div>
-              ${fq ? `<div class="xs muted">${esc(fq.zh)}<br><span lang="ko">${esc(fq.ko)}</span></div>` : ""}
+              <div class="hist-top"><span>#${i + 1} 🎯 ${flagOf(h.c)} ${esc(h.name)}</span><span>${side ? esc(side.e + " " + tx(side.zh, side.ko)) : ""}</span></div>
+              ${fq ? `<div class="xs muted">${esc(tx(fq.zh, fq.ko))}</div>` : ""}
             </div>`;
           }).join("")}</div>
         </details>` : ""}
-        <aside class="disclaimer">
-          ${tri({ zh: "本遊戲純屬娛樂破冰，未經心理學測試或驗證；默契分數僅代表這 20 題選擇的相似程度，不代表人格或真實相處契合度。", ko: "이 게임은 심리학적 검증을 거치지 않은 오락용 게임입니다. 점수는 이번 선택의 유사성만 나타내며 실제 성격이나 우정을 의미하지 않습니다." })}
-        </aside>
-        ${isLeader ? `<div class="leadbar"><button type="button" class="btn block" data-act="again">🔄 再玩一輪 · 다시 하기</button></div>` : ""}
+        <aside class="disclaimer">${tx("本遊戲純屬娛樂破冰，未經心理學驗證；分數僅代表這 20 題選擇的相似程度。", "이 게임은 오락용이며 심리학적 검증을 거치지 않았습니다. 점수는 이번 선택의 유사성만 나타냅니다.")}</aside>
+        ${isLeader ? `<div class="leadbar"><button type="button" class="btn block" data-act="again">🔄 ${tx("再玩一輪", "다시 하기")}</button></div>` : ""}
       </div>
     </div>`;
   }
@@ -2318,44 +2465,14 @@ function startRoom() {
     bindDetailsPersist(app);
     app.querySelectorAll("[data-act]").forEach(b => b.onclick = () => act[b.dataset.act]());
     app.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => act.remove(b.dataset.remove));
-    const tpw = $("#takePw");
-    if (tpw) {
-      tpw.value = takePwVal;
-      tpw.oninput = () => { takePwVal = tpw.value; };
-      tpw.onkeydown = e => { if (e.key === "Enter") $("[data-take]").click(); };
-    }
-    const tk = $("[data-take]");
-    if (tk) tk.onclick = () => {
-      const f = $("#takePw");
-      if (!TESTR && cyrb53((f && f.value || "").trim()) !== LEAD_HASH) {
-        if (f) { f.value = ""; f.focus(); }
-        const mm = $("#takeMsg");
-        if (mm) mm.textContent = "組長密碼錯誤 · 비밀번호가 틀렸어요";
-        return;
-      }
-      tryLead();
-    };
-    const e = $("#edit"); if (e) e.onclick = () => { editing = true; render(); };
     const lv = $("#leave"); if (lv) lv.onclick = leaveRoom;
-    const cl = $("#clearTest"); if (cl) cl.onclick = clearTestRoom;
-  }
-
-  function clearTestRoom() {
-    if (!TESTR) return;
-    if (!confirm("清除測試房間的所有紀錄？房內所有人會回到選房間畫面。\n테스트 방의 모든 기록을 지울까요? 모두 방 선택 화면으로 돌아가요.")) return;
-    if (!client || !client.connected) { toast("尚未連線，請稍後再試"); return; }
-    dead = true; isLeader = false; clearTimeout(pubTimer); clearTimeout(autoStatsTimer);
-    app.innerHTML = `<div class="wrap"><div class="card center"><div class="waiting"><span class="spinner"></span>正在清除測試房間… · 테스트 방을 초기화하는 중…</div></div></div>`;
-    let left = false;
-    const away = () => { if (left) return; left = true; try { client.end(false); } catch (e) {} location.href = landingURL(); };
-    client.publish(RTOP(RN), JSON.stringify({ id: rid(10), t: Date.now() }), { qos: 1, retain: true }, () => setTimeout(away, 250));
-    setTimeout(away, 3500);
+    const bt = $("#biToggle"); if (bt) bt.onclick = () => { showBothLang = !showBothLang; render(); };
   }
 
   function leaveRoom() {
-    if (me && st && st.phase !== "lobby" && st.phase !== "end" && !confirm("離開本組？重新加入會建立新身分。\n방에서 나갈까요?")) return;
+    if (me && st && st.phase !== "lobby" && st.phase !== "end" && !confirm(tx("離開本組？", "방에서 나갈까요?"))) return;
     let moved = false;
-    const goAway = () => { if (moved) return; moved = true; location.href = landingURL(); };
+    const goAway = () => { if (moved) return; moved = true; location.href = TESTR ? baseQuery({ mode: "tests" }) : landingURL(); };
     if (me) {
       forgetMe();
       if (isLeader) { try { localStorage.removeItem(RKEY); } catch (e) {} }
@@ -2365,7 +2482,7 @@ function startRoom() {
       if (client && client.connected && me) {
         client.publish(`${base}/on/${me.pid}`, "0", { qos: 1, retain: true });
         if (isLeader) client.publish(`${base}/leader`, "", { qos: 1, retain: true });
-        client.publish(`${base}/p/${me.pid}`, JSON.stringify({ n: me.n, left: true }), { qos: 1, retain: true }, () => setTimeout(goAway, 120));
+        client.publish(`${base}/p/${me.pid}`, JSON.stringify({ n: me.n, c: me.c, left: true }), { qos: 1, retain: true }, () => setTimeout(goAway, 120));
         setTimeout(goAway, 1200);
         return;
       }
@@ -2376,41 +2493,43 @@ function startRoom() {
   /* ---------- boot room ---------- */
   async function bootRoom() {
     app.innerHTML = `<div class="wrap"><div class="card center"><div class="waiting"><span class="spinner"></span>${tri({ zh: "正在連線到房間…", ko: "방에 연결하는 중…" })}</div></div></div>`;
-    const e = await readEpoch(RN);
+    const e = await readEpoch(ROOM_ID);
     if (e === null) {
       app.innerHTML = `<div class="wrap"><div class="card center">
         <h1>${tri({ zh: "連線逾時", ko: "연결 시간이 초과되었어요" })}</h1>
         <p class="small muted">${tri({ zh: "目前的連線伺服器回應較慢，請重試或切換備用伺服器：", ko: "서버 응답이 느려요. 다시 시도하거나 다른 서버로 바꿔 보세요:" })}</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px">
-          <button type="button" class="btn sm" id="retryBoot">🔄 重新連線 · 다시 시도</button>
-          ${Object.entries(BROKERS).map(([id, b]) => `<a class="btn ghost sm" style="text-decoration:none" href="${esc(switchBrokerURL(id))}">${esc(b.name)}</a>`).join("")}
+          <button type="button" class="btn sm" id="retryBoot">🔄 重新連線</button>
+          ${Object.entries(BROKERS).map(([id, b]) => `<a class="btn ghost sm" href="${esc(switchBrokerURL(id))}">${esc(b.name)}</a>`).join("")}
         </div>
-        <div style="margin-top:12px"><a class="linkbtn" href="${esc(landingURL())}">← 回房間列表 · 방 선택</a></div>
+        ${!DUAL ? `<div style="margin-top:12px"><a class="linkbtn" href="${esc(landingURL())}">← 回首頁</a></div>` : ""}
       </div></div>`;
       $("#retryBoot").onclick = bootRoom;
       return;
     }
     EP = e;
-    base = `${TOP(S, RN)}/e${EP}`;
-    SKEY = `kmatch35_me_${S}_${RN}_${EP}`;
-    IDS = `kmatch35_ids_${S}_${RN}_${EP}`;
-    RKEY = `kmatch35_r_${S}_${RN}_${EP}`;
+    base = `${TOP(S, ROOM_ID)}/e${EP}`;
+    SKEY = `kmatch35_me_${S}_${ROOM_ID}_${EP}_${SLOT}`;
+    IDS = `kmatch35_ids_${S}_${ROOM_ID}_${EP}`;
+    RKEY = `kmatch35_r_${S}_${ROOM_ID}_${EP}_${SLOT}`;
     me = SS.get(SKEY, null);
+
+    // Dual-view iframe auto-login!
+    if (!me && DUAL && AUTO_LANG) {
+      const defName = AUTO_NAME || (AUTO_LANG === "kr" ? "민지" : "小安");
+      me = { pid: rid(10), n: defName, c: AUTO_LANG, draft: null, submitted: null, at: Date.now() };
+      save();
+    }
     render();
     connect();
   }
   bootRoom();
 
   setInterval(() => {
-    if (!dead && !isLeader && leaderInfo && !leaderOnline() && me && !editing && !(document.activeElement && document.activeElement.id === "takePw")) {
-      requestRender();
-    }
+    if (!dead && !isLeader && leaderInfo && !leaderOnline() && me) requestRender();
   }, 5000);
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && client && client.connected) {
-      publishMe();
-      if (isLeader) schedulePub();
-    }
+    if (!document.hidden && client && client.connected) { publishMe(); if (isLeader) schedulePub(); }
   });
   window.addEventListener("resize", () => {
     if (st && st.phase === "roulette" && !spinning) {
@@ -2426,20 +2545,374 @@ function startRoom() {
 }
 
 /* ======================================================================
-   LANDING: pick a room (5 rooms + test room)
+   TEST ROOM HUB (6 test rooms, unlocked once via 2026)
+   ====================================================================== */
+function startTestHub() {
+  const app = $("#app");
+  const info = {};
+  const ep = {};
+  for (const r of TEST_ROOMS) info[r.id] = { lead: null, on: {} };
+  let conn = "re", client = null;
+
+  function render() {
+    app.innerHTML = `<div class="wrap wide">
+      <div class="topbar">
+        <span class="landing-brand"><strong>🧪 測試房間（雙視角）</strong><span class="brand-ko">共 6 間 · 免重複輸入密碼</span></span>
+        <div class="topbar-right">
+          <a class="btn ghost sm" href="${esc(baseQuery({ mode: "admin" }))}">🛠️ 教師後台</a>
+          <a class="linkbtn" href="${esc(landingURL())}">← 回首頁</a>
+          <span class="conn"><span class="dot ${conn}"></span></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="small muted">選擇任一間測試房，即可在同一個畫面同時看到並操控「🇹🇼 台灣螢幕（中文）」與「🇰🇷 韓國螢幕（韓文）」！</div>
+      </div>
+      <div class="test-grid">
+        ${TEST_ROOMS.map(r => {
+          const I = info[r.id];
+          const people = Object.keys(I.on).filter(pid => I.on[pid]).length;
+          return `<div class="card test-card">
+            <div class="test-card-top">
+              <span class="roomtag">🧪 ${esc(r.name)}</span>
+              <span class="small muted">👥 ${people}</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:4px">
+              <a class="btn block sm" href="${esc(baseQuery({ mode: "dual", tr: r.id }))}">🖥️ 進入雙視角 →</a>
+              <button type="button" class="btn ghost sm" data-reset-tr="${r.id}" title="重置此測試房">🧹</button>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+
+    app.querySelectorAll("[data-reset-tr]").forEach(b => b.onclick = () => {
+      const id = b.dataset.resetTr;
+      if (!confirm(`重置 ${id.replace("t", "測試房 ")} 的所有資料？`)) return;
+      if (!client || !client.connected) { toast("尚未連線，請稍後再試"); return; }
+      const newEp = rid(10);
+      client.publish(RTOP(id), JSON.stringify({ id: newEp, action: "reset", t: Date.now() }), { qos: 1, retain: true });
+      setEp(id, newEp);
+      toast(`已重置 ${id.replace("t", "測試房 ")}`);
+    });
+  }
+
+  function setEp(rId, e) {
+    if (ep[rId] === e) return;
+    if (ep[rId] !== undefined && client) client.unsubscribe([`${TOP(S, rId)}/e${ep[rId]}/leader`, `${TOP(S, rId)}/e${ep[rId]}/on/+`]);
+    ep[rId] = e;
+    info[rId] = { lead: null, on: {} };
+    if (client && client.connected) client.subscribe([`${TOP(S, rId)}/e${e}/leader`, `${TOP(S, rId)}/e${e}/on/+`], { qos: 1 });
+    later();
+  }
+
+  render();
+  let t = null;
+  const later = () => { clearTimeout(t); t = setTimeout(render, 200); };
+  client = connectMQTT(URLB, {
+    status: s => { conn = s; later(); },
+    onConnect: c => {
+      for (const r of TEST_ROOMS) {
+        c.subscribe(RTOP(r.id), { qos: 1 });
+        if (ep[r.id] !== undefined) c.subscribe([`${TOP(S, r.id)}/e${ep[r.id]}/leader`, `${TOP(S, r.id)}/e${ep[r.id]}/on/+`], { qos: 1 });
+        else setTimeout(() => { if (ep[r.id] === undefined) setEp(r.id, "0"); }, 1400);
+      }
+    },
+    onMessage: (tp, m) => {
+      const parts = tp.split("/");
+      const rId = parts[2] ? parts[2].slice(2) : "";
+      if (!info[rId]) return;
+      if (parts[3] === "reset") { let R = null; try { R = JSON.parse(m); } catch (e) {} setEp(rId, R && R.id ? R.id : "0"); return; }
+      if (parts[3] !== "e" + ep[rId]) return;
+      try {
+        if (parts[4] === "leader") info[rId].lead = m ? JSON.parse(m) : null;
+        else if (parts[4] === "on") info[rId].on[parts[5]] = m === "1";
+      } catch (e) {}
+      later();
+    }
+  });
+}
+
+/* ======================================================================
+   DUAL-VIEW SPLIT SCREEN (Taiwan + Korea side-by-side simultaneous control)
+   ====================================================================== */
+function startDualView(initialTr) {
+  document.body.classList.add("dual-host");
+  const app = $("#app");
+  let currentTr = isTestRoomId(initialTr) ? initialTr : "t1";
+  let threeMode = false;
+  let client = null, conn = "re";
+
+  client = connectMQTT(URLB, {
+    status: s => { conn = s; const d = $("#dualDot"); if (d) d.className = "dot " + s; },
+    onConnect: () => {},
+    onMessage: () => {}
+  });
+
+  function render() {
+    const uTw = baseQuery({ r: currentTr, lang: "tw", slot: "tw", dual: "1", name: "小安" });
+    const uKr = baseQuery({ r: currentTr, lang: "kr", slot: "kr", dual: "1", name: "민지" });
+    const uTw2 = baseQuery({ r: currentTr, lang: "tw", slot: "tw2", dual: "1", name: "阿哲" });
+
+    app.innerHTML = `<div class="dual-shell">
+      <div class="dual-bar">
+        <div class="dual-left">
+          <a class="btn ghost xs-btn" href="${esc(baseQuery({ mode: "tests" }))}">← 測試房列表</a>
+          <div class="dual-tabs">
+            ${TEST_ROOMS.map(r => `<button type="button" class="dual-tab ${r.id === currentTr ? "on" : ""}" data-tr="${r.id}">${esc(r.name)}</button>`).join("")}
+          </div>
+        </div>
+        <div class="dual-right">
+          <button type="button" class="btn ghost xs-btn" id="toggleThree">${threeMode ? "👥 切回 2 視角" : "👥 ＋第 3 人視角"}</button>
+          <button type="button" class="btn coral xs-btn" id="dualReset">🧹 重置此測試房</button>
+          <a class="btn ghost xs-btn" href="${esc(baseQuery({ mode: "admin" }))}">🛠️ 教師後台</a>
+          <span class="conn"><span id="dualDot" class="dot ${conn}"></span></span>
+        </div>
+      </div>
+      <div class="dual-frames ${threeMode ? "three" : ""}">
+        <div class="dual-pane">
+          <div class="dual-pane-head tw"><span>🇹🇼 台灣螢幕視角（繁體中文 · 小安）</span><span>可即時點擊操控</span></div>
+          <iframe src="${esc(uTw)}" title="台灣視角"></iframe>
+        </div>
+        <div class="dual-pane">
+          <div class="dual-pane-head kr"><span>🇰🇷 韓國螢幕視角（한국어 · 민지）</span><span>可即時點擊操控</span></div>
+          <iframe src="${esc(uKr)}" title="韓國視角"></iframe>
+        </div>
+        ${threeMode ? `<div class="dual-pane">
+          <div class="dual-pane-head tw"><span>🇹🇼 第 3 位視角（繁體中文 · 阿哲）</span><span>測試 3 人統計／連抽</span></div>
+          <iframe src="${esc(uTw2)}" title="第3視角"></iframe>
+        </div>` : ""}
+      </div>
+    </div>`;
+
+    app.querySelectorAll("[data-tr]").forEach(b => b.onclick = () => {
+      currentTr = b.dataset.tr;
+      history.replaceState(null, "", baseQuery({ mode: "dual", tr: currentTr }));
+      render();
+    });
+    $("#toggleThree").onclick = () => { threeMode = !threeMode; render(); };
+    $("#dualReset").onclick = () => {
+      if (!confirm(`確定重置 ${currentTr.replace("t", "測試房 ")} 的所有紀錄？兩邊螢幕會自動重新載入。`)) return;
+      if (!client || !client.connected) { toast("尚未連線，請稍後再試"); return; }
+      client.publish(RTOP(currentTr), JSON.stringify({ id: rid(10), action: "reset", t: Date.now() }), { qos: 1, retain: true });
+      toast("已送出重置指令！");
+    };
+  }
+  render();
+}
+
+/* ======================================================================
+   TEACHER ADMIN PANEL (add/delete rooms, live monitor, reset, copy links)
+   ====================================================================== */
+function startAdmin() {
+  const app = $("#app");
+  let rooms = DEFAULT_ROOMS.slice();
+  const info = {};
+  const ep = {};
+  let conn = "re", client = null;
+
+  const phaseLabel = p => ({ lobby: "等待大廳", quiz: "20 題測驗中", stats: "默契統計", roulette: "俄羅斯轉盤", end: "已結束" }[p] || "尚未開始");
+
+  function ensureTracked(rId) {
+    if (!info[rId]) info[rId] = { lead: null, on: {}, phase: null };
+    if (client && client.connected) {
+      client.subscribe(RTOP(rId), { qos: 1 });
+      if (ep[rId] !== undefined) {
+        client.subscribe([`${TOP(S, rId)}/e${ep[rId]}/leader`, `${TOP(S, rId)}/e${ep[rId]}/state`, `${TOP(S, rId)}/e${ep[rId]}/on/+`], { qos: 1 });
+      } else {
+        setTimeout(() => { if (ep[rId] === undefined) setEp(rId, "0"); }, 1200);
+      }
+    }
+  }
+  function setEp(rId, e) {
+    if (ep[rId] === e) return;
+    if (ep[rId] !== undefined && client) {
+      client.unsubscribe([`${TOP(S, rId)}/e${ep[rId]}/leader`, `${TOP(S, rId)}/e${ep[rId]}/state`, `${TOP(S, rId)}/e${ep[rId]}/on/+`]);
+    }
+    ep[rId] = e;
+    info[rId] = { lead: null, on: {}, phase: null };
+    if (client && client.connected) {
+      client.subscribe([`${TOP(S, rId)}/e${e}/leader`, `${TOP(S, rId)}/e${e}/state`, `${TOP(S, rId)}/e${e}/on/+`], { qos: 1 });
+    }
+    later();
+  }
+  function saveRooms(nextList) {
+    rooms = sanitizeRoomList(nextList);
+    if (!client || !client.connected) { toast("尚未連線，請稍後再試"); return; }
+    client.publish(CFG_TOP, JSON.stringify(rooms), { qos: 1, retain: true });
+    rooms.forEach(r => ensureTracked(r.id));
+    render();
+  }
+  function resetRoomIds(ids, action = "reset") {
+    if (!client || !client.connected) { toast("尚未連線，請稍後再試"); return; }
+    ids.forEach(rId => {
+      const newEp = rid(10);
+      client.publish(RTOP(rId), JSON.stringify({ id: newEp, action, t: Date.now() }), { qos: 1, retain: true });
+      setEp(rId, newEp);
+    });
+  }
+
+  function render() {
+    const nextNum = rooms.reduce((m, r) => Math.max(m, parseInt(r.id, 10) || 0), 0) + 1;
+    app.innerHTML = `<div class="wrap wide">
+      <div class="topbar">
+        <span class="landing-brand"><strong>🛠️ 教師後台</strong><span class="brand-ko">管理正式房間 · 即時同步所有學生首頁</span></span>
+        <div class="topbar-right">
+          <a class="btn pink sm" href="${esc(baseQuery({ mode: "tests" }))}">🧪 測試房間 (6間)</a>
+          <a class="linkbtn" href="${esc(landingURL())}">← 回學生首頁</a>
+          <span class="conn"><span class="dot ${conn}"></span></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <h2>➕ 新增房間</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn ghost xs-btn" data-preset="4">快速設為 4 組（搭擲筊分組）</button>
+            <button type="button" class="btn ghost xs-btn" data-preset="5">5 組</button>
+            <button type="button" class="btn ghost xs-btn" data-preset="6">6 組</button>
+          </div>
+        </div>
+        <div class="add-form">
+          <label class="field" style="margin:0">
+            <span class="lbl">中文名稱（留空自動編號：第 ${nextNum} 組）</span>
+            <input id="newZh" type="text" maxlength="20" placeholder="第 ${nextNum} 組">
+          </label>
+          <label class="field" style="margin:0">
+            <span class="lbl">韓文名稱（留空自動：${nextNum}모둠）</span>
+            <input id="newKo" type="text" maxlength="20" placeholder="${nextNum}모둠">
+          </label>
+          <button type="button" class="btn" id="addRoomBtn">➕ 新增房間</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <h2>📋 正式房間列表（共 ${rooms.length} 間）</h2>
+          <button type="button" class="btn coral sm" id="resetAllBtn">🧹 重置全部正式房間</button>
+        </div>
+        ${rooms.length ? rooms.map(r => {
+          const I = info[r.id] || { lead: null, on: {}, phase: null };
+          const people = Object.keys(I.on).filter(pid => I.on[pid]).length;
+          const ldOn = I.lead && I.on[I.lead.pid];
+          const url = new URL(baseQuery({ r: r.id }), location.href).href;
+          return `<div class="admin-row">
+            <div>
+              <div class="admin-meta">
+                <span class="roomtag">${esc(r.name)} · ${esc(r.ko)}</span>
+                <span class="phase-pill">${esc(phaseLabel(I.phase))}</span>
+                <span class="small muted">${ldOn ? `👑 ${esc(I.lead.n)} · ` : ""}👥 ${people} 人</span>
+              </div>
+              <div class="xs muted" style="margin-top:5px;word-break:break-all">直連網址：<code>?r=${esc(r.id)}</code></div>
+            </div>
+            <div class="admin-acts">
+              <button type="button" class="btn ghost xs-btn" data-copy="${esc(url)}">📋 複製連結</button>
+              <a class="btn ghost xs-btn" href="${esc(baseQuery({ r: r.id }))}" target="_blank">開啟 ↗</a>
+              <button type="button" class="btn gold xs-btn" data-reset-one="${esc(r.id)}">🔄 重置</button>
+              <button type="button" class="btn coral xs-btn" data-del-one="${esc(r.id)}">🗑️ 刪除</button>
+            </div>
+          </div>`;
+        }).join("") : `<div class="center muted" style="padding:20px">目前沒有正式房間，請在上方新增房間。</div>`}
+      </div>
+    </div>`;
+
+    $("#addRoomBtn").onclick = () => {
+      const zh = ($("#newZh").value || "").trim() || `第 ${nextNum} 組`;
+      const ko = ($("#newKo").value || "").trim() || `${nextNum}모둠`;
+      saveRooms([...rooms, { id: String(nextNum), name: zh, ko }]);
+      toast(`已新增 ${zh}`);
+    };
+    app.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => {
+      const n = Number(b.dataset.preset);
+      if (!confirm(`確定把正式房間重設為第 1～${n} 組嗎？`)) return;
+      const list = Array.from({ length: n }, (_, i) => ({ id: String(i + 1), name: `第 ${i + 1} 組`, ko: `${i + 1}모둠` }));
+      saveRooms(list);
+      toast(`已更新為 ${n} 組`);
+    });
+    app.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => {
+      navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy).then(() => toast("已複製房間直連網址！")).catch(() => toast(b.dataset.copy));
+    });
+    app.querySelectorAll("[data-reset-one]").forEach(b => b.onclick = () => {
+      const rId = b.dataset.resetOne;
+      const rm = rooms.find(x => x.id === rId);
+      if (!confirm(`確定重置「${rm ? rm.name : rId}」的所有紀錄？`)) return;
+      resetRoomIds([rId], "reset");
+      toast(`已重置 ${rm ? rm.name : rId}`);
+    });
+    app.querySelectorAll("[data-del-one]").forEach(b => b.onclick = () => {
+      const rId = b.dataset.delOne;
+      const rm = rooms.find(x => x.id === rId);
+      if (!confirm(`確定要刪除「${rm ? rm.name : rId}」？房內學生會被送回首頁。`)) return;
+      resetRoomIds([rId], "deleted");
+      saveRooms(rooms.filter(x => x.id !== rId));
+      toast(`已刪除 ${rm ? rm.name : rId}`);
+    });
+    $("#resetAllBtn").onclick = () => {
+      if (!rooms.length) return;
+      if (!confirm(`確定重置全部 ${rooms.length} 間正式房間的資料？`)) return;
+      resetRoomIds(rooms.map(r => r.id), "reset");
+      toast("已重置全部正式房間");
+    };
+  }
+
+  render();
+  let t = null;
+  const later = () => { clearTimeout(t); t = setTimeout(render, 200); };
+  client = connectMQTT(URLB, {
+    status: s => { conn = s; later(); },
+    onConnect: c => {
+      c.subscribe(CFG_TOP, { qos: 1 });
+      rooms.forEach(r => ensureTracked(r.id));
+    },
+    onMessage: (tp, m) => {
+      if (tp === CFG_TOP) {
+        try {
+          rooms = sanitizeRoomList(JSON.parse(m));
+          rooms.forEach(r => ensureTracked(r.id));
+          later();
+        } catch (e) {}
+        return;
+      }
+      const parts = tp.split("/");
+      const rId = parts[2] ? parts[2].slice(2) : "";
+      if (!info[rId]) return;
+      if (parts[3] === "reset") { let R = null; try { R = JSON.parse(m); } catch (e) {} setEp(rId, R && R.id ? R.id : "0"); return; }
+      if (parts[3] !== "e" + ep[rId]) return;
+      try {
+        if (parts[4] === "leader") info[rId].lead = m ? JSON.parse(m) : null;
+        else if (parts[4] === "on") info[rId].on[parts[5]] = m === "1";
+        else if (parts[4] === "state") { const s = m ? JSON.parse(m) : null; info[rId].phase = s ? s.phase : null; }
+      } catch (e) {}
+      later();
+    }
+  });
+}
+
+/* ======================================================================
+   LANDING: Student Room Selection + Password-Gated Test & Teacher Portals
    ====================================================================== */
 function startLanding() {
   const app = $("#app");
+  let rooms = DEFAULT_ROOMS.slice();
   const info = {};
-  for (let r = 0; r <= ROOMS; r++) info[r] = { lead: null, on: {} };
-  let conn = "re", client = null;
   const ep = {};
-  const go = r => {
-    const p = new URLSearchParams(location.search);
-    p.set("r", r);
-    p.delete("role");
-    location.href = location.pathname + "?" + p.toString();
-  };
+  let conn = "re", client = null;
+
+  function ensureTracked(rId) {
+    if (!info[rId]) info[rId] = { lead: null, on: {} };
+    if (client && client.connected) {
+      client.subscribe(RTOP(rId), { qos: 1 });
+      if (ep[rId] !== undefined) client.subscribe([`${TOP(S, rId)}/e${ep[rId]}/leader`, `${TOP(S, rId)}/e${ep[rId]}/on/+`], { qos: 1 });
+      else setTimeout(() => { if (ep[rId] === undefined) setEp(rId, "0"); }, 1200);
+    }
+  }
+  function setEp(rId, e) {
+    if (ep[rId] === e) return;
+    if (ep[rId] !== undefined && client) client.unsubscribe([`${TOP(S, rId)}/e${ep[rId]}/leader`, `${TOP(S, rId)}/e${ep[rId]}/on/+`]);
+    ep[rId] = e;
+    info[rId] = { lead: null, on: {} };
+    if (client && client.connected) client.subscribe([`${TOP(S, rId)}/e${e}/leader`, `${TOP(S, rId)}/e${e}/on/+`], { qos: 1 });
+    later();
+  }
 
   function render() {
     app.innerHTML = `<div class="wrap">
@@ -2449,98 +2922,42 @@ function startLanding() {
       </div>
       <div class="card">
         <h1>${tri({ zh: "選擇你的房間", ko: "방을 선택하세요" }, "inline")}</h1>
-        <div class="small muted">${tri({ zh: "心理測驗 20 題 → 默契統計 → 俄羅斯轉盤延伸聊天！", ko: "20문제 테스트 → 텔레파시 통계 → 룰렛 꼬리 질문 토론!" })}</div>
+        <div class="small muted">${tri({ zh: "點進房間後選擇「台灣」或「韓國」即可自動登入！", ko: "방에 들어가서 '대만' 또는 '한국'을 선택하면 바로 입장해요!" })}</div>
       </div>
-      ${Array.from({ length: ROOMS }, (_, i) => i + 1).map(r => {
-        const I = info[r];
+      ${rooms.map(r => {
+        const I = info[r.id] || { lead: null, on: {} };
         const people = Object.keys(I.on).filter(pid => I.on[pid]).length;
         const ldOn = I.lead && I.on[I.lead.pid];
         return `<div class="card room-entry-row">
           <div class="room-entry-info">
-            <span class="roomtag">第 ${r} 組 · ${r}모둠</span>
+            <span class="roomtag">${esc(r.name)} · ${esc(r.ko)}</span>
             <span class="small muted">${ldOn ? `👑 ${esc(I.lead.n)} · ` : ""}👥 ${people}</span>
           </div>
-          <button type="button" class="btn pink sm room-enter" data-r="${r}">登入 · 입장 →</button>
+          <a class="btn pink sm" href="${esc(baseQuery({ r: r.id }))}">進入 · 입장 →</a>
         </div>`;
       }).join("")}
-      ${(() => {
-        const I = info[0];
-        const people = Object.keys(I.on).filter(pid => I.on[pid]).length;
-        const ldOn = I.lead && I.on[I.lead.pid];
-        return `<div class="card room-entry-row test-entry-row">
-          <div class="room-entry-info">
-            <span class="roomtag">🧪 測試房間 · 테스트 방</span>
-            <span class="small muted">${ldOn ? `👑 ${esc(I.lead.n)} · ` : ""}👥 ${people}</span>
-          </div>
-          <button type="button" class="btn pink sm room-enter" data-r="test">登入 · 입장 →</button>
-          <div class="test-entry-note">${tri({ zh: "測試用：免組長密碼，同一個瀏覽器可開多個分頁、用不同名字加入。", ko: "테스트용: 비밀번호 없이 여러 탭으로 참여할 수 있어요." })}</div>
-        </div>`;
-      })()}
-      <div class="center" style="margin-top:20px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
-        <button type="button" class="linkbtn" id="resetBtn">🔒 老師重置房間 · 방 초기화</button>
+      <div class="portal-grid">
+        <button type="button" class="portal-card" id="openTests">
+          <strong>🧪 測試房間（雙視角）</strong>
+          <span>內含 6 間測試房，可同畫面操控台／韓兩國螢幕（需密碼）</span>
+        </button>
+        <button type="button" class="portal-card" id="openAdmin">
+          <strong>🛠️ 教師後台</strong>
+          <span>新增／刪除房間、查看各組狀態與重置資料（需密碼）</span>
+        </button>
       </div>
     </div>`;
-    app.querySelectorAll(".room-enter").forEach(b => b.onclick = () => go(b.dataset.r));
-    $("#resetBtn").onclick = openReset;
-  }
 
-  function openReset() {
-    const m = document.createElement("div");
-    m.className = "modal";
-    m.innerHTML = `<div class="box" style="max-width:430px">
-      <div class="modal-head">
-        <h2>🔒 老師重置房間 · 방 초기화</h2>
-        <button type="button" class="close-x" id="rsClose">×</button>
-      </div>
-      <p class="small muted">${tri({ zh: "重置後，房間內所有人會被送回選房間畫面，測驗與轉盤紀錄會清空，無法復原。", ko: "초기화하면 방 안의 모든 사람이 방 선택 화면으로 돌아가며 기록이 삭제돼요." })}</p>
-      <label class="field"><span class="lbl">要重置哪一間？ · 초기화할 방</span>
-        <select id="rsRoom">
-          <option value="all">全部房間（1–${ROOMS}＋測試房間） · 모든 방</option>
-          <option value="0">測試房間 · 테스트 방</option>
-          ${Array.from({ length: ROOMS }, (_, i) => `<option value="${i + 1}">第 ${i + 1} 組 · ${i + 1}모둠</option>`).join("")}
-        </select>
-      </label>
-      <label class="field"><span class="lbl">密碼 · 비밀번호</span><input id="rsPw" type="password" autocomplete="off"></label>
-      <div id="rsMsg" class="small" style="color:var(--warn-ink);min-height:18px"></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
-        <button type="button" class="btn ghost sm" id="rsCancel">取消 · 취소</button>
-        <button type="button" class="btn coral sm" id="rsGo">重置 · 초기화</button>
-      </div>
-    </div>`;
-    document.body.appendChild(m);
-    const close = () => m.remove();
-    m.onclick = e => { if (e.target === m) close(); };
-    $("#rsClose", m).onclick = close;
-    $("#rsCancel", m).onclick = close;
-    $("#rsPw", m).focus();
-    $("#rsPw", m).onkeydown = e => { if (e.key === "Enter") $("#rsGo", m).click(); };
-    $("#rsGo", m).onclick = () => {
-      if (cyrb53($("#rsPw", m).value) !== RESET_HASH) { $("#rsMsg", m).textContent = "密碼錯誤 · 비밀번호가 틀렸어요"; $("#rsPw", m).value = ""; return; }
-      if (!client || !client.connected) { $("#rsMsg", m).textContent = "尚未連線，請稍後再試"; return; }
-      const v = $("#rsRoom", m).value;
-      const rooms = v === "all" ? Array.from({ length: ROOMS + 1 }, (_, i) => i) : [+v];
-      if (!confirm(`確定要重置 ${v === "all" ? "全部房間（含測試房間）" : v === "0" ? "測試房間" : "第 " + v + " 組"}？`)) return;
-      close();
-      doReset(rooms);
+    $("#openTests").onclick = () => {
+      promptPassword2026("進入測試房間", "請輸入密碼，進入後切換 6 間測試房不需再輸入密碼。", () => {
+        location.href = baseQuery({ mode: "tests" });
+      });
     };
-  }
-
-  function setEp(r, e) {
-    if (ep[r] === e) return;
-    if (ep[r] !== undefined && client) client.unsubscribe([`${TOP(S, r)}/e${ep[r]}/leader`, `${TOP(S, r)}/e${ep[r]}/on/+`]);
-    ep[r] = e;
-    info[r] = { lead: null, on: {} };
-    if (client && client.connected) client.subscribe([`${TOP(S, r)}/e${e}/leader`, `${TOP(S, r)}/e${e}/on/+`], { qos: 1 });
-    later();
-  }
-  function doReset(rooms) {
-    rooms.forEach(r => {
-      const id = rid(10);
-      client.publish(RTOP(r), JSON.stringify({ id, t: Date.now() }), { qos: 1, retain: true });
-      setEp(r, id);
-    });
-    render();
-    toast(`已重置 ${rooms.length === ROOMS + 1 ? "全部房間（含測試房間）" : rooms[0] === 0 ? "測試房間" : "第 " + rooms[0] + " 組"}`);
+    $("#openAdmin").onclick = () => {
+      promptPassword2026("進入教師後台", "請輸入教師密碼。", () => {
+        location.href = baseQuery({ mode: "admin" });
+      });
+    };
   }
 
   render();
@@ -2549,30 +2966,32 @@ function startLanding() {
   client = connectMQTT(URLB, {
     status: s => { conn = s; later(); },
     onConnect: c => {
-      for (let r = 0; r <= ROOMS; r++) {
-        c.subscribe(RTOP(r), { qos: 1 });
-        if (ep[r] !== undefined) c.subscribe([`${TOP(S, r)}/e${ep[r]}/leader`, `${TOP(S, r)}/e${ep[r]}/on/+`], { qos: 1 });
-        else setTimeout(() => { if (ep[r] === undefined) setEp(r, "0"); }, 1400);
-      }
+      c.subscribe(CFG_TOP, { qos: 1 });
+      rooms.forEach(r => ensureTracked(r.id));
     },
     onMessage: (tp, m) => {
-      const parts = tp.split("/");
-      const r = parseInt(parts[2].slice(1), 10);
-      if (!info[r]) return;
-      if (parts[3] === "reset") {
-        let R = null; try { R = JSON.parse(m); } catch (e) {}
-        setEp(r, R && R.id ? R.id : "0");
+      if (tp === CFG_TOP) {
+        try {
+          rooms = sanitizeRoomList(JSON.parse(m));
+          rooms.forEach(r => ensureTracked(r.id));
+          later();
+        } catch (e) {}
         return;
       }
-      if (parts[3] !== "e" + ep[r]) return;
+      const parts = tp.split("/");
+      const rId = parts[2] ? parts[2].slice(2) : "";
+      if (!info[rId]) return;
+      if (parts[3] === "reset") { let R = null; try { R = JSON.parse(m); } catch (e) {} setEp(rId, R && R.id ? R.id : "0"); return; }
+      if (parts[3] !== "e" + ep[rId]) return;
       try {
-        if (parts[4] === "leader") info[r].lead = m ? JSON.parse(m) : null;
-        else if (parts[4] === "on") info[r].on[parts[5]] = m === "1";
+        if (parts[4] === "leader") info[rId].lead = m ? JSON.parse(m) : null;
+        else if (parts[4] === "on") info[rId].on[parts[5]] = m === "1";
       } catch (e) {}
       later();
     }
   });
 }
+
 </script>
 </body>
 </html>
