@@ -619,6 +619,72 @@ body.has-float .wrap,body.has-float .wrap.fit-game{padding-right:78px}
 .insight-card h3{font-size:15px;margin:0 0 7px}.insight-card p{margin:6px 0}
 @media(max-width:600px){.dual-frames,.dual-frames.three{grid-template-columns:1fr;overflow-y:auto;display:flex;flex-direction:column}.dual-pane{flex:0 0 78dvh;min-height:340px}.topbar-right{width:100%;margin-left:0}.btn.block{width:100%}.modal{padding:12px}.modal .box{max-height:calc(100dvh - 24px)}}
 
+
+/* Responsive layout: viewport dimensions are the CSS dimensions, including zoom. */
+html{scrollbar-gutter:stable}
+button,input,select,textarea{min-width:0}
+.wrap,.wrap.fit-home,.wrap.fit-game{width:100%;max-width:1080px}
+body.has-float .wrap,body.has-float .wrap.fit-game,
+body.has-float.dual-pane .wrap,body.has-float.dual-pane .wrap.fit-game{
+  padding-right:clamp(12px,2vw,22px);padding-bottom:calc(86px + env(safe-area-inset-bottom))
+}
+.stat-float{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));transform:none;flex-direction:row;gap:8px;max-width:calc(100vw - 24px)}
+.stat-float button{width:42px;height:42px;min-height:42px;padding:8px;justify-content:center}
+.stat-float .sf-lbl{display:none}
+.topbar{gap:8px;align-items:center}.topbar-right{width:auto;flex:0 1 auto;gap:6px}
+.speaker-name,.picked-q,.followup-text,.ticket-name{overflow-wrap:anywhere}
+.dual-shell{width:100%;height:100dvh;min-height:0}
+.dual-bar{flex:0 0 auto;max-height:32dvh;overflow:auto;align-content:start;padding:8px 12px;gap:6px}
+.dual-left,.dual-right{min-width:0;max-width:100%;gap:6px}
+.dual-tabs{max-width:100%;gap:4px}
+.dual-bar .btn,.dual-tab{font-size:clamp(11px,1vw,13px);min-height:32px;padding:6px 10px}
+.dual-frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;min-height:0;overflow:hidden}
+.dual-frames.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dual-frames>.dual-pane{min-width:0;min-height:0;overflow:hidden}
+.dual-pane-head{flex:0 0 auto;padding:6px 10px;font-size:clamp(11px,1vw,13px)}
+.dual-pane-head>div{min-width:0;max-width:100%;flex-wrap:wrap}
+.pane-lang{max-width:100%}
+body.dual-pane .wrap,body.dual-pane .wrap.fit-game{padding:12px 14px 28px}
+body.dual-pane .topbar{display:flex;justify-content:space-between;gap:6px;margin-bottom:8px}
+body.dual-pane .topbar-right{width:auto;flex:0 1 auto;margin-left:auto;justify-content:flex-end;gap:5px}
+body.dual-pane .roomtag{font-size:clamp(11px,2.4vw,13px);padding:6px 10px}
+body.dual-pane .topbar .btn,body.dual-pane .topbar .linkbtn{font-size:12px;padding:7px 10px;min-height:34px}
+body.dual-pane .wheel-card{grid-template-columns:auto minmax(0,1fr);padding:10px 12px;gap:10px;position:static}
+body.dual-pane .wheel-stage{width:clamp(76px,18dvh,112px);height:clamp(76px,18dvh,112px);margin:6px 0}
+body.dual-pane .wheel-meta{gap:4px}
+body.dual-pane .wheel-meta .qhead,body.dual-pane .wheel-meta .xs{font-size:11px}
+body.dual-pane .wheel-status{font-size:13px;min-height:0}
+body.dual-pane .wheel-meta .chip{font-size:12px;padding:4px 8px}
+body.dual-pane .turn-card{padding:12px}
+body.dual-pane .speaker-head{margin-bottom:8px}
+body.dual-pane .speaker-name{font-size:clamp(16px,3vw,20px)}
+body.dual-pane .followup-text{font-size:clamp(15px,2.5vw,18px);line-height:1.55}
+@media(max-width:900px){
+  .dual-frames,.dual-frames.three{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity}
+  .dual-frames>.dual-pane{flex:0 0 clamp(400px,78dvh,850px);min-height:400px;scroll-snap-align:start}
+  .dual-left,.dual-right{width:100%}
+}
+@media(max-width:480px){
+  .topbar-right{width:100%;justify-content:flex-start;margin-left:0}
+  .wrap.fit-home{padding:12px}
+  .rooms-grid{max-height:none;overflow:visible}
+  .wheel-card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:12px}
+  .wheel-stage{width:96px;height:96px;margin:6px 0}
+  .wheel-hub{width:32px;height:32px;font-size:15px}
+  .wheel-meta{min-width:0}
+  body.dual-pane .topbar-right{flex:1 1 auto}
+  .dual-pane-head .xs{display:none}
+  .dual-frames{padding:8px;gap:10px}
+}
+@media(max-height:700px){
+  .dual-bar{max-height:26dvh;padding:6px 10px}
+  body.dual-pane .wheel-stage{width:80px;height:80px}
+  body.dual-pane .card{padding:10px 12px}
+  body.dual-pane .wheel-meta .chips{gap:4px}
+  .modal .box{max-height:calc(100dvh - 20px)}
+  .wheel-card{position:static}
+}
+
 </style>
 </head>
 <body>
@@ -3399,6 +3465,7 @@ function startRoom(rawRoomId) {
     for (const k in offSince) delete offSince[k];
 
     me = SS.get(SKEY, null);
+    if (DUAL && me && !me.nat) { SS.del(SKEY); me = null; }
     clearTimeout(pubTimer);
     clearTimeout(claimTimer);
     // Recreate the presence registration for this epoch and identity.
@@ -4370,10 +4437,24 @@ function startRoom(rawRoomId) {
 
   function renderLate() {
     const t = T();
+    const text = {
+      zh: {title:"正在同步目前回合", detail:"這個房間已有遊戲進度，但你的身分尚未加入名單。若原組長已離開，請由台灣同學接任組長；也可以重新選擇國籍與身分。", retry:"重新同步", repick:"重新選擇國籍／身分"},
+      ko: {title:"현재 라운드에 연결 중", detail:"게임이 진행 중이지만 아직 명단에 포함되지 않았어요. 이전 모둠장이 나갔다면 대만 친구가 모둠장을 이어받거나 국적과 역할을 다시 선택하세요.", retry:"다시 연결", repick:"국적·역할 다시 선택"},
+      ja: {title:"進行中のゲームに接続中", detail:"まだ参加者名簿に登録されていません。前のリーダーが退出した場合は台湾のメンバーが引き継ぐか、国籍と役割を選び直してください。", retry:"再接続", repick:"国籍・役割を選び直す"},
+      en: {title:"Syncing the current round", detail:"This room has an existing game, but you are not on its roster yet. If its leader has left, a Taiwanese participant can take over, or you can choose your country and role again.", retry:"Reconnect", repick:"Choose country and role again"}
+    }[uiLang] || {title:"Syncing",detail:"Choose your country and role again.",retry:"Reconnect",repick:"Choose country and role"};
     app.innerHTML = `<div class="wrap">${header()}<div class="card center">
-      <h1>${esc(t.joiningRoom)}</h1>
-      <div class="waiting"><span class="spinner"></span><span>${esc(t.joiningRoomSub)}</span></div>
+      <h1>${esc(text.title)}</h1><p>${esc(text.detail)}</p>
+      ${waitLeader(t.joiningRoomSub)}
+      ${canLead() && leaderOnline() ? `<button class="btn gold block" data-act="takeOver">${esc(t.takeLeaderBtn)}</button>` : ""}
+      <div class="action-stack" style="margin-top:16px">
+        <button class="btn ghost block" id="lateReconnect">${esc(text.retry)}</button>
+        <button class="btn ghost block" id="lateRepick">${esc(text.repick)}</button>
+      </div>
     </div></div>`;
+    bindCommon();
+    $("#lateReconnect").onclick = () => { publishMe(); connect(); };
+    $("#lateRepick").onclick = () => leaveRoom(true);
   }
 
   function renderNoState() {
@@ -5662,7 +5743,7 @@ function startLanding() {
   }
   function versionText() {
     // Release timestamp: update this literal when publishing a modified file.
-    const modifiedAt = new Date("2026-12-15T19:56:00+08:00");
+    const modifiedAt = new Date("2026-12-15T20:08:00+08:00");
     const locale = { zh: "zh-TW", ko: "ko-KR", ja: "ja-JP", en: "en-GB" }[uiLang] || "zh-TW";
     const label = { zh: "最後修改", ko: "최종 수정", ja: "最終更新", en: "Last modified" }[uiLang] || "最後修改";
     const formatted = new Intl.DateTimeFormat(locale, {
