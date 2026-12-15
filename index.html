@@ -5600,7 +5600,7 @@ function startLanding() {
         <div class="hero-body">
           <div class="hero-kicker">✦ ${esc(t.kicker)} ✦</div>
           <h1 class="hero-title">${esc(t.brand)}</h1>
-          <div class="hero-now" id="coverClock">${esc(coverNowText())}</div>
+          <div class="hero-now" id="versionStamp">${esc(versionText())}</div>
           <p class="hero-sub">${esc(t.heroSub)}</p>
           <div class="hero-steps">
             <span class="hero-step">${esc(t.step1)}</span>
@@ -5659,22 +5659,20 @@ function startLanding() {
         location.href = baseQuery({ mode: "admin" });
       });
     };
-    paintCoverClock();
   }
-  function coverNowText() {
-    const locale = uiLang === "zh" ? "zh-Hant" : uiLang === "ko" ? "ko-KR" : uiLang === "ja" ? "ja-JP" : "en-US";
-    const now = new Date();
-    const date = new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric", weekday: "short" }).format(now);
-    const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(now);
-    return date + "  " + time;
-  }
-  function paintCoverClock() {
-    const el = $("#coverClock");
-    if (el) el.textContent = coverNowText();
+  function versionText() {
+    // Release timestamp: update this literal when publishing a modified file.
+    const modifiedAt = new Date("2026-12-15T19:56:00+08:00");
+    const locale = { zh: "zh-TW", ko: "ko-KR", ja: "ja-JP", en: "en-GB" }[uiLang] || "zh-TW";
+    const label = { zh: "最後修改", ko: "최종 수정", ja: "最終更新", en: "Last modified" }[uiLang] || "最後修改";
+    const formatted = new Intl.DateTimeFormat(locale, {
+      timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).format(modifiedAt);
+    return `${label}：${formatted}（UTC+8）`;
   }
 
   render();
-  setInterval(paintCoverClock, 1000);
   let timer = null;
   const later = () => { clearTimeout(timer); timer = setTimeout(render, 180); };
   client = connectMQTT(URLB, {
