@@ -745,6 +745,13 @@ body.dual-pane .topbar{position:relative;z-index:90}
 @media(max-width:480px){.round-dialog{padding:10px}.round-box{padding:16px}.round-stage{min-height:520px}}
 
 .next-actions{grid-template-columns:minmax(0,1fr)}
+
+.vibe-report{display:grid;gap:14px;margin:12px 0}.report-hero{padding:20px;border-radius:20px;color:#fff;background:linear-gradient(125deg,#332060,#a53178)}.report-hero>span{font-size:11px;letter-spacing:2px}.report-hero h2{font-size:24px;margin:8px 0}.report-hero p{margin:6px 0}
+.report-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.report-metrics article{border:1px solid #dfd1ed;background:#fff;border-radius:16px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}.report-metrics strong{font-size:clamp(26px,5vw,42px);color:#6b32a3;font-variant-numeric:tabular-nums}.report-metrics span{font-weight:800;font-size:13px}.report-metrics small{color:#846086}
+.report-card{padding:16px;border-radius:18px;border:1px solid #e9d5ea;background:#fffaff;overflow-wrap:anywhere}.report-card h3{margin:0 0 12px;font-size:17px}.report-card details{padding:10px 0;border-top:1px solid #ead9e9}.report-card summary{cursor:pointer;line-height:1.7;font-weight:750}.report-card p{line-height:1.8;margin:10px 0}.report-card strong{color:#8430ac}
+.matrix-scroll{max-width:100%;overflow-x:auto;border:1px solid #e1d4ea;border-radius:16px;background:white}.vibe-matrix{border-collapse:collapse;width:100%;font-size:12px;text-align:center}.vibe-matrix caption{padding:14px;text-align:left;font-weight:850;font-size:16px}.vibe-matrix th,.vibe-matrix td{padding:12px 8px;min-width:70px;border:1px solid #eee5f2}.vibe-matrix th{background:#faf4fe;max-width:110px;overflow-wrap:anywhere}.vibe-matrix td strong{font-size:21px;color:#513071}.vibe-matrix td small{display:block;color:#745580;margin-top:4px}.report-method{padding:14px;background:#f5effa;border-radius:14px;line-height:1.8}.report-method summary{cursor:pointer;font-weight:800}
+@media(max-width:380px){.report-metrics{grid-template-columns:1fr}.report-metrics article{display:grid;grid-template-columns:auto 1fr auto;text-align:left}}
+
 </style>
 </head>
 <body>
@@ -3123,8 +3130,8 @@ function loginError(error) {
     : "登入失敗，請確認帳號、密碼、網路，以及 Firebase 已啟用電子郵件／密碼登入。";
 }
 
-const BUILD_VERSION = "20261215-2042";
-const MODIFIED_AT = "2026-12-15T20:42:00+08:00";
+const BUILD_VERSION = "20261215-2324";
+const MODIFIED_AT = "2026-12-15T23:24:00+08:00";
 function baseQuery(extra = {}) {
   const p = new URLSearchParams();
   if (params.get("b")) p.set("b", params.get("b"));
@@ -3370,6 +3377,57 @@ function insightsHtml(state, selfPid) {
   return `<section class="insight-grid">${cards.join("")}</section>`;
 }
 
+function groupAnalytics(state) {
+  const stats = computeStats(state, null), names = state.names || {}, subs = state.submissions || {};
+  const questions = stats.qStats.filter(q => q.n >= 2);
+  const totalComparisons = stats.pairs.reduce((n,p) => n+p.total,0);
+  const sameComparisons = stats.pairs.reduce((n,p) => n+p.same,0);
+  const entropy = q => {
+    const p = q.pickA.length/q.n;
+    return p === 0 || p === 1 ? 0 : -p*Math.log2(p)-(1-p)*Math.log2(1-p);
+  };
+  const diversity = questions.length ? questions.reduce((n,q)=>n+entropy(q),0)/questions.length*100 : 0;
+  const duos = new Map();
+  for (const q of questions) for (const side of ["A","B"]) {
+    const own = side === "A" ? q.pickA : q.pickB, other = side === "A" ? q.pickB : q.pickA;
+    if (own.length !== 2 || other.length < 2) continue;
+    const ids = own.slice().sort(), key = ids.join("|");
+    if (!duos.has(key)) duos.set(key,{ids,minority:[],split:[]});
+    duos.get(key)[own.length < other.length ? "minority" : "split"].push({qid:q.qid,side,own:own.length,other:other.length});
+  }
+  const alliances = [...duos.values()].sort((a,b)=>b.minority.length-a.minority.length || (b.minority.length+b.split.length)-(a.minority.length+a.split.length));
+  const topics = questions.filter(q=>q.pickA.length && q.pickB.length).sort((a,b)=>entropy(b)-entropy(a));
+  const history = state.turnHistory || [];
+  const participation = stats.pids.map(pid=>({pid,selected:history.filter(h=>h.pid===pid).length,confirmed:history.filter(h=>h.pid===pid && h.completedAt).length}));
+  const crossPairs = stats.pairs.filter(p=>names[p.a].c !== names[p.b].c);
+  const maxPct = stats.pairs.length ? Math.max(...stats.pairs.map(p=>p.pct)) : 0;
+  const minPct = stats.pairs.length ? Math.min(...stats.pairs.map(p=>p.pct)) : 0;
+  return {stats,questions,diversity,totalComparisons,sameComparisons,agreement:totalComparisons?sameComparisons/totalComparisons*100:0,alliances,topics,participation,crossPairs,
+    best:stats.pairs.filter(p=>p.pct===maxPct),contrast:stats.pairs.filter(p=>p.pct===minPct && p.same<p.total)};
+}
+const REPORT_TEXT = {
+ zh:{title:"小組同頻研究所",sub:"把 20 題選擇變成你們的聊天地圖",group:"全組默契指數",diversity:"話題多樣性",consensus:"神同步瞬間",matrix:"同頻雷達表",best:"同頻搭子",contrast:"反差聊天搭子",cross:"跨國同頻搭子",minority:"少數派同盟",duo:"雙人默契分隊",alliance:"你們的雙人暗號",topics:"最有料的開聊題",participation:"交流足跡",selected:"抽中",confirmed:"組長確認完成",people:"人",pairs:"組配對",shared:"共同選擇",different:"不同選擇",none:"目前還沒有這種組合。",basis:"依據",method:"指數怎麼算？",note:"只描述本組這 20 題的選擇，不是心理測驗、友情排名或國家特質。",why:"各分享一個真實例子：為什麼選這邊？",tie:"同分並列",q:"題",methodText:"個人默契指數＝共同有效題目中選擇相同的比例。全組默契指數＝所有兩人配對的相同題數／所有可比較題數。話題多樣性＝各題二選一分布的平均二元熵：全員一致為 0，兩邊各半為 100。少數派同盟需恰有兩人選同側且另一側人數更多；2 比 2 稱雙人默契分隊。抽中次數不是實際說話時長；只有組長按完成才計入確認次數。"},
+ ko:{title:"우리 모둠 취향 연구소",sub:"20개 선택으로 만드는 대화 지도",group:"모둠 공감 지수",diversity:"주제 다양성",consensus:"전원 취향 일치",matrix:"취향 레이더 표",best:"취향 메이트",contrast:"반전 대화 메이트",cross:"국경을 넘는 취향 메이트",minority:"소수 취향 동맹",duo:"둘만의 취향 팀",alliance:"둘만의 취향 암호",topics:"이야기가 궁금한 질문",participation:"대화 발자취",selected:"뽑힘",confirmed:"모둠장 완료 확인",people:"명",pairs:"쌍",shared:"같은 선택",different:"다른 선택",none:"아직 해당 조합이 없어요.",basis:"근거",method:"지수 계산 방법",note:"이 모둠의 20개 선택만 설명해요. 심리 검사나 우정 순위, 나라의 특성이 아니에요.",why:"왜 골랐나요? 실제 경험을 하나씩 이야기해 보세요.",tie:"공동",q:"문항",methodText:"개인 지수는 공통 유효 문항 중 같은 선택의 비율입니다. 모둠 지수는 모든 쌍의 같은 답 수를 비교 가능한 전체 답 수로 나눈 값입니다. 다양성은 문항별 이진 엔트로피 평균으로 전원 일치 0, 반반 100입니다. 소수 동맹은 정확히 두 명이 같은 쪽, 다른 쪽은 세 명 이상일 때입니다. 2:2는 두 명의 취향 팀입니다. 뽑힌 횟수는 말한 시간이 아니며, 완료 횟수는 모둠장 확인 기준입니다."},
+ ja:{title:"グループ好み研究所",sub:"20の選択から会話の地図を作ろう",group:"グループ一致指数",diversity:"話題の多様性",consensus:"全員シンクロ",matrix:"好みレーダー表",best:"好みメイト",contrast:"違いを楽しむ話し相手",cross:"国をこえた好みメイト",minority:"少数派同盟",duo:"ふたりの好みチーム",alliance:"ふたりの合言葉",topics:"理由を聞きたい質問",participation:"交流の足あと",selected:"抽選",confirmed:"リーダーが完了確認",people:"人",pairs:"ペア",shared:"同じ選択",different:"違う選択",none:"該当する組み合わせはまだありません。",basis:"根拠",method:"指数の計算方法",note:"この20問の選択の記録です。心理検査、友情順位、国全体の特徴ではありません。",why:"なぜ選んだ？実際の経験をひとつずつ話そう。",tie:"同率",q:"問",methodText:"個人指数は共通の有効回答中、一致した割合。グループ指数は全ペアの一致数を比較可能な総回答数で割った値。多様性は各問の二値エントロピー平均で、全員一致は0、半分ずつは100。少数派同盟は同じ側が2人で反対側が3人以上の場合。2対2はふたりの好みチームです。抽選数は発言時間ではなく、完了数はリーダーが確認した回数です。"},
+ en:{title:"The Group Vibe Lab",sub:"Turn 20 choices into a conversation map",group:"Group match index",diversity:"Topic diversity",consensus:"Everyone in sync",matrix:"Vibe radar table",best:"In-sync buddies",contrast:"Plot-twist conversation buddies",cross:"Across-border vibe buddies",minority:"Minority-choice alliance",duo:"Two-person vibe team",alliance:"Your two-person secret codes",topics:"Questions worth talking about",participation:"Conversation footprints",selected:"Drawn",confirmed:"Leader confirmed",people:"people",pairs:"pairs",shared:"Same choices",different:"Different choices",none:"No matching combination yet.",basis:"Based on",method:"How are these calculated?",note:"These are choices in this group's 20 questions, not a personality test, friendship ranking, or national trait.",why:"Why this choice? Share a real example each.",tie:"Tied",q:"questions",methodText:"Pair match is the fraction of shared valid answers that match. Group match divides matching answers across every pair by all comparable answers. Diversity is mean binary entropy: 0 for unanimous choices, 100 for an even split. A minority alliance has exactly two people on one side and more on the other. A 2:2 split is a two-person team. Draw counts do not measure speaking time; completed counts require leader confirmation."}
+};
+function analyticsReportHtml(state) {
+  const r = groupAnalytics(state), text = REPORT_TEXT[uiLang] || REPORT_TEXT.en, names = state.names || {}, subs = state.submissions || {};
+  const name = pid => `${flagOf(names[pid].c)} ${esc(names[pid].n)}`;
+  const number = n => Math.round(n*10)/10;
+  if (r.stats.pids.length < 2) return `<p>${esc(text.none)}</p>`;
+  const pairCards = (title,pairs) => `<section class="report-card"><h3>${esc(title)}</h3>${pairs.length ? pairs.map(p=>`<details><summary>${name(p.a)} ↔ ${name(p.b)} <strong>${p.pct}</strong> · ${p.same}/${p.total}</summary><p>${esc(text.shared)}：${p.shared.map(id=>esc(pickText(QBY[id].ask))).join(" · ") || "—"}</p><p>${esc(text.different)}：${ALL_QIDS.filter(id=>subs[p.a][id] && subs[p.b][id] && subs[p.a][id]!==subs[p.b][id]).map(id=>esc(pickText(QBY[id].ask))).join(" · ") || "—"}</p><p>${esc(text.why)}</p></details>`).join("") : `<p>${esc(text.none)}</p>`}</section>`;
+  const lookup = new Map(r.stats.pairs.map(p=>[[p.a,p.b].sort().join("|"),p]));
+  const matrix = `<div class="matrix-scroll"><table class="vibe-matrix"><caption>${esc(text.matrix)}</caption><thead><tr><th scope="col">${r.stats.pids.length} ${esc(text.people)}</th>${r.stats.pids.map(pid=>`<th scope="col">${name(pid)}</th>`).join("")}</tr></thead><tbody>${r.stats.pids.map(a=>`<tr><th scope="row">${name(a)}</th>${r.stats.pids.map(b=>{const p=lookup.get([a,b].sort().join("|"));return a===b?`<td>—</td>`:`<td style="background:hsl(${240-p.pct*1.3} 65% 93%)"><strong>${p.pct}</strong><small>${p.same}/${p.total}</small></td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const allies = `<section class="report-card"><h3>🪄 ${esc(text.alliance)}</h3>${r.alliances.length?r.alliances.map(group=>`<details><summary>${group.ids.map(name).join(" ＋ ")} · ${group.minority.length+group.split.length} ${esc(text.q)}</summary>${[...group.minority,...group.split].map(item=>{const q=QBY[item.qid],side=item.side==="A"?q.a:q.b;return `<p><b>${esc(item.own<item.other?text.minority:text.duo)}</b> · ${item.own}:${item.other}<br>${esc(pickText(q.ask))}<br>${esc(side.e)} ${esc(pickText(side))}</p>`}).join("")}</details>`).join(""):`<p>${esc(text.none)}</p>`}</section>`;
+  return `<section class="vibe-report"><div class="report-hero"><span>✦ GROUP VIBE LAB</span><h2>${esc(text.title)}</h2><p>${esc(text.sub)}</p><small>${r.stats.pids.length} ${esc(text.people)} · ${r.stats.pairs.length} ${esc(text.pairs)} · ${r.questions.length} ${esc(text.q)}</small></div>
+    <div class="report-metrics"><article><strong>${number(r.agreement)}</strong><span>${esc(text.group)}</span><small>${r.sameComparisons}/${r.totalComparisons}</small></article><article><strong>${number(r.diversity)}</strong><span>${esc(text.diversity)}</span><small>0–100</small></article><article><strong>${r.stats.unanimous.length}</strong><span>${esc(text.consensus)}</span><small>/${r.questions.length}</small></article></div>
+    ${matrix}${pairCards("💫 "+text.best,r.best)}${pairCards("🌏 "+text.cross,r.crossPairs.length?r.crossPairs.filter(p=>p.pct===Math.max(...r.crossPairs.map(p=>p.pct))):[])}${pairCards("⚡ "+text.contrast,r.contrast)}${allies}
+    <section class="report-card"><h3>💬 ${esc(text.topics)}</h3>${r.topics.slice(0,3).map(q=>`<p><b>${esc(pickText(QBY[q.qid].ask))}</b><br>${esc(pickText(QBY[q.qid].a))} ${q.pickA.length} : ${q.pickB.length} ${esc(pickText(QBY[q.qid].b))}<br><small>${esc(text.why)}</small></p>`).join("") || `<p>${esc(text.none)}</p>`}</section>
+    <section class="report-card"><h3>🎤 ${esc(text.participation)}</h3>${r.participation.map(person=>`<p>${name(person.pid)} · ${esc(text.selected)} ${person.selected} · ${esc(text.confirmed)} ${person.confirmed}</p>`).join("")}</section>
+    <details class="report-method"><summary>${esc(text.method)}</summary><p>${esc(text.methodText)}</p></details><p class="small muted">${esc(text.note)}</p></section>`;
+}
+
 /* ======================================================================
    ROUTER
    ====================================================================== */
@@ -3502,7 +3560,7 @@ function startRoom(rawRoomId) {
     const sub = me.submitted && me.submitted.g === g ? me.submitted.answers : null;
     const dr = me.draft && me.draft.g === g ? me.draft.answers : {};
     const doneCount = sub ? ALL_QIDS.length : Object.keys(dr).length;
-    const payload = { n: me.n, c: me.c, g, doneCount, submitted: !!sub, answers: sub || undefined, ...(extra || {}) };
+    const payload = { n: me.n, c: me.c, nat: me.nat || natOf(me), g, doneCount, submitted: !!sub, answers: sub || undefined, ...(extra || {}) };
     client.publish(`${base}/p/${me.pid}`, JSON.stringify(payload), { qos: 1, retain: true });
   }
   function sendCmd(obj) {
@@ -3730,11 +3788,12 @@ function startRoom(rawRoomId) {
     progress: {}, submissions: {},
     usedQids: [], wheelExcluded: {},
     spinSeq: 0, turn: null, turnHistory: [],
-    streak: { pid: null, count: 0 }, lastSkippedName: null
+    streak: { pid: null, count: 0 }, lastSkippedName: null,
+    nextNat: "kr"
   });
   const fromState = s => ({
     seq: s.seq || 0, g: s.g || 1, phase: s.phase || "lobby",
-    players: Object.fromEntries(Object.entries(s.names || {}).map(([pid, p]) => [pid, { n: p.n, c: normLang(p.c) || "zh" }])),
+    players: Object.fromEntries(Object.entries(s.names || {}).map(([pid, p]) => [pid, { n: p.n, c: normLang(p.c) || "zh", nat: p.nat || natOf(p) }])),
     removed: Object.fromEntries((s.removed || []).map(p => [p, true])),
     progress: { ...(s.progress || {}) },
     submissions: { ...(s.submissions || {}) },
@@ -3743,7 +3802,8 @@ function startRoom(rawRoomId) {
     spinSeq: s.spinSeq || 0, turn: s.turn || null,
     turnHistory: (s.turnHistory || []).slice(),
     streak: s.streak || { pid: null, count: 0 },
-    lastSkippedName: s.lastSkippedName || null
+    lastSkippedName: s.lastSkippedName || null,
+    nextNat: s.nextNat === "tw" ? "tw" : "kr"
   });
 
   function claimTopic(force = false) {
@@ -3757,8 +3817,9 @@ function startRoom(rawRoomId) {
     claimTopic(force);
     const cands = [st ? fromState(st) : null, LS.get(RKEY, null)].filter(Boolean).sort((a, b) => b.seq - a.seq);
     L = cands[0] || blank();
-    if (!L.players[me.pid]) L.players[me.pid] = { n: me.n, c: me.c };
-    else { L.players[me.pid].n = me.n; L.players[me.pid].c = me.c; }
+    if (!L.nextNat) L.nextNat = "kr";
+    if (!L.players[me.pid]) L.players[me.pid] = { n: me.n, c: me.c, nat: natOf(me) };
+    else { L.players[me.pid].n = me.n; L.players[me.pid].c = me.c; L.players[me.pid].nat = natOf(me); }
     delete L.removed[me.pid];
     for (const pid in P) intake(pid);
     client.subscribe([`${base}/p/+`, `${base}/cmd`], { qos: 1 });
@@ -3783,11 +3844,12 @@ function startRoom(rawRoomId) {
     }
     if (L.removed[pid]) return;
     if (!L.players[pid]) {
-      L.players[pid] = { n: p.n, c: normLang(p.c) || "zh" };
+      L.players[pid] = { n: p.n, c: normLang(p.c) || "zh", nat: p.nat || natOf(p) };
       if (L.phase === "quiz") { clearTimeout(autoStatsTimer); autoStatsTimer = null; }
     } else {
       L.players[pid].n = p.n;
       L.players[pid].c = normLang(p.c) || L.players[pid].c || "zh";
+      L.players[pid].nat = p.nat || L.players[pid].nat || natOf(L.players[pid]);
     }
     if (L.phase === "quiz" && p.g === L.g) {
       L.progress[pid] = Math.max(0, Math.min(ALL_QIDS.length, Number(p.doneCount) || 0));
@@ -3816,7 +3878,7 @@ function startRoom(rawRoomId) {
   function buildState() {
     const names = {};
     for (const pid of active()) {
-      names[pid] = { n: L.players[pid].n, c: L.players[pid].c || "zh", on: pid === me.pid ? true : ON[pid] !== false };
+      names[pid] = { n: L.players[pid].n, c: L.players[pid].c || "zh", nat: L.players[pid].nat || natOf(L.players[pid]), on: pid === me.pid ? true : ON[pid] !== false };
     }
     return {
       v: 7, seq: L.seq, g: L.g, phase: L.phase,
@@ -3825,6 +3887,7 @@ function startRoom(rawRoomId) {
       usedQids: L.usedQids, wheelExcluded: L.wheelExcluded,
       spinSeq: L.spinSeq, turn: L.turn, turnHistory: L.turnHistory,
       streak: L.streak, lastSkippedName: L.lastSkippedName,
+      nextNat: L.nextNat || "kr",
       leader: { pid: me.pid, n: me.n }
     };
   }
@@ -3846,33 +3909,51 @@ function startRoom(rawRoomId) {
     return submittedActive().filter(pid => !L.wheelExcluded[pid] && pid !== excludePid && ON[pid] !== false);
   }
 
-  function doSpin({ by, excludePid = null }) {
+  function pickPoolForNat(cands, targetNat) {
+    if (targetNat) {
+      const matched = cands.filter(pid => natOf(L.players[pid]) === targetNat);
+      if (matched.length) return matched;
+      const altNat = targetNat === "kr" ? "tw" : "kr";
+      const alt = cands.filter(pid => natOf(L.players[pid]) === altNat);
+      if (alt.length) return alt;
+    }
+    return cands;
+  }
+
+  function doSpin({ by, excludePid = null, forceNat = null, keepQid = null, prevAns = null, prevFi = null }) {
     if (!isLeader || !L || L.phase !== "roulette") return;
     const remaining = ALL_QIDS.filter(id => !L.usedQids.includes(id));
-    if (!remaining.length) { L.phase = "end"; schedulePub(0); return; }
+    if (!keepQid && !remaining.length) { L.phase = "end"; schedulePub(0); return; }
     const cands = wheelCandidates(excludePid);
     if (!cands.length) { toast(T().noOtherWheel); return; }
-    const winnerPid = cands[randInt(cands.length)];
-    // Draw the full eligible roster, even when fairness narrows the winner pool.
+    const targetNat = forceNat || L.nextNat || "kr";
+    const pool = pickPoolForNat(cands, targetNat);
+    const winnerPid = pool[randInt(pool.length)];
+    const winnerNat = natOf(L.players[winnerPid]);
+    if (winnerNat === "kr") L.nextNat = "tw";
+    else if (winnerNat === "tw") L.nextNat = "kr";
+    else L.nextNat = targetNat === "kr" ? "tw" : "kr";
+    // Draw the full eligible roster, even when internal nationality alternation narrows the winner pool.
     const wheelPids = submittedActive().filter(pid => !L.wheelExcluded[pid] && pid !== excludePid && ON[pid] !== false);
     const winnerIndex = wheelPids.indexOf(winnerPid);
-    const qid = remaining[randInt(remaining.length)];
+    const qid = keepQid || remaining[randInt(remaining.length)];
     const ans = (L.submissions[winnerPid] && L.submissions[winnerPid][qid]) || "A";
-    const fi = randInt(3);
+    const fi = (keepQid && prevAns && ans === prevAns && Number.isInteger(prevFi)) ? prevFi : randInt(3);
 
     const prevPid = excludePid ? null : (L.turn ? L.turn.pid : null);
     const streakCount = prevPid === winnerPid ? (L.streak.count + 1) : 1;
+    const pickCount = L.turnHistory.filter(h => h.pid === winnerPid).length + 1;
     L.streak = { pid: winnerPid, count: streakCount };
-    L.usedQids.push(qid);
+    if (!L.usedQids.includes(qid)) L.usedQids.push(qid);
     L.spinSeq++;
     L.lastSkippedName = excludePid && L.players[excludePid] ? L.players[excludePid].n : null;
 
     L.turn = {
       stage: "answer", spinSeq: L.spinSeq, by, pid: winnerPid, qid, ans, fi,
-      streak: streakCount, wheelPids, winnerIndex,
+      streak: streakCount, pickCount, wheelPids, winnerIndex,
       seedAngle: 0.2 + Math.random() * 0.6, at: Date.now()
     };
-    L.turnHistory.push({ spinSeq: L.spinSeq, pid: winnerPid, name: L.players[winnerPid].n, c: L.players[winnerPid].c, qid, ans, fi, streak: streakCount });
+    L.turnHistory.push({ spinSeq: L.spinSeq, pid: winnerPid, name: L.players[winnerPid].n, c: L.players[winnerPid].c, qid, ans, fi, streak: streakCount, pickCount });
     schedulePub(0);
   }
 
@@ -3881,7 +3962,8 @@ function startRoom(rawRoomId) {
     if (cmd.type === "spin" && L.phase === "roulette") {
       if (cmd.spinSeq !== L.spinSeq) return;
       if (L.turn && L.turn.stage !== "ready") return;
-      const expected = L.turn ? L.turn.pid : me.pid;
+      const speakerActive = !!(L.turn && L.players[L.turn.pid] && !L.removed[L.turn.pid] && ON[L.turn.pid] !== false);
+      const expected = speakerActive ? L.turn.pid : me.pid;
       if (cmd.by !== expected) return;
       doSpin({ by: cmd.by });
     } else if (cmd.type === "finish_all" && L.phase === "roulette") {
@@ -3896,7 +3978,7 @@ function startRoom(rawRoomId) {
       if (active().length < 2 && !confirm(T().soloConfirm)) return;
       L.phase = "quiz";
       L.progress = {}; L.submissions = {}; L.usedQids = []; L.wheelExcluded = {};
-      L.spinSeq = 0; L.turn = null; L.turnHistory = []; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null;
+      L.spinSeq = 0; L.turn = null; L.turnHistory = []; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
       for (const pid in P) intake(pid);
       schedulePub(0);
     },
@@ -3912,7 +3994,7 @@ function startRoom(rawRoomId) {
       if (!submittedActive().length) { toast(T().noSubmissionYet); return; }
       clearTimeout(autoStatsTimer);
       L.phase = "roulette";
-      L.turn = null; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null;
+      L.turn = null; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
       schedulePub(0);
     },
     forceStats() {
@@ -3931,17 +4013,17 @@ function startRoom(rawRoomId) {
       if (!confirm(T().forceRouletteConfirm(done))) return;
       clearTimeout(autoStatsTimer);
       L.phase = "roulette";
-      L.turn = null; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null;
+      L.turn = null; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
       schedulePub(0);
     },
     startRoulette() {
       if (!isLeader || L.phase !== "stats") return;
       if (!submittedActive().length) { toast(T().noSubmissionYet); return; }
       L.phase = "roulette";
-      L.turn = null; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null;
+      L.turn = null; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
       schedulePub(0);
     },
-    leaderSpin() { if (isLeader && L.phase === "roulette" && (!L.turn || (L.turn.stage === "ready" && L.turn.pid === me.pid))) doSpin({ by: me.pid }); },
+    leaderSpin() { if (isLeader && L.phase === "roulette" && (!L.turn || (L.turn.stage === "ready" && (L.turn.pid === me.pid || ON[L.turn.pid] === false || L.removed[L.turn.pid])))) doSpin({ by: me.pid }); },
     markAnswered() {
       if (!isLeader || !L || L.phase !== "roulette" || !L.turn || L.turn.stage === "ready") return;
       const history = L.turnHistory.find(h => h.spinSeq === L.turn.spinSeq);
@@ -3951,13 +4033,21 @@ function startRoom(rawRoomId) {
       schedulePub(0);
     },
     respinExclude() {
-      if (!isLeader || L.phase !== "roulette" || !L.turn) return;
-      const skipPid = L.turn.pid;
+      if (!isLeader || !L || L.phase !== "roulette" || !L.turn || L.turn.stage === "ready") return;
+      const prevTurn = L.turn;
+      const skipPid = prevTurn.pid;
       const others = wheelCandidates(skipPid);
-      if (!others.length || (others.length === 1 && others[0] === skipPid)) { toast(T().noOtherWheel); return; }
-      L.usedQids = L.usedQids.filter(id => id !== L.turn.qid);
-      if (L.turnHistory.length && L.turnHistory[L.turnHistory.length - 1].spinSeq === L.turn.spinSeq) L.turnHistory.pop();
-      doSpin({ by: me.pid, excludePid: skipPid });
+      if (!others.length) { toast(T().noOtherWheel); return; }
+      L.wheelExcluded[skipPid] = true;
+      const idx = L.turnHistory.findIndex(h => h.spinSeq === prevTurn.spinSeq);
+      if (idx >= 0) L.turnHistory.splice(idx, 1);
+      doSpin({
+        by: me.pid,
+        forceNat: natOf(L.players[skipPid]) || "tw",
+        keepQid: prevTurn.qid,
+        prevAns: prevTurn.ans,
+        prevFi: prevTurn.fi
+      });
     },
     toggleExclude(pid) {
       if (!isLeader || !L) return;
@@ -3979,7 +4069,7 @@ function startRoom(rawRoomId) {
       if (!isLeader || L.phase !== "end") return;
       L.g++; L.phase = "lobby";
       L.progress = {}; L.submissions = {}; L.usedQids = []; L.wheelExcluded = {};
-      L.spinSeq = 0; L.turn = null; L.turnHistory = []; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null;
+      L.spinSeq = 0; L.turn = null; L.turnHistory = []; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
       for (const pid in P) intake(pid);
       schedulePub(0);
     },
@@ -4235,6 +4325,7 @@ function startRoom(rawRoomId) {
 
   function statsBodyHtml(inModal = false, kind = "rank") {
     const t = T();
+    if (kind === "rank") return analyticsReportHtml(st);
     const stats = computeStats(st, me ? me.pid : null);
     const names = (st && st.names) || {};
     const subs = (st && st.submissions) || {};
@@ -4756,13 +4847,13 @@ function startRoom(rawRoomId) {
 
   function roundWords() {
     return ({
-      zh:{manage:"管理羅盤",excluded:"排除",restore:"已排除（取消勾選即可放回）",done:"他講完了",draw:"請按俄羅斯羅盤，選出下一人",waiting:"等待剛回答的人轉出下一位",first:"組長轉出第一位同學",waitFirst:"等待組長轉出第一位",waitDone:"等待組長確認「他講完了」",speaker:"本題回答者",empty:"目前沒有人可以抽選，請組長檢查排除名單。"},
-      ko:{manage:"룰렛 명단 관리",excluded:"제외",restore:"제외됨 (체크 해제하여 복귀)",done:"답변을 마쳤어요",draw:"룰렛을 눌러 다음 사람을 뽑아 주세요",waiting:"방금 답한 친구가 다음 사람을 뽑을 때까지 기다려요",first:"모둠장이 첫 번째 친구 뽑기",waitFirst:"모둠장이 첫 번째 친구를 뽑을 때까지 기다려요",waitDone:"모둠장의 답변 완료 확인을 기다려요",speaker:"이번 질문에 답할 사람",empty:"뽑을 사람이 없어요. 모둠장이 제외 명단을 확인해 주세요."},
-      ja:{manage:"ルーレット名簿を管理",excluded:"除外",restore:"除外中（チェックを外すと戻ります）",done:"回答が終わりました",draw:"ルーレットを押して次の人を選ぼう",waiting:"今答えた人が次を選ぶのを待っています",first:"リーダーが最初の人を選ぶ",waitFirst:"リーダーの最初の抽選を待っています",waitDone:"リーダーの回答完了確認を待っています",speaker:"今回答える人",empty:"抽選できる人がいません。除外名簿を確認してください。"},
-      en:{manage:"Manage wheel",excluded:"Exclude",restore:"Excluded (uncheck to restore)",done:"They have finished",draw:"Press the wheel to choose the next person",waiting:"Waiting for the previous speaker to draw",first:"Leader: draw the first person",waitFirst:"Waiting for the leader's first draw",waitDone:"Waiting for the leader to confirm the answer is finished",speaker:"Answering this question",empty:"No eligible participants. The leader can restore people in the wheel manager."}
+      zh:{manage:"管理羅盤",excluded:"隔離名單",restore:"已放入隔離名單（取消勾選即可放回轉盤）",done:"他講完了",draw:"請按俄羅斯羅盤，選出下一人",waiting:"等待剛回答的人轉出下一位",first:"組長轉出第一位同學",waitFirst:"等待組長轉出第一位",waitDone:"等待組長確認「他講完了」",speaker:"本題回答者",empty:"目前沒有人可以抽選，請組長檢查隔離名單。",isolateRespin:(n,c)=>`🚫 將 ${n} 放入隔離名單並重轉此題（第 ${c} 次）`},
+      ko:{manage:"룰렛 명단 관리",excluded:"제외 명단",restore:"제외됨 (체크 해제하여 복귀)",done:"답변을 마쳤어요",draw:"룰렛을 눌러 다음 사람을 뽑아 주세요",waiting:"방금 답한 친구가 다음 사람을 뽑을 때까지 기다려요",first:"모둠장이 첫 번째 친구 뽑기",waitFirst:"모둠장이 첫 번째 친구를 뽑을 때까지 기다려요",waitDone:"모둠장의 답변 완료 확인을 기다려요",speaker:"이번 질문에 답할 사람",empty:"뽑을 사람이 없어요. 모둠장이 제외 명단을 확인해 주세요.",isolateRespin:(n,c)=>`🚫 ${n} 님 제외 후 이 문제 다시 돌리기 (${c}회차)`},
+      ja:{manage:"ルーレット名簿を管理",excluded:"隔離リスト",restore:"除外中（チェックを外すと戻ります）",done:"回答が終わりました",draw:"ルーレットを押して次の人を選ぼう",waiting:"今答えた人が次を選ぶのを待っています",first:"リーダーが最初の人を選ぶ",waitFirst:"リーダーの最初の抽選を待っています",waitDone:"リーダーの回答完了確認を待っています",speaker:"今回答える人",empty:"抽選できる人がいません。除外名簿を確認してください。",isolateRespin:(n,c)=>`🚫 ${n} さんを隔離してこの問題を再抽選（${c}回目）`},
+      en:{manage:"Manage wheel",excluded:"Isolated",restore:"Isolated from wheel (uncheck to restore)",done:"They have finished",draw:"Press the wheel to choose the next person",waiting:"Waiting for the previous speaker to draw",first:"Leader: draw the first person",waitFirst:"Waiting for the leader's first draw",waitDone:"Waiting for the leader to confirm the answer is finished",speaker:"Answering this question",empty:"No eligible participants. The leader can restore people in the wheel manager.",isolateRespin:(n,c)=>`🚫 Isolate ${n} & re-spin this topic (#${c})`}
     })[uiLang] || roundWordsEnglish();
   }
-  function roundWordsEnglish() { return {manage:"Manage wheel",excluded:"Exclude",done:"They have finished",draw:"Draw next person",waiting:"Waiting",first:"First draw",waitFirst:"Waiting for leader",waitDone:"Waiting for leader",speaker:"Speaker",empty:"No eligible participants"}; }
+  function roundWordsEnglish() { return {manage:"Manage wheel",excluded:"Isolated",restore:"Isolated from wheel (uncheck to restore)",done:"They have finished",draw:"Draw next person",waiting:"Waiting",first:"First draw",waitFirst:"Waiting for leader",waitDone:"Waiting for leader",speaker:"Speaker",empty:"No eligible participants",isolateRespin:(n,c)=>`🚫 Isolate ${n} & re-spin this topic (#${c})`}; }
   function renderWheelManager() {
     const old = $("#wheelManagerModal"); if (old) old.remove();
     if (!wheelManagerOpen || !isLeader || !L) return;
@@ -4786,7 +4877,8 @@ function startRoom(rawRoomId) {
     const shouldAnimate = !!(turn && !ready && turn.spinSeq !== animatedSpinSeq);
     const eligible = Object.keys(st.submissions || {}).filter(pid => names[pid] && !st.wheelExcluded?.[pid] && ON[pid] !== false);
     const wheelPids = shouldAnimate ? turn.wheelPids : eligible;
-    const canDraw = ready && me && (turn ? turn.pid === me.pid : isLeader);
+    const speakerActive = !!(turn && names[turn.pid] && ON[turn.pid] !== false);
+    const canDraw = ready && me && (speakerActive ? turn.pid === me.pid : isLeader);
     let content;
     if (ready || shouldAnimate) {
       content = `<div class="round-dialog wheel-dialog" role="dialog" aria-modal="true" aria-label="${esc(t.rouletteTitle)}"><div class="round-box">
@@ -4799,9 +4891,14 @@ function startRoom(rawRoomId) {
     } else {
       const q = QBY[turn.qid], side = turn.ans === "A" ? q.a : q.b;
       const followup = side.followups[turn.fi] || side.followups[0], person = names[turn.pid] || {n:"?",c:"zh"};
+      const pickCount = Number(turn.pickCount) || (st.turnHistory || []).filter(h => h.pid === turn.pid).length;
+      const canIsolateTw = isLeader && natOf(person) === "tw" && pickCount >= 3;
+      const hasOtherEligible = eligible.some(pid => pid !== turn.pid);
       content = `<div class="round-dialog question-dialog" role="dialog" aria-modal="true" aria-label="${esc(t.followupLabel)}"><div class="round-box">
         <div class="round-heading"><div class="qhead">${esc(t.topicNth((st.usedQids || []).length,ALL_QIDS.length))} · ${esc(words.speaker)}</div><h1>🎯 ${flagOf(person.c)} ${esc(person.n)}</h1></div>
-        <div class="round-controls">${isLeader ? `<button class="btn block" data-act="markAnswered">✅ ${esc(words.done)}</button>` : `<p>${esc(words.waitDone)}</p>`}</div>
+        <div class="round-controls">${isLeader
+          ? `<button class="btn block" data-act="markAnswered">✅ ${esc(words.done)}</button>${canIsolateTw ? `<button class="btn coral sm block" data-act="respinExclude" ${!hasOtherEligible ? "disabled" : ""}>${esc(words.isolateRespin(person.n, pickCount))}</button>` : ""}`
+          : `<p>${esc(words.waitDone)}</p>`}</div>
         <div class="followup-box"><div class="followup-k">💬 ${esc(t.followupLabel)}</div><div class="followup-text">${esc(pickText(followup))}</div></div>
         <details class="answer-context"><summary>${esc(pickText(q.ask))}</summary><p>${esc(side.e)} ${esc(pickText(side))}</p></details>
       </div></div>`;
@@ -4835,7 +4932,7 @@ function startRoom(rawRoomId) {
         <h2>📜 ${esc(t.histTitle(hist.length, ALL_QIDS.length))}</h2>
         <button type="button" class="close-x" id="closeHist">×</button>
       </div>
-      ${insightsHtml(st, me ? me.pid : null)}
+      ${analyticsReportHtml(st)}
       <div class="insight-card">${esc(smallText("coverage"))} ${new Set(hist.map(h => h.pid)).size} / ${Object.keys(st.submissions || {}).filter(pid => st.names[pid]).length}</div>
       <div class="hist-list">${hist.map((h, i) => {
         const q = QBY[h.qid], side = q ? (h.ans === "A" ? q.a : q.b) : null;
@@ -4886,7 +4983,7 @@ function startRoom(rawRoomId) {
         ${statsBodyHtml(false)}
         ${hist.length ? `<details class="qbreakdown" data-dkey="end_hist" ${openKeys.has("end_hist") ? "open" : ""}>
           <summary>🎡 ${esc(t.endHistTitle(hist.length))}</summary>
-          ${insightsHtml(st, me ? me.pid : null)}
+          ${analyticsReportHtml(st)}
       <div class="insight-card">${esc(smallText("coverage"))} ${new Set(hist.map(h => h.pid)).size} / ${Object.keys(st.submissions || {}).filter(pid => st.names[pid]).length}</div>
       <div class="hist-list">${hist.map((h, i) => {
             const q = QBY[h.qid], side = q ? (h.ans === "A" ? q.a : q.b) : null;
@@ -4966,7 +5063,7 @@ function startRoom(rawRoomId) {
     save();
     publishMe();
     if (isLeader) {
-      P[me.pid] = { n: me.n, c: me.c, g: st.g, doneCount: ALL_QIDS.length, submitted: true, answers: me.submitted.answers };
+      P[me.pid] = { n: me.n, c: me.c, nat: natOf(me), g: st.g, doneCount: ALL_QIDS.length, submitted: true, answers: me.submitted.answers };
       intake(me.pid);
       schedulePub(0);
     }
