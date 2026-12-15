@@ -245,6 +245,10 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
   background:linear-gradient(125deg,#cf2f72 0%,#8d43b8 60%,#e96387 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
+.hero-now{
+  margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.2px;color:#9a3d6c;
+  font-variant-numeric:tabular-nums;
+}
 .hero-sub{font-size:13px;color:#78517d;margin:0 0 9px;font-weight:600}
 .hero-steps{display:flex;flex-wrap:wrap;gap:6px}
 .hero-step{
@@ -5119,6 +5123,7 @@ function startLanding() {
         <div class="hero-body">
           <div class="hero-kicker">✦ ${esc(t.kicker)} ✦</div>
           <h1 class="hero-title">${esc(t.brand)}</h1>
+          <div class="hero-now" id="coverClock">${esc(coverNowText())}</div>
           <p class="hero-sub">${esc(t.heroSub)}</p>
           <div class="hero-steps">
             <span class="hero-step">${esc(t.step1)}</span>
@@ -5175,9 +5180,22 @@ function startLanding() {
         location.href = baseQuery({ mode: "admin" });
       });
     };
+    paintCoverClock();
+  }
+  function coverNowText() {
+    const locale = uiLang === "zh" ? "zh-Hant" : uiLang === "ko" ? "ko-KR" : uiLang === "ja" ? "ja-JP" : "en-US";
+    const now = new Date();
+    const date = new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric", weekday: "short" }).format(now);
+    const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(now);
+    return date + "  " + time;
+  }
+  function paintCoverClock() {
+    const el = $("#coverClock");
+    if (el) el.textContent = coverNowText();
   }
 
   render();
+  setInterval(paintCoverClock, 1000);
   let timer = null;
   const later = () => { clearTimeout(timer); timer = setTimeout(render, 180); };
   client = connectMQTT(URLB, {
