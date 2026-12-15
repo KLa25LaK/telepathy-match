@@ -610,6 +610,7 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 <div id="app"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>"use strict";
 /* ================= 20 fixed topics + 120 4-language (zh/en/ko/ja) follow-up questions ================= */
 const BANK = [
@@ -2830,22 +2831,19 @@ function connectMQTT(url, opts) {
     const baseTopic = wild ? topic.slice(0, -2) : topic;
     const ref = db.ref(fbPath(baseTopic));
     if (topic.endsWith("/cmd")) {
-      // one-shot command queue: only commands sent after subscribing count; each is consumed once
+      // Replay pending commands on takeover; spinSeq makes already-applied spins harmless.
       let cancelled = false, onAdd = null;
       const seen = new Set();
       subs.set(topic, { off: () => { cancelled = true; if (onAdd) ref.off("child_added", onAdd); } });
-      return ref.once("value").then(s => {
-        s.forEach(c => { seen.add(c.key); c.ref.remove().catch(() => {}); });
-        if (cancelled || ended) return;
-        onAdd = snap => {
-          if (seen.has(snap.key)) return;
-          seen.add(snap.key);
-          const v = snap.val();
-          snap.ref.remove().catch(() => {});
-          emit(topic, v && v.m != null ? String(v.m) : "");
-        };
-        ref.on("child_added", onAdd);
-      }, () => {});
+      onAdd = snap => {
+        if (cancelled || ended || seen.has(snap.key)) return;
+        seen.add(snap.key);
+        const v = snap.val();
+        // Keep the command until state containing its effect has been committed.
+        emit(topic, v && v.m != null ? String(v.m) : "");
+      };
+      ref.on("child_added", onAdd);
+      return ref.once("value").then(() => {}, () => {});
     }
     if (wild) {
       const fire = snap => emit(`${baseTopic}/${snap.key}`, fbStr(snap));
@@ -2870,6 +2868,16 @@ function connectMQTT(url, opts) {
 
   Object.assign(client, {
     on() { return client; },
+    clearCommands(topic, spinSeq) {
+      const ref = db.ref(fbPath(topic));
+      ref.once("value").then(s => s.forEach(c => {
+        try {
+          const cmd = JSON.parse(c.val().m);
+          if (cmd.type === "spin" && Number.isInteger(cmd.spinSeq) && cmd.spinSeq < spinSeq)
+            c.ref.remove().catch(() => {});
+        } catch (e) {}
+      })).catch(() => {});
+    },
     publish(topic, payload, o, cb) {
       if (typeof o === "function") { cb = o; o = {}; }
       o = o || {};
@@ -2939,24 +2947,30 @@ const TEST_ROOMS = Array.from({ length: 6 }, (_, i) => ({
 }));
 const isTestRoomId = id => /^t[1-6]$/.test(String(id || ""));
 
-const PASS_HASH = "29lyr04fql0";
-function cyrb53(str, seed = 7) {
-  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
-  for (let i = 0, ch; i < str.length; i++) {
-    ch = str.charCodeAt(i);
-    h1 = Math.imul(h1 ^ ch, 2654435761);
-    h2 = Math.imul(h2 ^ ch, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
-  h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
-  h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+const ADMIN_UID = "PStCmqXWiNbogf92yJG34XkBaTs2";
+const isAuthed2026 = () => !!(firebase.auth().currentUser && firebase.auth().currentUser.uid === ADMIN_UID);
+async function prepareAuth() {
+  fbInit();
+  const auth = firebase.auth();
+  await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+  await new Promise(resolve => {
+    const unsubscribe = auth.onAuthStateChanged(() => { unsubscribe(); resolve(); });
+  });
+  if (!auth.currentUser) await auth.signInAnonymously();
 }
-const AUTH_KEY = "kmatch35_auth_2026";
-const isAuthed2026 = () => !!SS.get(AUTH_KEY, false);
-const setAuthed2026 = () => SS.set(AUTH_KEY, true);
-const checkPass2026 = v => cyrb53(String(v || "").trim()) === PASS_HASH;
+async function teacherLogin(email, password) {
+  const auth = firebase.auth();
+  const result = await auth.signInWithEmailAndPassword(email.trim(), password);
+  if (result.user.uid !== ADMIN_UID) {
+    await auth.signOut();
+    await auth.signInAnonymously();
+    throw new Error("此帳號沒有本遊戲的老師管理權限。");
+  }
+}
+function loginError(error) {
+  return error && error.message === "此帳號沒有本遊戲的老師管理權限。" ? error.message
+    : "登入失敗，請確認帳號、密碼、網路，以及 Firebase 已啟用電子郵件／密碼登入。";
+}
 
 function baseQuery(extra = {}) {
   const p = new URLSearchParams();
@@ -3046,89 +3060,43 @@ function copyText(text) {
   return Promise.resolve(fallback());
 }
 
+function teacherLoginHtml() {
+  return `<label class="field"><span class="lbl">老師電子郵件 / Email</span><input id="teacherEmail" type="email" autocomplete="username" required></label>
+    <label class="field"><span class="lbl">密碼 / Password</span><input id="teacherPassword" type="password" autocomplete="current-password" required></label>
+    <p id="teacherError" role="alert" class="small" style="color:var(--rose-deep)"></p>
+    <button type="submit" id="teacherSubmit" class="btn block">老師登入 / Sign in</button>`;
+}
+function bindTeacherLogin(form, onSuccess) {
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const button = $("#teacherSubmit", form), password = $("#teacherPassword", form);
+    button.disabled = true;
+    $("#teacherError", form).textContent = "";
+    try {
+      await teacherLogin($("#teacherEmail", form).value, password.value);
+      password.value = "";
+      onSuccess();
+    } catch (error) {
+      password.value = "";
+      $("#teacherError", form).textContent = loginError(error);
+    } finally { button.disabled = false; }
+  };
+}
 function promptPassword2026(title, subtitle, onSuccess) {
   if (isAuthed2026()) { onSuccess(); return; }
-  const t = T();
   const m = document.createElement("div");
   m.className = "modal";
-  m.innerHTML = `<div class="box" style="max-width:400px">
-    <div class="modal-head">
-      <h2>🔒 ${esc(title)}</h2>
-      <button type="button" class="close-x" id="pwClose">×</button>
-    </div>
-    <p class="small muted">${esc(subtitle)}</p>
-    <label class="field">
-      <span class="lbl">${esc(t.pwLabel)}</span>
-      <input id="pwInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
-    </label>
-    <div id="pwErr" class="small" style="color:var(--rose-deep);min-height:18px"></div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
-      <button type="button" class="btn ghost sm" id="pwCancel">${esc(t.cancel)}</button>
-      <button type="button" class="btn sm" id="pwOk">${esc(t.confirmEnter)}</button>
-    </div>
-  </div>`;
+  m.innerHTML = `<div class="box" style="max-width:420px"><div class="modal-head"><h2>老師登入</h2><button class="close-x" type="button">×</button></div><form>${teacherLoginHtml()}</form></div>`;
   document.body.appendChild(m);
-  const close = () => m.remove();
-  m.onclick = e => { if (e.target === m) close(); };
-  $("#pwClose", m).onclick = close;
-  $("#pwCancel", m).onclick = close;
-  const inp = $("#pwInput", m);
-  inp.focus();
-  const submit = () => {
-    if (!checkPass2026(inp.value)) {
-      $("#pwErr", m).textContent = t.pwWrong;
-      inp.value = "";
-      inp.focus();
-      return;
-    }
-    setAuthed2026();
-    close();
-    onSuccess();
-  };
-  $("#pwOk", m).onclick = submit;
-  inp.onkeydown = e => { if (e.key === "Enter") submit(); };
+  m.querySelector(".close-x").onclick = () => m.remove();
+  bindTeacherLogin(m.querySelector("form"), () => { m.remove(); onSuccess(); });
 }
-
 function renderGatePage(titleKey, subKey, onUnlocked) {
   const app = $("#app");
-  function draw() {
-    const t = T();
-    app.innerHTML = `<div class="wrap" style="max-width:460px;padding-top:28px">
-      <div class="topbar">
-        <a class="linkbtn" href="${esc(landingURL())}">${esc(t.backHome)}</a>
-        ${langBarHtml()}
-      </div>
-      <div class="card">
-        <h1>🔒 ${esc(t[titleKey])}</h1>
-        <p class="small muted">${esc(t[subKey])}</p>
-        <label class="field">
-          <span class="lbl">${esc(t.pwLabel)}</span>
-          <input id="gatePw" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
-        </label>
-        <div id="gateErr" class="small" style="color:var(--rose-deep);min-height:18px;margin-bottom:8px"></div>
-        <button type="button" class="btn block" id="gateGo">${esc(t.unlockEnter)}</button>
-      </div>
-    </div>`;
-    bindLangBar(draw);
-    const inp = $("#gatePw");
-    inp.focus();
-    const go = () => {
-      if (!checkPass2026(inp.value)) {
-        $("#gateErr").textContent = t.pwWrong;
-        inp.value = "";
-        inp.focus();
-        return;
-      }
-      setAuthed2026();
-      onUnlocked();
-    };
-    $("#gateGo").onclick = go;
-    inp.onkeydown = e => { if (e.key === "Enter") go(); };
-  }
-  draw();
+  app.innerHTML = `<div class="wrap" style="max-width:460px;padding-top:28px"><a class="linkbtn" href="${esc(landingURL())}">${esc(T().backHome)}</a><div class="card"><h1>老師登入</h1><form>${teacherLoginHtml()}</form></div></div>`;
+  bindTeacherLogin(app.querySelector("form"), onUnlocked);
 }
 
-/* ================= compatibility calculation ================= */
 function computeStats(state, selfPid) {
   const subs = (state && state.submissions) || {};
   const names = (state && state.names) || {};
@@ -3213,6 +3181,7 @@ function computeStats(state, selfPid) {
    ====================================================================== */
 const MODE = params.get("mode");
 const RPARAM = params.get("r");
+function bootGame() {
 if (RPARAM) {
   startRoom(RPARAM);
 } else if (MODE === "tests") {
@@ -3227,6 +3196,8 @@ if (RPARAM) {
   else renderGatePage("pwTitleAdmin", "pwSubAdmin", startAdmin);
 } else {
   startLanding();
+}
+
 }
 
 /* ======================================================================
@@ -3377,14 +3348,10 @@ function startRoom(rawRoomId) {
       me = { pid: rid(10), n: defName, c: AUTO_LANG, draft: null, submitted: null, at: Date.now() };
       SS.set(SKEY, me);
     }
-    if (client && client.connected) {
-      client.subscribe([`${base}/state`, `${base}/leader`, `${base}/on/+`], { qos: 1 });
-      if (me) {
-        publishMe();
-        clearTimeout(claimTimer);
-        claimTimer = setTimeout(autoClaimIfVacant, DUAL && SLOT !== "p1" ? 750 : 380);
-      }
-    }
+    clearTimeout(pubTimer);
+    clearTimeout(claimTimer);
+    // Recreate the presence registration for this epoch and identity.
+    connect();
     render();
   }
 
@@ -3473,12 +3440,14 @@ function startRoom(rawRoomId) {
         wheelAngle = targetAngleFor(st.turn.wheelPids.length, st.turn.winnerIndex, st.turn.seedAngle || 0.5);
       }
       if (me && removedMe() && !isLeader) {
-        const keepN = me.n, keepC = me.c;
-        forgetMe();
-        me = { pid: rid(10), n: keepN, c: keepC, draft: null, submitted: null, at: Date.now() };
-        save();
-        toast(T().rejoinedToast);
-        connect();
+        // Preserve the removed identity so reload cannot silently bypass removal.
+        dead = true;
+        clearTimeout(claimTimer);
+        clearTimeout(autoTimer);
+        try { client.end(true); } catch (e) {}
+        const message = { zh: "你已被組長移出本回合，請聯絡組長或切換房間。", en: "You were removed from this round. Contact the leader or switch rooms.", ja: "この回から退出となりました。リーダーに連絡するか、部屋を変更してください。", ko: "이번 라운드에서 제외되었습니다. 모둠장에게 문의하거나 방을 변경하세요." };
+        app.innerHTML = `<div class="wrap"><div class="card center"><p>${esc(message[uiLang] || message.en)}</p><a class="btn" href="${esc(landingURL())}">${esc(T().switchRoom)}</a></div></div>`;
+        return;
       }
       if (st.phase === "roulette" && st.turn && st.turn.spinSeq !== animatedSpinSeq) statsModalOpen = false;
       requestRender();
@@ -3605,13 +3574,13 @@ function startRoom(rawRoomId) {
     if (!me) return;
     isLeader = true;
     claimTopic(force);
-    client.subscribe([`${base}/p/+`, `${base}/cmd`], { qos: 1 });
     const cands = [st ? fromState(st) : null, LS.get(RKEY, null)].filter(Boolean).sort((a, b) => b.seq - a.seq);
     L = cands[0] || blank();
     if (!L.players[me.pid]) L.players[me.pid] = { n: me.n, c: me.c };
     else { L.players[me.pid].n = me.n; L.players[me.pid].c = me.c; }
     delete L.removed[me.pid];
     for (const pid in P) intake(pid);
+    client.subscribe([`${base}/p/+`, `${base}/cmd`], { qos: 1 });
     schedulePub(50);
     requestRender();
   }
@@ -3685,7 +3654,10 @@ function startRoom(rawRoomId) {
       if (!isLeader || dead || !client || !client.connected) return;
       L.seq++;
       LS.set(RKEY, L);
-      client.publish(`${base}/state`, JSON.stringify(buildState()), { qos: 1, retain: true });
+      const committedBase = base, committedSeq = L.spinSeq;
+      client.publish(`${base}/state`, JSON.stringify(buildState()), { qos: 1, retain: true }, err => {
+        if (!err && client.clearCommands) client.clearCommands(`${committedBase}/cmd`, committedSeq);
+      });
     }, delay);
   }
 
@@ -3843,7 +3815,7 @@ function startRoom(rawRoomId) {
         const newId = rid(10);
         client.publish(RTOP(ROOM_ID), JSON.stringify({ id: newId, action: "reset", t: Date.now() }), { qos: 1, retain: true });
       };
-      if (TESTR || isAuthed2026()) doIt();
+      if (isAuthed2026()) doIt();
       else promptPassword2026(t.pwTitleReset, t.pwSubReset, doIt);
     }
   };
@@ -4990,7 +4962,7 @@ function startRoom(rawRoomId) {
     if (!dead && !isLeader && leaderInfo && !leaderOnline() && me) requestRender();
   }, 5000);
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && client && client.connected) { publishMe(); if (isLeader) schedulePub(); }
+    if (!dead && !document.hidden && client && client.connected) { publishMe(); if (isLeader) schedulePub(); }
   });
   window.addEventListener("resize", () => {
     if (st && st.phase === "roulette" && !spinning) {
@@ -5249,6 +5221,7 @@ function startDualView(initialTr) {
    TEACHER ADMIN PANEL (4 languages, add/delete/reset rooms)
    ====================================================================== */
 function startAdmin() {
+  if (!isAuthed2026()) return renderGatePage("", "", startAdmin);
   const app = $("#app");
   const bootCfg = loadRoomConfig();
   let rooms = bootCfg.rooms;
@@ -5296,6 +5269,7 @@ function startAdmin() {
     }
   }
   function saveRooms(nextList) {
+    if (!isAuthed2026()) { toast("請先以老師帳號登入。"); return false; }
     if (!client || !client.connected) { toast(T().notConnected); return false; }
     const next = sanitizeRoomList(nextList);
     const prevIds = new Set(rooms.map(r => r.id));
@@ -5311,6 +5285,7 @@ function startAdmin() {
     return true;
   }
   function resetRoomIds(ids) {
+    if (!isAuthed2026()) { toast("請先以老師帳號登入。"); return false; }
     if (!client || !client.connected) { toast(T().notConnected); return false; }
     ids.forEach(rId => publishReset(rId, "reset"));
     return true;
@@ -5472,7 +5447,7 @@ function startAdmin() {
         try {
           const pack = unpackRoomConfig(JSON.parse(m));
           if (pack.rev < cfgRev) {
-            if (client && client.connected) client.publish(CFG_TOP, packRoomConfig(cfgRev, rooms), { qos: 1, retain: true });
+            if (isAuthed2026() && client && client.connected) client.publish(CFG_TOP, packRoomConfig(cfgRev, rooms), { qos: 1, retain: true });
             return;
           }
           cfgRev = pack.rev;
@@ -5540,6 +5515,7 @@ function startLanding() {
         <span class="roomtag"><span class="heart-dot">♥</span> ${esc(t.brand)}</span>
         <div class="topbar-right">
           ${langBarHtml()}
+          ${isAuthed2026() ? `<button class="linkbtn" id="teacherLogout">老師登出</button>` : ""}
           <span class="conn"><span class="dot ${conn}"></span></span>
         </div>
       </div>
@@ -5600,6 +5576,8 @@ function startLanding() {
     </div>`;
 
     bindLangBar(render);
+    const logout = $("#teacherLogout");
+    if (logout) logout.onclick = async () => { await firebase.auth().signOut(); location.reload(); };
     $("#openTests").onclick = () => {
       promptPassword2026(t.pwTitleTest, t.pwSubTest, () => {
         location.href = baseQuery({ mode: "tests" });
@@ -5661,6 +5639,10 @@ function startLanding() {
   });
 }
 
+prepareAuth().then(bootGame).catch(() => {
+  $("#app").innerHTML = `<div class="wrap"><div class="card"><h1>無法連線至遊戲</h1><p>請確認網路，並在 Firebase 啟用匿名登入。請透過 HTTP／HTTPS 網址開啟遊戲。</p><button class="btn" id="authRetry">重試</button></div></div>`;
+  $("#authRetry").onclick = () => location.reload();
+});
 </script>
 </body>
 </html>
