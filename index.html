@@ -728,6 +728,23 @@ body.dual-pane .turn-card .sticky-actions{margin:8px 0 12px;padding:0}
 .spin-legend span{display:inline-flex;align-items:center;gap:6px}.spin-legend i{width:14px;height:14px;border-radius:50%;border:1px solid #725571;flex:none}
 body.dual-pane .spin-popup{position:absolute;inset:auto 0 auto;top:var(--pane-visible-top,0px);height:var(--pane-visible-height,600px)}
 
+
+.round-stage{min-height:560px}
+.round-dialog{position:fixed;inset:0;z-index:80;background:rgba(42,20,50,.7);backdrop-filter:blur(5px);display:grid;place-items:center;padding:16px;pointer-events:none}
+.round-box{pointer-events:auto;width:min(100%,680px);max-height:100%;overflow-y:auto;background:#fffafd;border-radius:24px;padding:20px;box-shadow:0 18px 60px #28123066;scrollbar-gutter:stable}
+.round-heading{position:sticky;top:-20px;padding:14px 0 8px;background:#fffafd;z-index:3}
+.round-heading h1{font-size:clamp(20px,4vw,28px);margin:8px 0}
+.round-controls{position:sticky;top:88px;z-index:2;background:#fffafd;padding:8px 0}
+.round-box .followup-box{margin:14px 0}.round-box .btn{margin-top:12px}
+.round-box .wheel-stage,body.dual-pane .round-box .wheel-stage{width:min(300px,65vw,38dvh);height:min(300px,65vw,38dvh);margin:20px auto}
+body.dual-pane .round-dialog{position:absolute;inset:auto 0 auto;top:var(--pane-visible-top,0px);height:var(--pane-visible-height,600px);padding-top:64px}
+body.dual-pane .round-box{max-height:100%;padding:16px}
+body.dual-pane .round-heading{top:-16px}
+.wheel-manager{z-index:140}.wheel-person{display:flex;align-items:center;gap:12px;padding:14px 8px;border-bottom:1px solid #e9cee0}.wheel-person input{width:22px;height:22px;flex:none}.wheel-person b{margin-left:auto;font-size:12px;color:#916078}
+body.dual-pane .topbar{position:relative;z-index:90}
+@media(max-width:480px){.round-dialog{padding:10px}.round-box{padding:16px}.round-stage{min-height:520px}}
+
+.next-actions{grid-template-columns:minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -2001,13 +2018,13 @@ const I18N = {
     quizSubmittedTitle: "你已經答完 20 題了！",
     quizSubmittedSub: "即時查看誰已答完、誰還在作答，全員答完後即可進入下一關！",
     allSubmittedTitle: "全員都答完了！",
-    allSubmittedSub: "太棒了！大家都完成了 20 題測驗，現在可以查看默契統計或進入羅盤問答囉！",
+    allSubmittedSub: "太棒了！大家都完成了 20 題測驗，現在可以進入羅盤問答囉！",
     doneGroupTitle: n => `✅ 已答完 (${n} 人)`,
     pendingGroupTitle: n => `⏳ 還沒答完 (${n} 人)`,
     allClearedBadge: "✨ 全員完成・無人未答！",
     goStatsBtn: "💘 查看默契統計",
     goRouletteDirectBtn: "🎡 直接進入羅盤問答",
-    waitNextStageAllDone: "🎉 全員都答完了！等待組長前往下一關（默契統計／羅盤問答）…",
+    waitNextStageAllDone: "🎉 全員都答完了！等待組長前往下一關（羅盤問答）…",
     waitOthersQuiz: "等待其他同學完成 20 題測驗…",
     leaderSkipHint: "👑 組長可不等未完成同學，提前進入下一關：",
     submitStatus: "交卷進度",
@@ -2430,7 +2447,7 @@ const I18N = {
     allClearedBadge: "✨ 전원 완료! 남은 친구 없음",
     goStatsBtn: "💘 텔레파시 통계 보기",
     goRouletteDirectBtn: "🎡 바로 룰렛 질문 시작",
-    waitNextStageAllDone: "🎉 모두 완료했어요! 조장이 다음 단계(통계/룰렛)로 이동하기를 기다리는 중…",
+    waitNextStageAllDone: "🎉 모두 완료했어요! 조장이 다음 단계(룰렛)로 이동하기를 기다리는 중…",
     waitOthersQuiz: "아직 작성 중인 친구들을 기다리는 중…",
     leaderSkipHint: "👑 조장은 기다리지 않고 먼저 다음 단계로 갈 수 있어요:",
     submitStatus: "제출 현황",
@@ -2635,7 +2652,7 @@ const I18N = {
     quizSubmittedTitle: "20問すべて回答完了！",
     quizSubmittedSub: "回答済み・回答中のメンバーをリアルタイムで確認できます。全員終わったら次のステージへ進みましょう！",
     allSubmittedTitle: "全員回答完了しました！",
-    allSubmittedSub: "ばっちり！メンバー全員が20問を完了しました。相性スコアを見るか、そのままルーレット質問へ進みましょう！",
+    allSubmittedSub: "ばっちり！メンバー全員が20問を完了しました。ルーレット質問へ進みましょう！",
     doneGroupTitle: n => `✅ 回答済み (${n}人)`,
     pendingGroupTitle: n => `⏳ まだ回答中 (${n}人)`,
     allClearedBadge: "✨ 全員完了・未回答なし！",
@@ -3106,8 +3123,8 @@ function loginError(error) {
     : "登入失敗，請確認帳號、密碼、網路，以及 Firebase 已啟用電子郵件／密碼登入。";
 }
 
-const BUILD_VERSION = "20261215-2033";
-const MODIFIED_AT = "2026-12-15T20:33:00+08:00";
+const BUILD_VERSION = "20261215-2042";
+const MODIFIED_AT = "2026-12-15T20:42:00+08:00";
 function baseQuery(extra = {}) {
   const p = new URLSearchParams();
   if (params.get("b")) p.set("b", params.get("b"));
@@ -3427,7 +3444,7 @@ function startRoom(rawRoomId) {
   let quizIdx = 0;
   let statsTab = "rank"; // "rank" | "high" | "all"
   let openKeys = new Set();
-  let statsModalOpen = false;
+  let statsModalOpen = false, wheelManagerOpen = false;
   let spinning = false, pendingRender = false, animatedSpinSeq = -1, wheelAngle = 0, wheelRaf = null;
   let lastRenderedStep = "", celebratedStatsG = -1, celebratedAllDoneG = -1;
   const app = $("#app");
@@ -3826,14 +3843,7 @@ function startRoom(rawRoomId) {
   }
 
   function wheelCandidates(excludePid = null) {
-    const eligible = submittedActive().filter(pid => !L.wheelExcluded[pid] && pid !== excludePid && ON[pid] !== false);
-    if (!eligible.length) return [];
-    const counts = Object.fromEntries(eligible.map(pid => [pid, 0]));
-    for (const h of L.turnHistory) if (h.pid in counts) counts[h.pid]++;
-    const min = Math.min(...Object.values(counts));
-    let pool = eligible.filter(pid => counts[pid] === min);
-    if (pool.length > 1 && L.turn) pool = pool.filter(pid => pid !== L.turn.pid);
-    return pool;
+    return submittedActive().filter(pid => !L.wheelExcluded[pid] && pid !== excludePid && ON[pid] !== false);
   }
 
   function doSpin({ by, excludePid = null }) {
@@ -3858,7 +3868,7 @@ function startRoom(rawRoomId) {
     L.lastSkippedName = excludePid && L.players[excludePid] ? L.players[excludePid].n : null;
 
     L.turn = {
-      spinSeq: L.spinSeq, by, pid: winnerPid, qid, ans, fi,
+      stage: "answer", spinSeq: L.spinSeq, by, pid: winnerPid, qid, ans, fi,
       streak: streakCount, wheelPids, winnerIndex,
       seedAngle: 0.2 + Math.random() * 0.6, at: Date.now()
     };
@@ -3870,6 +3880,7 @@ function startRoom(rawRoomId) {
     if (!isLeader || !L || !cmd) return;
     if (cmd.type === "spin" && L.phase === "roulette") {
       if (cmd.spinSeq !== L.spinSeq) return;
+      if (L.turn && L.turn.stage !== "ready") return;
       const expected = L.turn ? L.turn.pid : me.pid;
       if (cmd.by !== expected) return;
       doSpin({ by: cmd.by });
@@ -3930,7 +3941,15 @@ function startRoom(rawRoomId) {
       L.turn = null; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null;
       schedulePub(0);
     },
-    leaderSpin() { if (isLeader && L.phase === "roulette" && (!L.turn || L.turn.pid === me.pid)) doSpin({ by: me.pid }); },
+    leaderSpin() { if (isLeader && L.phase === "roulette" && (!L.turn || (L.turn.stage === "ready" && L.turn.pid === me.pid))) doSpin({ by: me.pid }); },
+    markAnswered() {
+      if (!isLeader || !L || L.phase !== "roulette" || !L.turn || L.turn.stage === "ready") return;
+      const history = L.turnHistory.find(h => h.spinSeq === L.turn.spinSeq);
+      if (history) history.completedAt = Date.now();
+      if (L.usedQids.length >= ALL_QIDS.length) L.phase = "end";
+      else L.turn.stage = "ready";
+      schedulePub(0);
+    },
     respinExclude() {
       if (!isLeader || L.phase !== "roulette" || !L.turn) return;
       const skipPid = L.turn.pid;
@@ -4211,8 +4230,7 @@ function startRoom(rawRoomId) {
       if (isSub(pid)) return { cls: "done", suffix: ` <span class="badge-mini">${esc(t.statusDone)}</span>` };
       const n = (me && pid === me.pid) ? Object.keys(myDraft()).length : (prog[pid] || 0);
       return { cls: "", suffix: ` <span class="badge-mini muted">${esc(t.statusFilling)} ${n}/${ALL_QIDS.length}</span>` };
-    })}
-    ${isLeader && doneCnt > 0 && doneCnt < r.length ? `<div style="margin-top:6px;text-align:right"><button type="button" class="btn ghost sm" data-act="forceStats">${esc(t.forceStats(doneCnt))}</button></div>` : ""}`;
+    })}`;
   }
 
   function statsBodyHtml(inModal = false, kind = "rank") {
@@ -4298,7 +4316,7 @@ function startRoom(rawRoomId) {
 
   /* ---------- floating buttons: highlights & all 20 votes (stats → roulette → end) ---------- */
   function syncFloat() {
-    const show = !!(!dead && me && st && (st.phase === "stats" || st.phase === "roulette" || st.phase === "end"));
+    const show = !!(!dead && me && st && st.phase === "end");
     let el = document.getElementById("statFloat");
     document.body.classList.toggle("has-float", show);
     if (!show) { if (el) el.remove(); return; }
@@ -4591,7 +4609,6 @@ function startRoom(rawRoomId) {
         actionHtml = isLeader
           ? `<div class="leadbar" style="margin-top:2px;padding-top:10px">
               <div class="next-actions">
-                <button type="button" class="btn block" data-act="goStats">${esc(t.goStatsBtn)}</button>
                 <button type="button" class="btn pink block" data-act="goRouletteDirect">${esc(t.goRouletteDirectBtn)}</button>
               </div>
             </div>`
@@ -4603,7 +4620,6 @@ function startRoom(rawRoomId) {
           ? `<div class="leadbar" style="margin-top:2px;padding-top:10px">
               <div class="who">${esc(t.leaderSkipHint)}</div>
               <div class="lead-row">
-                <button type="button" class="btn ghost sm" data-act="forceStats">${esc(t.forceStats(doneList.length))}</button>
                 <button type="button" class="btn ghost sm" data-act="forceRoulette">${esc(t.forceRoulette(doneList.length))}</button>
               </div>
             </div>`
@@ -4738,141 +4754,74 @@ function startRoom(rawRoomId) {
     </div>`;
   }
 
+  function roundWords() {
+    return ({
+      zh:{manage:"管理羅盤",excluded:"排除",restore:"已排除（取消勾選即可放回）",done:"他講完了",draw:"請按俄羅斯羅盤，選出下一人",waiting:"等待剛回答的人轉出下一位",first:"組長轉出第一位同學",waitFirst:"等待組長轉出第一位",waitDone:"等待組長確認「他講完了」",speaker:"本題回答者",empty:"目前沒有人可以抽選，請組長檢查排除名單。"},
+      ko:{manage:"룰렛 명단 관리",excluded:"제외",restore:"제외됨 (체크 해제하여 복귀)",done:"답변을 마쳤어요",draw:"룰렛을 눌러 다음 사람을 뽑아 주세요",waiting:"방금 답한 친구가 다음 사람을 뽑을 때까지 기다려요",first:"모둠장이 첫 번째 친구 뽑기",waitFirst:"모둠장이 첫 번째 친구를 뽑을 때까지 기다려요",waitDone:"모둠장의 답변 완료 확인을 기다려요",speaker:"이번 질문에 답할 사람",empty:"뽑을 사람이 없어요. 모둠장이 제외 명단을 확인해 주세요."},
+      ja:{manage:"ルーレット名簿を管理",excluded:"除外",restore:"除外中（チェックを外すと戻ります）",done:"回答が終わりました",draw:"ルーレットを押して次の人を選ぼう",waiting:"今答えた人が次を選ぶのを待っています",first:"リーダーが最初の人を選ぶ",waitFirst:"リーダーの最初の抽選を待っています",waitDone:"リーダーの回答完了確認を待っています",speaker:"今回答える人",empty:"抽選できる人がいません。除外名簿を確認してください。"},
+      en:{manage:"Manage wheel",excluded:"Exclude",restore:"Excluded (uncheck to restore)",done:"They have finished",draw:"Press the wheel to choose the next person",waiting:"Waiting for the previous speaker to draw",first:"Leader: draw the first person",waitFirst:"Waiting for the leader's first draw",waitDone:"Waiting for the leader to confirm the answer is finished",speaker:"Answering this question",empty:"No eligible participants. The leader can restore people in the wheel manager."}
+    })[uiLang] || roundWordsEnglish();
+  }
+  function roundWordsEnglish() { return {manage:"Manage wheel",excluded:"Exclude",done:"They have finished",draw:"Draw next person",waiting:"Waiting",first:"First draw",waitFirst:"Waiting for leader",waitDone:"Waiting for leader",speaker:"Speaker",empty:"No eligible participants"}; }
+  function renderWheelManager() {
+    const old = $("#wheelManagerModal"); if (old) old.remove();
+    if (!wheelManagerOpen || !isLeader || !L) return;
+    const words = roundWords(), modal = document.createElement("div");
+    modal.id = "wheelManagerModal"; modal.className = "modal wheel-manager";
+    const people = submittedActive();
+    modal.innerHTML = `<div class="box"><div class="modal-head"><h2>${esc(words.manage)}</h2><button class="close-x" type="button" aria-label="Close">×</button></div>
+      ${people.map(pid => `<label class="wheel-person"><input type="checkbox" data-wheel-exclude="${esc(pid)}" ${L.wheelExcluded[pid] ? "checked" : ""}><span>${flagOf(L.players[pid].c)} ${esc(L.players[pid].n)}</span><b>${esc(words.excluded)}</b></label>`).join("")}
+      <p class="small muted">${esc(words.restore)}</p></div>`;
+    document.body.appendChild(modal);
+    modal.querySelector(".close-x").onclick = () => { wheelManagerOpen = false; modal.remove(); };
+    modal.onclick = e => { if (e.target === modal) { wheelManagerOpen = false; modal.remove(); } };
+    modal.querySelectorAll("[data-wheel-exclude]").forEach(input => input.onchange = () => {
+      act.toggleExclude(input.dataset.wheelExclude);
+      input.checked = !!L.wheelExcluded[input.dataset.wheelExclude];
+    });
+  }
   function renderRoulette() {
-    const t = T();
-    const names = (st && st.names) || {};
-    const subs = (st && st.submissions) || {};
-    const used = st.usedQids || [];
-    const remainingCount = ALL_QIDS.length - used.length;
-    const turn = st.turn;
-    const wheelExcluded = st.wheelExcluded || {};
-    const subPids = Object.keys(subs).filter(pid => names[pid]);
-    const activeWheelPids = subPids.filter(pid => !wheelExcluded[pid]);
-    const displayWheelPids = turn && turn.wheelPids && turn.wheelPids.length ? turn.wheelPids : (activeWheelPids.length ? activeWheelPids : subPids);
-
-    const shouldAnimate = !!(turn && turn.spinSeq !== animatedSpinSeq);
-    const isMyTurn = !!(turn && me && turn.pid === me.pid);
-
-    let rightHtml = "";
-    if (!turn) {
-      rightHtml = `<div class="card turn-card center">
-        <div style="font-size:48px;margin-bottom:8px">🎡</div>
-        <h1>${esc(t.readySpinTitle)}</h1>
-        <p class="small muted">${esc(t.readySpinDesc)}</p>
-        ${isLeader
-          ? `<button type="button" class="btn block" id="spinBtn" style="margin-top:12px">${esc(t.firstSpinBtn)}</button>`
-          : waitLeader(t.waitFirstSpin)}
-      </div>`;
-    } else if (shouldAnimate || spinning) {
-      rightHtml = `<div class="card turn-card center" style="padding:38px 18px;min-height:420px">
-        <div class="waiting"><span class="spinner"></span><span>${esc(t.spinningStatus)}</span></div>
-      </div>`;
+    const t = T(), words = roundWords(), names = st.names || {}, turn = st.turn;
+    const ready = !turn || turn.stage === "ready";
+    const shouldAnimate = !!(turn && !ready && turn.spinSeq !== animatedSpinSeq);
+    const eligible = Object.keys(st.submissions || {}).filter(pid => names[pid] && !st.wheelExcluded?.[pid] && ON[pid] !== false);
+    const wheelPids = shouldAnimate ? turn.wheelPids : eligible;
+    const canDraw = ready && me && (turn ? turn.pid === me.pid : isLeader);
+    let content;
+    if (ready || shouldAnimate) {
+      content = `<div class="round-dialog wheel-dialog" role="dialog" aria-modal="true" aria-label="${esc(t.rouletteTitle)}"><div class="round-box">
+        <h2>${esc(shouldAnimate ? t.spinningStatus : turn ? words.draw : words.first)}</h2>
+        <div class="wheel-stage"><div class="wheel-pointer" id="wheelPtr"></div><canvas id="wheelCanvas"></canvas><div class="wheel-hub" aria-hidden="true">♥</div></div>
+        <div class="spin-legend">${wheelPids.map(pid => `<span><i style="background:${esc(wheelColor(Math.max(0,Object.keys(names).indexOf(pid))))}"></i>${esc(names[pid]?.n || "?")}</span>`).join("")}</div>
+        ${!shouldAnimate ? canDraw ? `<button class="btn block" id="spinBtn" ${!eligible.length ? "disabled" : ""}>🎡 ${esc(turn ? words.draw : words.first)}</button>` : `<p>${esc(turn ? words.waiting : words.waitFirst)}</p>` : ""}
+        ${!shouldAnimate && !eligible.length ? `<p role="status">${esc(words.empty)}</p>` : ""}
+      </div></div>`;
     } else {
-      const sp = names[turn.pid] || { n: "?", c: "zh" };
-      const spName = sp.n;
-      const q = QBY[turn.qid];
-      const side = turn.ans === "A" ? q.a : q.b;
-      const fq = side.followups[turn.fi] || side.followups[0];
-      const samePeers = subPids.filter(pid => pid !== turn.pid && subs[pid] && subs[pid][turn.qid] === turn.ans).map(pid => names[pid].n);
-      const streakBadge = turn.streak >= 3
-        ? `<span class="streak-badge s3">${esc(t.streak3(turn.streak))}</span>`
-        : turn.streak === 2
-          ? `<span class="streak-badge s2">${esc(t.streak2)}</span>`
-          : "";
-      const hasOtherWheel = subPids.filter(pid => pid !== turn.pid).length > 0;
-
-      rightHtml = `<div class="card turn-card">
-        <div class="speaker-head">
-          <div>
-            <div class="qhead">${esc(t.topicNth(used.length, ALL_QIDS.length))}</div>
-            <div class="speaker-name">🎯 ${flagOf(sp.c)} ${esc(spName)} ${isMyTurn ? `<span class="xs" style="background:#ffe2ef;color:#a52560;padding:3px 10px;border-radius:999px">${esc(t.yourTurnPill)}</span>` : ""}</div>
-          </div>
-          ${streakBadge}
-        </div>
-        ${st.lastSkippedName ? `<div class="xs muted" style="margin-bottom:8px">ℹ️ ${esc(t.skippedNote(st.lastSkippedName))}</div>` : ""}
-        <div class="sticky-actions"><div class="action-stack">
-          ${remainingCount > 0 ? (
-            isMyTurn
-              ? `<button type="button" class="btn block" id="spinBtn">${esc(t.nextSpinBtn)}</button>`
-              : `<div class="waiting" style="padding:8px 4px"><span class="spinner"></span><span>${esc(t.waitNextSpin(spName))}</span></div>`
-          ) : (
-            `<div class="submit-banner">
-              <div class="small" style="font-weight:800;color:var(--ok-ink);margin-bottom:8px">${esc(t.allTopicsDone)}</div>
-              ${(isMyTurn || isLeader) ? `<button type="button" class="btn block" id="finishAllBtn">${esc(t.viewSummaryBtn)}</button>` : ""}
-            </div>`
-          )}
-        </div></div>
-        <div class="picked-box ${turn.ans}">
-          <div class="picked-q">${esc(pickText(q.ask))}</div>
-          <div class="picked-ans">
-            <span class="emo">${esc(side.e)}</span>
-            <div>
-              <div class="xs muted">${esc(t.pickedBy(spName))}</div>
-              <div class="ans-lbl">${esc(pickText(side))}</div>
-            </div>
-          </div>
-          <div class="picked-same">
-            ${samePeers.length
-              ? `${esc(t.samePickPeers)}<b>${samePeers.map(esc).join(", ")}</b>`
-              : esc(t.uniquePick(spName))}
-          </div>
-        </div>
-        <div class="followup-box">
-          <div class="followup-k">${esc(t.followupLabel)}</div>
-          <div class="followup-text">${esc(pickText(fq))}</div>
-          <p class="small">${esc(smallText("example"))}</p>
-          <p class="xs muted">${esc(smallText("invite"))}</p>
-        </div>
-        ${turn.streak >= 3 && hasOtherWheel ? `<div class="streak3-box">
-          ${esc(t.streak3Notice(spName, turn.streak))}
-          ${isLeader ? `<button type="button" class="btn coral block" style="margin-top:9px" data-act="respinExclude">${esc(t.respinExcludeBtn(spName))}</button>` : ""}
-        </div>` : ""}
-        ${isLeader ? `<div class="leadbar">
-          <div class="who">${esc(t.leaderBackup)}</div>
-          <div class="lead-row">
-            <button type="button" class="btn ghost sm" data-act="finishGame">${esc(t.finishGameBtn)}</button>
-          </div>
-        </div>` : (!leaderOnline() ? waitLeader(t.syncingRoom) : "")}
-      </div>`;
+      const q = QBY[turn.qid], side = turn.ans === "A" ? q.a : q.b;
+      const followup = side.followups[turn.fi] || side.followups[0], person = names[turn.pid] || {n:"?",c:"zh"};
+      content = `<div class="round-dialog question-dialog" role="dialog" aria-modal="true" aria-label="${esc(t.followupLabel)}"><div class="round-box">
+        <div class="round-heading"><div class="qhead">${esc(t.topicNth((st.usedQids || []).length,ALL_QIDS.length))} · ${esc(words.speaker)}</div><h1>🎯 ${flagOf(person.c)} ${esc(person.n)}</h1></div>
+        <div class="round-controls">${isLeader ? `<button class="btn block" data-act="markAnswered">✅ ${esc(words.done)}</button>` : `<p>${esc(words.waitDone)}</p>`}</div>
+        <div class="followup-box"><div class="followup-k">💬 ${esc(t.followupLabel)}</div><div class="followup-text">${esc(pickText(followup))}</div></div>
+        <details class="answer-context"><summary>${esc(pickText(q.ask))}</summary><p>${esc(side.e)} ${esc(pickText(side))}</p></details>
+      </div></div>`;
     }
-
-    const hist = (st.turnHistory || []).slice().reverse();
-    app.innerHTML = `<div class="wrap wide fit-game">
-      ${header(`<button type="button" class="btn ghost xs-btn" id="openStatsBtn">${esc(t.statsBtn)}</button>
-        ${hist.length ? `<button type="button" class="btn ghost xs-btn" id="openHistBtn">📜 ${hist.length}</button>` : ""}
-        <button type="button" class="linkbtn" id="soundBtn">${soundOn ? "🔊" : "🔇"}</button>`)}
-      <div class="game-main">
-        ${rightHtml}
-        ${shouldAnimate ? `<div class="spin-popup" role="dialog" aria-modal="true" aria-label="${esc(t.rouletteTitle)}">
-          <div class="spin-popup-card">
-            <h2>${esc(t.spinningStatus)}</h2>
-            <div class="wheel-stage"><div class="wheel-pointer" id="wheelPtr"></div><canvas id="wheelCanvas"></canvas><div class="wheel-hub" aria-hidden="true">♥</div></div>
-            <div class="spin-legend">${(turn.wheelPids || []).map(pid => {
-              const index = Object.keys(names).indexOf(pid);
-              return `<span><i style="background:${esc(wheelColor(Math.max(0,index)))}"></i>${esc(names[pid] ? names[pid].n : "?")}</span>`;
-            }).join("")}</div>
-          </div>
-        </div>` : ""}
-      </div>
-    </div>`;
-
+    app.innerHTML = `<div class="wrap wide fit-game">${header(`${isLeader ? `<button class="btn ghost xs-btn" data-open-wheel-manager>⚙️ ${esc(words.manage)}</button>` : ""}${(st.turnHistory || []).length ? `<button class="btn ghost xs-btn" id="openHistBtn">📜 ${(st.turnHistory || []).length}</button>` : ""}`)}
+      <div class="round-stage">${content}</div>
+      ${isLeader ? `<button class="btn ghost sm" data-act="finishGame">${esc(t.finishGameBtn)}</button>` : ""}</div>`;
+    if (isLeader) {
+      const box = app.querySelector(".round-box");
+      if (box) box.insertAdjacentHTML("afterbegin", `<button class="btn ghost xs-btn" data-open-wheel-manager>⚙️ ${esc(words.manage)}</button>`);
+    }
     const canvas = $("#wheelCanvas");
-    if (shouldAnimate) {
-      drawWheel(canvas, turn.wheelPids || displayWheelPids, wheelAngle);
-      startWheelAnimation(turn);
-    }
-
-    const spinBtn = $("#spinBtn");
-    if (spinBtn) spinBtn.onclick = () => { spinBtn.disabled = true; sendCmd({ type: "spin", by: me.pid, spinSeq: st.spinSeq }); };
-    const finAll = $("#finishAllBtn");
-    if (finAll) finAll.onclick = () => sendCmd({ type: "finish_all", by: me.pid });
-    const statsBtn = $("#openStatsBtn");
-    if (statsBtn) statsBtn.onclick = () => { statsModalOpen = true; renderStatsModal(); };
-    const histBtn = $("#openHistBtn");
-    if (histBtn) histBtn.onclick = () => renderHistModal(hist);
-    const sndBtn = $("#soundBtn");
-    if (sndBtn) sndBtn.onclick = () => { soundOn = !soundOn; sndBtn.textContent = soundOn ? "🔊" : "🔇"; };
-    app.querySelectorAll("[data-toggle-ex]").forEach(b => b.onclick = () => act.toggleExclude(b.dataset.toggleEx));
+    if (canvas) drawWheel(canvas,wheelPids,wheelAngle);
+    if (shouldAnimate) startWheelAnimation(turn);
+    const spin = $("#spinBtn");
+    if (spin) spin.onclick = () => { spin.disabled = true; sendCmd({type:"spin",by:me.pid,spinSeq:st.spinSeq}); };
+    app.querySelectorAll("[data-open-wheel-manager]").forEach(manage => manage.onclick = () => { wheelManagerOpen = true; renderWheelManager(); });
+    const history = $("#openHistBtn");
+    if (history) history.onclick = () => renderHistModal((st.turnHistory || []).slice().reverse());
+    renderWheelManager();
   }
 
   function renderHistModal(hist) {
@@ -5066,7 +5015,7 @@ function startRoom(rawRoomId) {
     if (st.phase === "quiz" && isLeader) {
       const names = st.names || {}, subs = st.submissions || {};
       const pids = Object.keys(names);
-      if (pids.length && pids.every(pid => subs[pid])) autoOnce(`stats:${g}`, () => act.goStats());
+      if (pids.length && pids.every(pid => subs[pid])) autoOnce(`roulette:${g}`, () => act.goRouletteDirect());
       return;
     }
     if (st.phase === "stats" && isLeader) {
@@ -5080,7 +5029,7 @@ function startRoom(rawRoomId) {
         if (isLeader) autoOnce(`first:${g}`, () => act.leaderSpin());
         return;
       }
-      if (turn.pid === me.pid && remaining > 0 && animatedSpinSeq === turn.spinSeq) {
+      if (turn.stage === "ready" && turn.pid === me.pid && remaining > 0 && animatedSpinSeq === turn.spinSeq) {
         autoOnce(`spin:${g}:${st.spinSeq}`, () => sendCmd({ type: "spin", by: me.pid, spinSeq: st.spinSeq }));
       }
     }
