@@ -716,6 +716,9 @@ body.dual-pane .modal .box{max-height:calc(var(--pane-visible-height,600px) - 24
   body.dual-host .dual-bar{position:static}
 }
 
+
+body.dual-pane .turn-card .sticky-actions{margin:8px 0 12px;padding:0}
+.followup-box .small,.followup-box .xs.muted{color:rgba(255,255,255,.94)}
 </style>
 </head>
 <body>
@@ -3094,6 +3097,8 @@ function loginError(error) {
     : "登入失敗，請確認帳號、密碼、網路，以及 Firebase 已啟用電子郵件／密碼登入。";
 }
 
+const BUILD_VERSION = "20261215-2026";
+const MODIFIED_AT = "2026-12-15T20:26:00+08:00";
 function baseQuery(extra = {}) {
   const p = new URLSearchParams();
   if (params.get("b")) p.set("b", params.get("b"));
@@ -3101,6 +3106,7 @@ function baseQuery(extra = {}) {
   for (const [k, v] of Object.entries(extra)) {
     if (v !== null && v !== undefined && v !== "") p.set(k, v);
   }
+  p.set("v", BUILD_VERSION);
   const qs = p.toString();
   return location.pathname + (qs ? "?" + qs : "");
 }
@@ -4772,6 +4778,19 @@ function startRoom(rawRoomId) {
           ${streakBadge}
         </div>
         ${st.lastSkippedName ? `<div class="xs muted" style="margin-bottom:8px">ℹ️ ${esc(t.skippedNote(st.lastSkippedName))}</div>` : ""}
+        <div class="sticky-actions"><div class="action-stack">
+          ${remainingCount > 0 ? (
+            isMyTurn
+              ? `<button type="button" class="btn block" id="spinBtn">${esc(t.nextSpinBtn)}</button>`
+              : `<div class="waiting" style="padding:8px 4px"><span class="spinner"></span><span>${esc(t.waitNextSpin(spName))}</span></div>`
+          ) : (
+            `<div class="submit-banner">
+              <div class="small" style="font-weight:800;color:var(--ok-ink);margin-bottom:8px">${esc(t.allTopicsDone)}</div>
+              ${(isMyTurn || isLeader) ? `<button type="button" class="btn block" id="finishAllBtn">${esc(t.viewSummaryBtn)}</button>` : ""}
+            </div>`
+          )}
+        </div></div>
+        ${isLeader && !isMyTurn && remainingCount > 0 ? `<button type="button" class="btn pink block" data-act="leaderSpin" style="margin:8px 0 12px">${esc(t.leaderSpinBtn)}</button>` : ""}
         <div class="picked-box ${turn.ans}">
           <div class="picked-q">${esc(pickText(q.ask))}</div>
           <div class="picked-ans">
@@ -4797,18 +4816,6 @@ function startRoom(rawRoomId) {
           ${esc(t.streak3Notice(spName, turn.streak))}
           ${isLeader ? `<button type="button" class="btn coral block" style="margin-top:9px" data-act="respinExclude">${esc(t.respinExcludeBtn(spName))}</button>` : ""}
         </div>` : ""}
-        <div class="sticky-actions"><div class="action-stack">
-          ${remainingCount > 0 ? (
-            isMyTurn
-              ? `<button type="button" class="btn block" id="spinBtn">${esc(t.nextSpinBtn)}</button>`
-              : `<div class="waiting" style="padding:8px 4px"><span class="spinner"></span><span>${esc(t.waitNextSpin(spName))}</span></div>`
-          ) : (
-            `<div class="submit-banner">
-              <div class="small" style="font-weight:800;color:var(--ok-ink);margin-bottom:8px">${esc(t.allTopicsDone)}</div>
-              ${(isMyTurn || isLeader) ? `<button type="button" class="btn block" id="finishAllBtn">${esc(t.viewSummaryBtn)}</button>` : ""}
-            </div>`
-          )}
-        </div></div>
         ${isLeader ? `<div class="leadbar">
           <div class="who">${esc(t.leaderBackup)}</div>
           <div class="lead-row">
@@ -5842,7 +5849,7 @@ function startLanding() {
   }
   function versionText() {
     // Release timestamp: update this literal when publishing a modified file.
-    const modifiedAt = new Date("2026-12-15T20:19:00+08:00");
+    const modifiedAt = new Date(MODIFIED_AT);
     const locale = { zh: "zh-TW", ko: "ko-KR", ja: "ja-JP", en: "en-GB" }[uiLang] || "zh-TW";
     const label = { zh: "最後修改", ko: "최종 수정", ja: "最終更新", en: "Last modified" }[uiLang] || "最後修改";
     const formatted = new Intl.DateTimeFormat(locale, {
