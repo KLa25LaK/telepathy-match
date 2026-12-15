@@ -685,6 +685,37 @@ body.dual-pane .followup-text{font-size:clamp(15px,2.5vw,18px);line-height:1.55}
   .wheel-card{position:static}
 }
 
+
+/* One scroll owner: the outer page. Iframes expand to their measured content. */
+body.dual-host{height:auto;min-height:100dvh;overflow-y:auto;overflow-x:hidden}
+body.dual-host .dual-shell{height:auto;min-height:100dvh;overflow:visible}
+body.dual-host .dual-bar{position:sticky;top:0;z-index:20;max-height:none;overflow:visible}
+body.dual-host .dual-frames,body.dual-host .dual-frames.three{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;
+  flex:none;height:auto;max-height:none;overflow:visible;scroll-snap-type:none
+}
+body.dual-host .dual-frames.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.dual-host .dual-frames>.dual-pane{display:block;height:auto;min-height:0;max-height:none;flex:none;overflow:hidden}
+body.dual-host .dual-pane-head{position:relative}
+body.dual-host .dual-pane iframe{display:block;flex:none;width:100%;height:600px;min-height:0;max-height:none}
+html:has(body.dual-pane){min-height:0;height:auto;overflow:hidden;scrollbar-gutter:auto}
+body.dual-pane{position:relative;min-height:0;height:auto;overflow:visible}
+body.dual-pane #app,body.dual-pane .wrap,body.dual-pane .wrap.fit-game,body.dual-pane .game-main{
+  height:auto;min-height:0;max-height:none;overflow:visible
+}
+body.dual-pane .wrap.fit-game,body.dual-pane .game-main{display:block}
+body.dual-pane .roulette-grid{align-items:start}
+body.dual-pane .stats-scroll{max-height:none;min-height:0;overflow:visible}
+body.dual-pane.has-float .wrap,body.dual-pane.has-float .wrap.fit-game{padding-bottom:20px}
+body.dual-pane .stat-float{position:static;transform:none;width:fit-content;max-width:calc(100% - 28px);margin:0 14px 16px auto}
+body.dual-pane .modal{position:absolute;inset:auto 0 auto;top:var(--pane-visible-top,0px);height:var(--pane-visible-height,600px);padding:12px}
+body.dual-pane .modal .box{max-height:calc(var(--pane-visible-height,600px) - 24px)}
+@media(max-width:900px){
+  body.dual-host .dual-frames,body.dual-host .dual-frames.three{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible}
+  body.dual-host .dual-frames>.dual-pane{height:auto;min-height:0;flex:none}
+  body.dual-host .dual-bar{position:static}
+}
+
 </style>
 </head>
 <body>
@@ -5101,8 +5132,36 @@ function startRoom(rawRoomId) {
         if (autoPlay) scheduleAuto();
       } else if (d.action === "lang") {
         applyDualLang(d.lang, d.name);
+      } else if (d.action === "viewport") {
+        const top = Number(d.top), height = Number(d.height);
+        if (Number.isFinite(top) && Number.isFinite(height) && top >= 0 && height >= 160) {
+          document.documentElement.style.setProperty("--pane-visible-top", top + "px");
+          document.documentElement.style.setProperty("--pane-visible-height", height + "px");
+        }
       }
     });
+    // Measure content, not document.scrollHeight (which includes iframe height
+    // and creates a circular minimum). Watch both app and the toolbar sibling.
+    if (typeof ResizeObserver !== "undefined") {
+      let sizeFrame = null, lastHeight = 0;
+      const report = () => {
+        if (sizeFrame !== null) return;
+        sizeFrame = requestAnimationFrame(() => {
+          sizeFrame = null;
+          const toolbar = $("#statFloat");
+          const height = Math.ceil(app.getBoundingClientRect().height + (toolbar ? toolbar.getBoundingClientRect().height + 32 : 0) + 24);
+          if (height !== lastHeight) {
+            lastHeight = height;
+            window.parent.postMessage({ type: "kmatch-dual-size", height }, location.origin);
+          }
+        });
+      };
+      const observer = new ResizeObserver(report);
+      observer.observe(app);
+      observer.observe(document.body);
+      window.addEventListener("resize", report);
+      report();
+    }
     // Auth is asynchronous: iframe load may precede this listener. Ask for the
     // latest pane settings only after the child is ready to receive them.
     window.parent.postMessage({ type: "kmatch-dual-ready" }, location.origin);
@@ -5249,11 +5308,21 @@ function startDualView(initialTr) {
   const headCls = { zh: "tw", ko: "kr", ja: "jp", en: "en" };
   const panes = {}; // slot -> { root, iframe, tr, lang, name }
   window.addEventListener("message", e => {
-    if (e.origin !== location.origin || !e.data || e.data.type !== "kmatch-dual-ready") return;
+    if (e.origin !== location.origin || !e.data) return;
     for (const [slot, pane] of Object.entries(panes)) {
       if (pane.iframe.contentWindow !== e.source) continue;
-      post(slot, { action: "lang", lang: pane.lang, name: pane.name });
-      post(slot, { action: "auto", on: autoMode });
+      if (e.data.type === "kmatch-dual-size") {
+        const height = Number(e.data.height);
+        if (Number.isFinite(height) && height >= 1 && height <= 50000 && pane.height !== Math.ceil(height)) {
+          pane.height = Math.ceil(height);
+          pane.iframe.style.height = pane.height + "px";
+        }
+        syncVisibleArea();
+      } else if (e.data.type === "kmatch-dual-ready") {
+        post(slot, { action: "lang", lang: pane.lang, name: pane.name });
+        post(slot, { action: "auto", on: autoMode });
+        syncVisibleArea();
+      }
       break;
     }
   });
@@ -5269,6 +5338,25 @@ function startDualView(initialTr) {
     <div class="dual-frames" id="dualFrames"></div>
   </div>`;
   const bar = $("#dualBar"), framesEl = $("#dualFrames");
+
+  // Keep child dialogs inside the visible part of their expanded iframe.
+  function syncVisibleArea() {
+    const toolbar = bar.getBoundingClientRect();
+    const topLimit = getComputedStyle(bar).position === "sticky" ? Math.max(0, toolbar.bottom) : 0;
+    for (const [slot, pane] of Object.entries(panes)) {
+      const rect = pane.iframe.getBoundingClientRect();
+      const top = Math.max(topLimit, rect.top);
+      const bottom = Math.min(window.innerHeight, rect.bottom);
+      post(slot, { action: "viewport", top: Math.max(0, top - rect.top), height: Math.max(160, bottom - top) });
+    }
+  }
+  let viewFrame = null;
+  function scheduleVisibleArea() {
+    if (viewFrame !== null) return;
+    viewFrame = requestAnimationFrame(() => { viewFrame = null; syncVisibleArea(); });
+  }
+  window.addEventListener("scroll", scheduleVisibleArea, { passive: true });
+  window.addEventListener("resize", scheduleVisibleArea);
 
   const paneName = idx => {
     const lg = paneLangs[idx];
@@ -5754,7 +5842,7 @@ function startLanding() {
   }
   function versionText() {
     // Release timestamp: update this literal when publishing a modified file.
-    const modifiedAt = new Date("2026-12-15T20:15:00+08:00");
+    const modifiedAt = new Date("2026-12-15T20:19:00+08:00");
     const locale = { zh: "zh-TW", ko: "ko-KR", ja: "ja-JP", en: "en-GB" }[uiLang] || "zh-TW";
     const label = { zh: "最後修改", ko: "최종 수정", ja: "最終更新", en: "Last modified" }[uiLang] || "最後修改";
     const formatted = new Intl.DateTimeFormat(locale, {
