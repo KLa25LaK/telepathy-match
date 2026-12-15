@@ -594,6 +594,31 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
   .qb-cols{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bg-fx{display:none}}
+
+/* Keep every control within its pane and preserve scrolling space. */
+button,.btn,.chip,.roomtag{max-width:100%;white-space:normal;overflow-wrap:anywhere;flex-shrink:0}
+.btn{overflow:visible;line-height:1.45;padding:12px 18px}
+.card,.game-main,.roulette-grid>*,.wheel-meta,.topbar-right{min-width:0}
+.wrap,.wrap.fit-game{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.sticky-actions{position:static;margin:10px 0 0;padding:8px 0;background:none}
+.action-stack,.lead-row{gap:10px;flex-wrap:wrap}
+.modal{padding:16px;align-items:center}
+.modal .box{padding:0 18px 20px;scroll-padding-top:76px;overscroll-behavior:contain}
+.modal-head{position:sticky;top:0;z-index:12;background:#fffcfe;padding:16px 0 12px;min-height:68px;isolation:isolate}
+.modal-head h2{min-width:0;margin:0;padding-right:8px}
+.close-x{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;align-self:flex-start}
+.dual-frames{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 16px 20px;gap:14px}
+.dual-frames.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dual-pane iframe{min-height:0;flex:1 1 0;height:0;display:block}
+body.dual-pane .wrap,body.dual-pane .wrap.fit-game{padding:16px 18px 32px}
+body.dual-pane .btn{padding:10px 14px;min-height:42px}
+body.has-float .wrap,body.has-float .wrap.fit-game{padding-right:78px}
+.stat-float{right:max(14px,env(safe-area-inset-right))}
+.insight-grid{display:grid;gap:10px;margin:12px 0}
+.insight-card{border:1px solid #e8cbe7;border-radius:16px;background:#fff7fc;padding:14px;overflow-wrap:anywhere}
+.insight-card h3{font-size:15px;margin:0 0 7px}.insight-card p{margin:6px 0}
+@media(max-width:600px){.dual-frames,.dual-frames.three{grid-template-columns:1fr;overflow-y:auto;display:flex;flex-direction:column}.dual-pane{flex:0 0 78dvh;min-height:340px}.topbar-right{width:100%;margin-left:0}.btn.block{width:100%}.modal{padding:12px}.modal .box{max-height:calc(100dvh - 24px)}}
+
 </style>
 </head>
 <body>
@@ -3176,6 +3201,46 @@ function computeStats(state, selfPid) {
   return { pids, pairs, bestPairs, myRows, qStats, unanimous, mostSplit };
 }
 
+const SMALL_TEXT = {
+ zh:{example:"用一個自己的小故事回答，例如最近一次、喜歡的店或和誰一起。",invite:"其他同學：找一個相同或不同的地方，接著問「為什麼？」",fair:"每次抽 1 人；優先讓回答次數較少的人發言。",cross:"🌏 跨國默契拍檔",same:"✨ 你們可以從這裡聊起",split:"⚡ 最值得交換理由的一題",minor:"🪄 少數派的有趣選擇",why:"問問彼此：你為什麼這樣選？有沒有一個真實例子？",opposite:"先各說一個理由，再替另一邊找一個優點。",coverage:"🎤 已輪到發言的人數",none:"完成兩位同學的測驗後，就能發現你們的交流線索。",personal:"這是本組同學的選擇，不代表整個國家。"},
+ ko:{example:"최근 경험, 좋아하는 가게, 함께한 사람 등 나만의 짧은 이야기로 답해 보세요.",invite:"다른 친구들은 공통점이나 차이점 하나를 찾아 ‘왜?’라고 물어보세요.",fair:"한 번에 한 명! 답변 횟수가 적은 친구에게 먼저 기회가 갑니다.",cross:"🌏 국경을 넘는 취향 친구",same:"✨ 이 공통점으로 대화를 시작해요",split:"⚡ 서로의 이유가 궁금한 질문",minor:"🪄 소수의 특별한 선택",why:"왜 골랐나요? 실제 경험 하나를 서로 이야기해 보세요.",opposite:"각자 이유를 말한 뒤, 반대 선택의 장점도 하나 찾아보세요.",coverage:"🎤 질문에 뽑힌 친구 수",none:"두 명 이상 제출하면 대화의 실마리가 나타나요.",personal:"이 결과는 우리 모둠의 선택이며, 나라 전체를 대표하지 않아요."},
+ ja:{example:"最近の経験、好きなお店、一緒にいた人など、自分の短いエピソードで答えよう。",invite:"ほかの人は共通点や違いを一つ見つけて「どうして？」と聞こう。",fair:"毎回1人。回答回数が少ない人を優先して抽選します。",cross:"🌏 国をこえた好みの仲間",same:"✨ この共通点から話そう",split:"⚡ 理由を交換したい質問",minor:"🪄 少数派の面白い選択",why:"なぜ選んだ？実際の経験を一つずつ話してみよう。",opposite:"理由を話したあと、反対の選択の良さも一つ考えよう。",coverage:"🎤 抽選で選ばれた人数",none:"2人以上が提出すると会話のヒントが見つかります。",personal:"この結果はこのグループの選択で、国全体を表すものではありません。"},
+ en:{example:"Answer with a short personal story: a recent experience, a favourite place, or someone you were with.",invite:"Everyone else: find a similarity or difference, then ask why.",fair:"One speaker per draw. People with fewer turns get priority.",cross:"🌏 A match across countries",same:"✨ Start a conversation here",split:"⚡ A question worth debating",minor:"🪄 An interesting minority choice",why:"Why did you choose that? Share one real example each.",opposite:"Share a reason each, then find one advantage of the opposite choice.",coverage:"🎤 People selected to speak",none:"Submit at least two quizzes to discover conversation starters.",personal:"These choices describe this group, not a whole country."}
+};
+function smallText(key) { return (SMALL_TEXT[uiLang] || SMALL_TEXT.zh)[key]; }
+function conversationInsights(state, selfPid) {
+  const stats = computeStats(state, selfPid), names = state.names || {};
+  const cross = stats.pairs.filter(p => names[p.a].c !== names[p.b].c);
+  const crossPair = cross[0] || null;
+  const shared = crossPair && crossPair.shared.length ? crossPair.shared[0] : null;
+  const split = stats.mostSplit[0] || null;
+  const minority = stats.qStats.find(q => q.n >= 3 && Math.min(q.pickA.length,q.pickB.length) > 0 && Math.min(q.pickA.length,q.pickB.length) < q.n / 2) || null;
+  return {crossPair,shared,split,minority};
+}
+function insightsHtml(state, selfPid) {
+  const info = conversationInsights(state, selfPid), names = state.names || {};
+  const cards = [];
+  const card = (title,body,tip) => `<article class="insight-card"><h3>${esc(title)}</h3><p>${body}</p><p class="small muted">${esc(tip)}</p></article>`;
+  if (info.crossPair) {
+    const p = info.crossPair;
+    cards.push(card(smallText("cross"),`${flagOf(p.cA)} ${esc(p.nameA)} ↔ ${flagOf(p.cB)} ${esc(p.nameB)} · ${p.same}/${p.total}`,smallText("personal")));
+  }
+  if (info.shared) {
+    const q = QBY[info.shared], p = info.crossPair, side = state.submissions[p.a][info.shared] === "A" ? q.a : q.b;
+    cards.push(card(smallText("same"),`${esc(pickText(q.ask))}<br>${esc(p.nameA)} · ${esc(p.nameB)} → ${esc(side.e)} ${esc(pickText(side))}`,smallText("why")));
+  }
+  if (info.split) {
+    const q = QBY[info.split.qid];
+    cards.push(card(smallText("split"),`${esc(pickText(q.ask))}<br>${esc(pickText(q.a))} ${info.split.pickA.length} : ${info.split.pickB.length} ${esc(pickText(q.b))}`,smallText("opposite")));
+  }
+  if (info.minority) {
+    const r = info.minority, q = QBY[r.qid], a = r.pickA.length < r.pickB.length, ids = a ? r.pickA : r.pickB;
+    cards.push(card(smallText("minor"),`${esc(pickText(q.ask))}<br>${ids.map(pid=>esc(names[pid].n)).join("、")} → ${esc(pickText(a?q.a:q.b))}`,smallText("why")));
+  }
+  if (!cards.length) return `<p class="small muted">${esc(smallText("none"))}</p>`;
+  return `<section class="insight-grid">${cards.join("")}</section>`;
+}
+
 /* ======================================================================
    ROUTER
    ====================================================================== */
@@ -3240,17 +3305,8 @@ function startRoom(rawRoomId) {
   let RKEY = `kmatch35_r_${S}_${ROOM_ID}_${EP}_${SLOT}`;
 
   let me = SS.get(SKEY, null);
-  if (DUAL && AUTO_LANG) {
-    const defName = AUTO_NAME || (AUTO_LANG === "ko" ? "민지" : AUTO_LANG === "ja" ? "Yuki" : AUTO_LANG === "en" ? "Alex" : "小安");
-    if (!me) {
-      me = { pid: rid(10), n: defName, c: AUTO_LANG, draft: null, submitted: null, at: Date.now() };
-      SS.set(SKEY, me);
-    } else if (me.c !== AUTO_LANG) {
-      me.c = AUTO_LANG;
-      me.n = defName;
-      SS.set(SKEY, me);
-    }
-  }
+  // Discard legacy test identities that bypassed the nationality/role form.
+  if (DUAL && me && !me.nat) { SS.del(SKEY); me = null; }
   if (me && !me.nat && normLang(me.c) && !DUAL) uiLang = normLang(me.c);
 
   let st = null, leaderInfo = null, conn = "re", client = null, dead = false, willPid = null, slowTimer = null, showSlowBar = false;
@@ -3287,8 +3343,8 @@ function startRoom(rawRoomId) {
     const c = normLang(p.c);
     return c === "zh" ? "tw" : c === "ko" ? "kr" : c === "ja" ? "jp" : "other";
   };
-  const canLead = () => !!me && (DUAL || natOf(me) === "tw");
-  const wantsLead = () => !!me && (DUAL || me.role === "leader");
+  const canLead = () => !!me && natOf(me) === "tw";
+  const wantsLead = () => !!me && canLead() && me.role === "leader";
   let leaderExistsShown = false;
   const inRoster = () => !!(st && me && st.names && st.names[me.pid]);
   const removedMe = () => !!(st && me && (st.removed || []).includes(me.pid));
@@ -3343,11 +3399,6 @@ function startRoom(rawRoomId) {
     for (const k in offSince) delete offSince[k];
 
     me = SS.get(SKEY, null);
-    if (!me && DUAL && AUTO_LANG) {
-      const defName = AUTO_NAME || (AUTO_LANG === "ko" ? "민지" : AUTO_LANG === "ja" ? "Yuki" : AUTO_LANG === "en" ? "Alex" : "小安");
-      me = { pid: rid(10), n: defName, c: AUTO_LANG, draft: null, submitted: null, at: Date.now() };
-      SS.set(SKEY, me);
-    }
     clearTimeout(pubTimer);
     clearTimeout(claimTimer);
     // Recreate the presence registration for this epoch and identity.
@@ -3405,7 +3456,7 @@ function startRoom(rawRoomId) {
     if (dead || !me || isLeader) return;
     // I was the leader before a reload: take it back right away.
     if (leaderInfo && leaderInfo.pid === me.pid && canLead()) { becomeLeader(); return; }
-    if (!wantsLead()) return;
+    if (!canLead() || !wantsLead()) return;
     if (!leaderInfo || (!leaderOnline() && leaderOffFor() >= GRACE)) becomeLeader();
     else if (!DUAL && leaderOnline() && !leaderExistsShown) {
       leaderExistsShown = true;
@@ -3662,11 +3713,14 @@ function startRoom(rawRoomId) {
   }
 
   function wheelCandidates(excludePid = null) {
-    const subs = submittedActive();
-    let list = subs.filter(pid => !L.wheelExcluded[pid] && pid !== excludePid);
-    if (!list.length) list = subs.filter(pid => pid !== excludePid);
-    if (!list.length) list = subs;
-    return list;
+    const eligible = submittedActive().filter(pid => !L.wheelExcluded[pid] && pid !== excludePid && ON[pid] !== false);
+    if (!eligible.length) return [];
+    const counts = Object.fromEntries(eligible.map(pid => [pid, 0]));
+    for (const h of L.turnHistory) if (h.pid in counts) counts[h.pid]++;
+    const min = Math.min(...Object.values(counts));
+    let pool = eligible.filter(pid => counts[pid] === min);
+    if (pool.length > 1 && L.turn) pool = pool.filter(pid => pid !== L.turn.pid);
+    return pool;
   }
 
   function doSpin({ by, excludePid = null }) {
@@ -4105,7 +4159,7 @@ function startRoom(rawRoomId) {
     }).join("")}</div>`;
 
     if (kind === "high") {
-      return `<div class="hl-grid">
+      return `${insightsHtml(st, me ? me.pid : null)}<div class="hl-grid">
           <div class="hl-box same"><div class="hl-k">${esc(t.unanimous(stats.unanimous.length))}</div>${unanHtml}</div>
           <div class="hl-box split"><div class="hl-k">${esc(t.mostSplit)}</div>${splitHtml}</div>
         </div>`;
@@ -4117,6 +4171,7 @@ function startRoom(rawRoomId) {
       : `<div class="small muted">${esc(t.needTwoStats)}</div>`;
 
     return `
+      ${insightsHtml(st, me ? me.pid : null)}
       <div class="best-strip">
         <span class="best-strip-k">${esc(t.bestMatch)}</span>
         <span class="best-strip-v">${bestHtml}</span>
@@ -4622,6 +4677,8 @@ function startRoom(rawRoomId) {
         <div class="followup-box">
           <div class="followup-k">${esc(t.followupLabel)}</div>
           <div class="followup-text">${esc(pickText(fq))}</div>
+          <p class="small">${esc(smallText("example"))}</p>
+          <p class="xs muted">${esc(smallText("invite"))}</p>
         </div>
         ${turn.streak >= 3 && hasOtherWheel ? `<div class="streak3-box">
           ${esc(t.streak3Notice(spName, turn.streak))}
@@ -4676,6 +4733,7 @@ function startRoom(rawRoomId) {
               <span class="qhead">${esc(t.rouletteTitle)}</span>
               <span class="xs muted" style="font-weight:800">${esc(t.remTopics(remainingCount))}</span>
             </div>
+            <div class="xs muted">${esc(smallText("fair"))}</div>
             <div class="wheel-status">
               ${shouldAnimate ? esc(t.spinningStatus) : turn ? esc(t.currentTurnOf(names[turn.pid] ? names[turn.pid].n : "")) : esc(t.readySpinStatus)}
             </div>
@@ -4722,6 +4780,8 @@ function startRoom(rawRoomId) {
         <h2>📜 ${esc(t.histTitle(hist.length, ALL_QIDS.length))}</h2>
         <button type="button" class="close-x" id="closeHist">×</button>
       </div>
+      ${insightsHtml(st, me ? me.pid : null)}
+      <div class="insight-card">${esc(smallText("coverage"))} ${new Set(hist.map(h => h.pid)).size} / ${Object.keys(st.submissions || {}).filter(pid => st.names[pid]).length}</div>
       <div class="hist-list">${hist.map((h, i) => {
         const q = QBY[h.qid], side = q ? (h.ans === "A" ? q.a : q.b) : null;
         const fq = side ? (side.followups[h.fi] || side.followups[0]) : null;
@@ -4771,7 +4831,9 @@ function startRoom(rawRoomId) {
         ${statsBodyHtml(false)}
         ${hist.length ? `<details class="qbreakdown" data-dkey="end_hist" ${openKeys.has("end_hist") ? "open" : ""}>
           <summary>🎡 ${esc(t.endHistTitle(hist.length))}</summary>
-          <div class="hist-list">${hist.map((h, i) => {
+          ${insightsHtml(st, me ? me.pid : null)}
+      <div class="insight-card">${esc(smallText("coverage"))} ${new Set(hist.map(h => h.pid)).size} / ${Object.keys(st.submissions || {}).filter(pid => st.names[pid]).length}</div>
+      <div class="hist-list">${hist.map((h, i) => {
             const q = QBY[h.qid], side = q ? (h.ans === "A" ? q.a : q.b) : null;
             const fq = side ? (side.followups[h.fi] || side.followups[0]) : null;
             return `<div class="hist-item">
@@ -4870,7 +4932,15 @@ function startRoom(rawRoomId) {
     fn();
   }
   function autoStep() {
-    if (!autoPlay || dead || !me || !st) return;
+    if (!autoPlay || dead) return;
+    if (!me) {
+      const nat = AUTO_LANG === "ko" ? "kr" : AUTO_LANG === "ja" ? "jp" : "tw";
+      pickName = AUTO_NAME;
+      joinAs(nat, "member");
+      scheduleAuto();
+      return;
+    }
+    if (!st) { scheduleAuto(); return; }
     if (spinning) { scheduleAuto(); return; }
     const g = st.g;
     if (st.phase === "quiz" && inRoster() && !mySubmitted()) {
@@ -4919,12 +4989,13 @@ function startRoom(rawRoomId) {
     const useName = !!name && (!me || DEFAULT_NAME_RE.test(me.n || ""));
     if (useName) AUTO_NAME = String(name).trim().slice(0, 16);
     if (me) {
-      me.c = nl;
+      // Changing the display language does not change nationality.
+      if (!me.nat) me.c = nl;
       if (useName) me.n = AUTO_NAME;
       save();
       publishMe();
       if (isLeader && L && L.players[me.pid]) {
-        L.players[me.pid].c = nl;
+        L.players[me.pid].c = me.c;
         L.players[me.pid].n = me.n;
         claimTopic();
         schedulePub(50);
