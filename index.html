@@ -4338,7 +4338,8 @@ function startRoom(rawRoomId) {
   const NAT_LANG = { tw: "zh", jp: "ja", kr: "ko" };
   function joinAs(nat, role) {
     const c = NAT_LANG[nat] || "zh";
-    setUiLang(c);
+    // The pane selector controls display language; country controls identity only.
+    setUiLang(DUAL && AUTO_LANG ? AUTO_LANG : c);
     const existingNames = Object.values((st && st.names) || {});
     const sameC = existingNames.filter(p => normLang(p.c) === c).length + 1;
     const autoMap = { zh: `台灣同學 ${sameC}`, ko: `한국 친구 ${sameC}`, ja: `日本メンバー ${sameC}` };
@@ -4403,7 +4404,7 @@ function startRoom(rawRoomId) {
       pickName = ($("#optName") ? $("#optName").value : "").trim().slice(0, 16);
       if (nat === "tw") {
         pickStep = "tw";
-        setUiLang("zh");
+        setUiLang(DUAL && AUTO_LANG ? AUTO_LANG : "zh");
         renderCountryLogin();
         return;
       }
@@ -4417,7 +4418,7 @@ function startRoom(rawRoomId) {
       if (!x) return;
       if (ON[x.pid] === true) { toast(T().tabInUse); return; }
       me = x;
-      if (normLang(me.c)) setUiLang(me.c);
+      setUiLang(DUAL && AUTO_LANG ? AUTO_LANG : normLang(me.c) || uiLang);
       save();
       connect();
       render();
@@ -5070,9 +5071,7 @@ function startRoom(rawRoomId) {
     const useName = !!name && (!me || DEFAULT_NAME_RE.test(me.n || ""));
     if (useName) AUTO_NAME = String(name).trim().slice(0, 16);
     if (me) {
-      // Changing the display language does not change nationality.
-      if (!me.nat) me.c = nl;
-      if (useName) me.n = AUTO_NAME;
+      // Display language changes preserve country, identity, name and answers.
       save();
       publishMe();
       if (isLeader && L && L.players[me.pid]) {
@@ -5104,6 +5103,9 @@ function startRoom(rawRoomId) {
         applyDualLang(d.lang, d.name);
       }
     });
+    // Auth is asynchronous: iframe load may precede this listener. Ask for the
+    // latest pane settings only after the child is ready to receive them.
+    window.parent.postMessage({ type: "kmatch-dual-ready" }, location.origin);
   }
 
   // INSTANT 0ms render + single MQTT connection boot!
@@ -5246,6 +5248,15 @@ function startDualView(initialTr) {
   const defNames = { zh: "小安", ko: "민지", ja: "Yuki", en: "Alex" };
   const headCls = { zh: "tw", ko: "kr", ja: "jp", en: "en" };
   const panes = {}; // slot -> { root, iframe, tr, lang, name }
+  window.addEventListener("message", e => {
+    if (e.origin !== location.origin || !e.data || e.data.type !== "kmatch-dual-ready") return;
+    for (const [slot, pane] of Object.entries(panes)) {
+      if (pane.iframe.contentWindow !== e.source) continue;
+      post(slot, { action: "lang", lang: pane.lang, name: pane.name });
+      post(slot, { action: "auto", on: autoMode });
+      break;
+    }
+  });
 
   client = connectMQTT(URLB, {
     status: s => { conn = s; const d = $("#dualDot"); if (d) d.className = "dot " + s; },
@@ -5743,7 +5754,7 @@ function startLanding() {
   }
   function versionText() {
     // Release timestamp: update this literal when publishing a modified file.
-    const modifiedAt = new Date("2026-12-15T20:08:00+08:00");
+    const modifiedAt = new Date("2026-12-15T20:15:00+08:00");
     const locale = { zh: "zh-TW", ko: "ko-KR", ja: "ja-JP", en: "en-GB" }[uiLang] || "zh-TW";
     const label = { zh: "最後修改", ko: "최종 수정", ja: "最終更新", en: "Last modified" }[uiLang] || "最後修改";
     const formatted = new Intl.DateTimeFormat(locale, {
