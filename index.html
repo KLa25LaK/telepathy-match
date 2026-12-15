@@ -719,6 +719,15 @@ body.dual-pane .modal .box{max-height:calc(var(--pane-visible-height,600px) - 24
 
 body.dual-pane .turn-card .sticky-actions{margin:8px 0 12px;padding:0}
 .followup-box .small,.followup-box .xs.muted{color:rgba(255,255,255,.94)}
+
+/* The wheel only exists during a shared draw, never as a permanent card. */
+.spin-popup{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(44,20,54,.72);backdrop-filter:blur(6px)}
+.spin-popup-card{background:#fffafc;border-radius:24px;padding:20px;max-width:520px;width:100%;max-height:100%;overflow:auto;text-align:center;animation:popHeart .2s ease-out}
+.spin-popup .wheel-stage,body.dual-pane .spin-popup .wheel-stage{width:min(300px,58vw,45dvh);height:min(300px,58vw,45dvh);margin:20px auto}
+.spin-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 14px;font-size:13px}
+.spin-legend span{display:inline-flex;align-items:center;gap:6px}.spin-legend i{width:14px;height:14px;border-radius:50%;border:1px solid #725571;flex:none}
+body.dual-pane .spin-popup{position:absolute;inset:auto 0 auto;top:var(--pane-visible-top,0px);height:var(--pane-visible-height,600px)}
+
 </style>
 </head>
 <body>
@@ -3097,8 +3106,8 @@ function loginError(error) {
     : "登入失敗，請確認帳號、密碼、網路，以及 Firebase 已啟用電子郵件／密碼登入。";
 }
 
-const BUILD_VERSION = "20261215-2026";
-const MODIFIED_AT = "2026-12-15T20:26:00+08:00";
+const BUILD_VERSION = "20261215-2033";
+const MODIFIED_AT = "2026-12-15T20:33:00+08:00";
 function baseQuery(extra = {}) {
   const p = new URLSearchParams();
   if (params.get("b")) p.set("b", params.get("b"));
@@ -3372,10 +3381,10 @@ if (RPARAM) {
    ROOM ENGINE (Single-connection fast boot + 4-language UI)
    ====================================================================== */
 const GRACE = 35000;
-const WHEEL_COLORS = [
-  "#ffd4e5", "#e7daff", "#d6f5ea", "#fff0be",
-  "#ffe1cf", "#dbeeff", "#f7d7f4", "#e3f5d4"
-];
+const WHEEL_COLORS = ["#ef4444", "#fb923c", "#facc15", "#4ade80", "#2563eb", "#9333ea", "#ffffff"];
+function wheelColor(index) {
+  return index < WHEEL_COLORS.length ? WHEEL_COLORS[index] : `hsl(${(index * 137.508) % 360} 65% 68%)`;
+}
 
 function startRoom(rawRoomId) {
   const raw = String(rawRoomId || "1").trim();
@@ -3833,8 +3842,10 @@ function startRoom(rawRoomId) {
     if (!remaining.length) { L.phase = "end"; schedulePub(0); return; }
     const cands = wheelCandidates(excludePid);
     if (!cands.length) { toast(T().noOtherWheel); return; }
-    const winnerIndex = randInt(cands.length);
-    const winnerPid = cands[winnerIndex];
+    const winnerPid = cands[randInt(cands.length)];
+    // Draw the full eligible roster, even when fairness narrows the winner pool.
+    const wheelPids = submittedActive().filter(pid => !L.wheelExcluded[pid] && pid !== excludePid && ON[pid] !== false);
+    const winnerIndex = wheelPids.indexOf(winnerPid);
     const qid = remaining[randInt(remaining.length)];
     const ans = (L.submissions[winnerPid] && L.submissions[winnerPid][qid]) || "A";
     const fi = randInt(3);
@@ -3848,7 +3859,7 @@ function startRoom(rawRoomId) {
 
     L.turn = {
       spinSeq: L.spinSeq, by, pid: winnerPid, qid, ans, fi,
-      streak: streakCount, wheelPids: cands.slice(), winnerIndex,
+      streak: streakCount, wheelPids, winnerIndex,
       seedAngle: 0.2 + Math.random() * 0.6, at: Date.now()
     };
     L.turnHistory.push({ spinSeq: L.spinSeq, pid: winnerPid, name: L.players[winnerPid].n, c: L.players[winnerPid].c, qid, ans, fi, streak: streakCount });
@@ -3860,7 +3871,7 @@ function startRoom(rawRoomId) {
     if (cmd.type === "spin" && L.phase === "roulette") {
       if (cmd.spinSeq !== L.spinSeq) return;
       const expected = L.turn ? L.turn.pid : me.pid;
-      if (cmd.by !== expected && cmd.by !== me.pid) return;
+      if (cmd.by !== expected) return;
       doSpin({ by: cmd.by });
     } else if (cmd.type === "finish_all" && L.phase === "roulette") {
       const remaining = ALL_QIDS.filter(id => !L.usedQids.includes(id));
@@ -3919,7 +3930,7 @@ function startRoom(rawRoomId) {
       L.turn = null; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null;
       schedulePub(0);
     },
-    leaderSpin() { if (isLeader && L.phase === "roulette") doSpin({ by: me.pid }); },
+    leaderSpin() { if (isLeader && L.phase === "roulette" && (!L.turn || L.turn.pid === me.pid)) doSpin({ by: me.pid }); },
     respinExclude() {
       if (!isLeader || L.phase !== "roulette" || !L.turn) return;
       const skipPid = L.turn.pid;
@@ -4012,7 +4023,8 @@ function startRoom(rawRoomId) {
       if (n > 1) ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, r, start, end);
       if (n > 1) ctx.closePath();
-      ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+      const colorIndex = Object.keys(names).indexOf(pids[i]);
+      ctx.fillStyle = wheelColor(Math.max(0, colorIndex));
       ctx.fill();
       if (n > 1) {
         ctx.lineWidth = 2.5;
@@ -4030,7 +4042,7 @@ function startRoom(rawRoomId) {
       ctx.rotate(flip ? mid + Math.PI : mid);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "#4d2850";
+      ctx.fillStyle = [0,4,5].includes(Math.max(0, colorIndex)) ? "#ffffff" : "#33203a";
       const fontSize = n <= 4 ? 15 : n <= 8 ? 13 : 12;
       ctx.font = `800 ${fontSize}px ui-rounded, "PingFang TC", "Apple SD Gothic Neo", sans-serif`;
       const trimmed = label.length > 10 ? label.slice(0, 9) + "…" : label;
@@ -4752,7 +4764,7 @@ function startRoom(rawRoomId) {
           : waitLeader(t.waitFirstSpin)}
       </div>`;
     } else if (shouldAnimate || spinning) {
-      rightHtml = `<div class="card turn-card center" style="padding:38px 18px">
+      rightHtml = `<div class="card turn-card center" style="padding:38px 18px;min-height:420px">
         <div class="waiting"><span class="spinner"></span><span>${esc(t.spinningStatus)}</span></div>
       </div>`;
     } else {
@@ -4790,7 +4802,6 @@ function startRoom(rawRoomId) {
             </div>`
           )}
         </div></div>
-        ${isLeader && !isMyTurn && remainingCount > 0 ? `<button type="button" class="btn pink block" data-act="leaderSpin" style="margin:8px 0 12px">${esc(t.leaderSpinBtn)}</button>` : ""}
         <div class="picked-box ${turn.ans}">
           <div class="picked-q">${esc(pickText(q.ask))}</div>
           <div class="picked-ans">
@@ -4819,7 +4830,6 @@ function startRoom(rawRoomId) {
         ${isLeader ? `<div class="leadbar">
           <div class="who">${esc(t.leaderBackup)}</div>
           <div class="lead-row">
-            ${!isMyTurn && remainingCount > 0 ? `<button type="button" class="btn pink sm" data-act="leaderSpin">${esc(t.leaderSpinBtn)}</button>` : ""}
             <button type="button" class="btn ghost sm" data-act="finishGame">${esc(t.finishGameBtn)}</button>
           </div>
         </div>` : (!leaderOnline() ? waitLeader(t.syncingRoom) : "")}
@@ -4827,44 +4837,22 @@ function startRoom(rawRoomId) {
     }
 
     const hist = (st.turnHistory || []).slice().reverse();
-    const mgrKey = "wheel_mgr";
-    const mgrHtml = isLeader && subPids.length > 1 ? `<details style="margin-top:8px;text-align:left" data-dkey="${mgrKey}" ${openKeys.has(mgrKey) ? "open" : ""}>
-      <summary class="xs muted" style="cursor:pointer;font-weight:750">⚙️ ${esc(t.wheelMgrTitle)}</summary>
-      <div class="chips" style="margin-top:6px">${subPids.map(pid => {
-        const ex = !!wheelExcluded[pid];
-        return `<button type="button" class="chip ${ex ? "skip" : ""}" data-toggle-ex="${pid}" style="cursor:pointer">${flagOf(names[pid].c)} ${esc(names[pid].n)} ${ex ? esc(t.restoreLabel) : "✕"}</button>`;
-      }).join("")}</div>
-    </details>` : "";
-
     app.innerHTML = `<div class="wrap wide fit-game">
       ${header(`<button type="button" class="btn ghost xs-btn" id="openStatsBtn">${esc(t.statsBtn)}</button>
         ${hist.length ? `<button type="button" class="btn ghost xs-btn" id="openHistBtn">📜 ${hist.length}</button>` : ""}
         <button type="button" class="linkbtn" id="soundBtn">${soundOn ? "🔊" : "🔇"}</button>`)}
       <div class="game-main">
-      <div class="roulette-grid">
-        <div class="card wheel-card">
-          <div class="wheel-stage">
-            <div class="wheel-pointer" id="wheelPtr"></div>
-            <canvas id="wheelCanvas"></canvas>
-            <div class="wheel-hub" aria-hidden="true">♥</div>
+        ${rightHtml}
+        ${shouldAnimate ? `<div class="spin-popup" role="dialog" aria-modal="true" aria-label="${esc(t.rouletteTitle)}">
+          <div class="spin-popup-card">
+            <h2>${esc(t.spinningStatus)}</h2>
+            <div class="wheel-stage"><div class="wheel-pointer" id="wheelPtr"></div><canvas id="wheelCanvas"></canvas><div class="wheel-hub" aria-hidden="true">♥</div></div>
+            <div class="spin-legend">${(turn.wheelPids || []).map(pid => {
+              const index = Object.keys(names).indexOf(pid);
+              return `<span><i style="background:${esc(wheelColor(Math.max(0,index)))}"></i>${esc(names[pid] ? names[pid].n : "?")}</span>`;
+            }).join("")}</div>
           </div>
-          <div class="wheel-meta">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-              <span class="qhead">${esc(t.rouletteTitle)}</span>
-              <span class="xs muted" style="font-weight:800">${esc(t.remTopics(remainingCount))}</span>
-            </div>
-            <div class="xs muted">${esc(smallText("fair"))}</div>
-            <div class="wheel-status">
-              ${shouldAnimate ? esc(t.spinningStatus) : turn ? esc(t.currentTurnOf(names[turn.pid] ? names[turn.pid].n : "")) : esc(t.readySpinStatus)}
-            </div>
-            <div class="chips" style="justify-content:center">
-              ${subPids.map(pid => `<span class="chip ${me && pid === me.pid ? "me" : ""} ${wheelExcluded[pid] ? "skip" : ""}">${flagOf(names[pid].c)} ${esc(names[pid].n)}</span>`).join("")}
-            </div>
-            ${mgrHtml}
-          </div>
-        </div>
-        <div>${rightHtml}</div>
-      </div>
+        </div>` : ""}
       </div>
     </div>`;
 
@@ -4872,8 +4860,6 @@ function startRoom(rawRoomId) {
     if (shouldAnimate) {
       drawWheel(canvas, turn.wheelPids || displayWheelPids, wheelAngle);
       startWheelAnimation(turn);
-    } else {
-      drawWheel(canvas, displayWheelPids, wheelAngle);
     }
 
     const spinBtn = $("#spinBtn");
