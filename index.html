@@ -3280,7 +3280,7 @@ function loginError(error) {
 }
 
 const BUILD_VERSION = "20261215-2324";
-const MODIFIED_AT = "2026-12-16T08:50:00+08:00";
+const MODIFIED_AT = "2026-12-16T09:05:00+08:00";
 function baseQuery(extra = {}) {
   const p = new URLSearchParams();
   if (params.get("b")) p.set("b", params.get("b"));
@@ -3965,7 +3965,7 @@ function startRoom(rawRoomId) {
     seq: 0, g: 1, phase: "lobby",
     players: {}, removed: {},
     progress: {}, submissions: {},
-    usedQids: [], wheelExcluded: {}, restTurns: {},
+    usedQids: [], usedFollowups: [], wheelExcluded: {}, restTurns: {},
     spinSeq: 0, turn: null, turnHistory: [],
     streak: { pid: null, count: 0 }, lastSkippedName: null,
     nextNat: "kr"
@@ -3977,6 +3977,9 @@ function startRoom(rawRoomId) {
     progress: { ...(s.progress || {}) },
     submissions: { ...(s.submissions || {}) },
     usedQids: (s.usedQids || []).slice(),
+    usedFollowups: Array.isArray(s.usedFollowups)
+      ? s.usedFollowups.slice()
+      : (s.turnHistory || []).map(h => `${h.qid}:${h.ans}:${h.fi}`),
     wheelExcluded: { ...(s.wheelExcluded || {}) },
     restTurns: { ...(s.restTurns || {}) },
     spinSeq: s.spinSeq || 0, turn: s.turn || null,
@@ -4064,7 +4067,7 @@ function startRoom(rawRoomId) {
       v: 7, seq: L.seq, g: L.g, phase: L.phase,
       names, removed: Object.keys(L.removed),
       progress: L.progress, submissions: L.submissions,
-      usedQids: L.usedQids, wheelExcluded: L.wheelExcluded, restTurns: L.restTurns || {},
+      usedQids: L.usedQids, usedFollowups: L.usedFollowups || [], wheelExcluded: L.wheelExcluded, restTurns: L.restTurns || {},
       spinSeq: L.spinSeq, turn: L.turn, turnHistory: L.turnHistory,
       streak: L.streak, lastSkippedName: L.lastSkippedName,
       nextNat: L.nextNat || "kr",
@@ -4083,6 +4086,33 @@ function startRoom(rawRoomId) {
         if (!err && client.clearCommands) client.clearCommands(`${committedBase}/cmd`, committedSeq);
       });
     }, delay);
+  }
+
+  function usedFollowupSetFrom(obj) {
+    const arr = (obj && Array.isArray(obj.usedFollowups) && obj.usedFollowups.length)
+      ? obj.usedFollowups
+      : ((obj && obj.turnHistory) || []).map(h => `${h.qid}:${h.ans}:${h.fi}`);
+    return new Set(arr);
+  }
+  function unusedFollowupsFor(pid, subs, usedFSet, qidPool = ALL_QIDS) {
+    const out = [];
+    const ansMap = (subs && subs[pid]) || {};
+    for (const qid of qidPool) {
+      const ans = ansMap[qid] === "B" ? "B" : "A";
+      for (let fi = 0; fi < 3; fi++) {
+        if (!usedFSet.has(`${qid}:${ans}:${fi}`)) out.push({ qid, ans, fi });
+      }
+    }
+    return out;
+  }
+  function hasAnyRemainingFollowup(obj) {
+    if (!obj) return false;
+    const subs = obj.submissions || {};
+    const names = obj.names || obj.players || {};
+    const removed = obj.removed || {};
+    const pids = Object.keys(subs).filter(pid => names[pid] && (Array.isArray(removed) ? !removed.includes(pid) : !removed[pid]));
+    const usedFSet = usedFollowupSetFrom(obj);
+    return pids.some(pid => unusedFollowupsFor(pid, subs, usedFSet).length > 0);
   }
 
   function wheelCandidates(excludePid = null) {
@@ -4107,10 +4137,17 @@ function startRoom(rawRoomId) {
 
   function doSpin({ by, excludePid = null, forceNat = null, keepQid = null, prevAns = null, prevFi = null }) {
     if (!isLeader || !L || L.phase !== "roulette") return;
-    const remaining = ALL_QIDS.filter(id => !L.usedQids.includes(id));
-    if (!keepQid && !remaining.length) { L.phase = "end"; schedulePub(0); return; }
-    const cands = wheelCandidates(excludePid);
-    if (!cands.length) { toast(T().noOtherWheel); return; }
+    if (!L.usedFollowups) L.usedFollowups = (L.turnHistory || []).map(h => `${h.qid}:${h.ans}:${h.fi}`);
+    const usedFSet = usedFollowupSetFrom(L);
+    const allCands = wheelCandidates(excludePid);
+    if (!allCands.length) { toast(T().noOtherWheel); return; }
+    // Keep only candidates who still have at least 1 unasked follow-up question matching their answers.
+    const cands = keepQid ? allCands : allCands.filter(pid => unusedFollowupsFor(pid, L.submissions, usedFSet).length > 0);
+    if (!cands.length) {
+      if (!hasAnyRemainingFollowup(L)) { L.phase = "end"; schedulePub(0); return; }
+      toast(T().noOtherWheel);
+      return;
+    }
     const targetNat = forceNat || L.nextNat || "kr";
     const pool = pickPoolForNat(cands, targetNat);
     const winnerPid = pool[randInt(pool.length)];
@@ -4121,15 +4158,29 @@ function startRoom(rawRoomId) {
     // Wheel displays the exact eligible (non-resting) roster for this draw.
     const wheelPids = cands.slice();
     const winnerIndex = wheelPids.indexOf(winnerPid);
-    const qid = keepQid || remaining[randInt(remaining.length)];
-    const ans = (L.submissions[winnerPid] && L.submissions[winnerPid][qid]) || "A";
-    const fi = (keepQid && prevAns && ans === prevAns && Number.isInteger(prevFi)) ? prevFi : randInt(3);
+
+    let qid, ans, fi;
+    if (keepQid) {
+      qid = keepQid;
+      ans = (L.submissions[winnerPid] && L.submissions[winnerPid][qid]) || "A";
+      fi = (prevAns && ans === prevAns && Number.isInteger(prevFi)) ? prevFi : randInt(3);
+    } else {
+      // First exhaust all 20 unique topics, then silently continue drawing unasked follow-up questions across all 20 topics.
+      const unusedTopics = ALL_QIDS.filter(id => !L.usedQids.includes(id));
+      let choices = unusedTopics.length ? unusedFollowupsFor(winnerPid, L.submissions, usedFSet, unusedTopics) : [];
+      if (!choices.length) choices = unusedFollowupsFor(winnerPid, L.submissions, usedFSet, ALL_QIDS);
+      if (!choices.length) { L.phase = "end"; schedulePub(0); return; }
+      const pick = choices[randInt(choices.length)];
+      qid = pick.qid; ans = pick.ans; fi = pick.fi;
+    }
 
     const prevPid = excludePid ? null : (L.turn ? L.turn.pid : null);
     const streakCount = prevPid === winnerPid ? (L.streak.count + 1) : 1;
     const pickCount = L.turnHistory.filter(h => h.pid === winnerPid).length + 1;
     L.streak = { pid: winnerPid, count: streakCount };
     if (!L.usedQids.includes(qid)) L.usedQids.push(qid);
+    const fkey = `${qid}:${ans}:${fi}`;
+    if (!L.usedFollowups.includes(fkey)) L.usedFollowups.push(fkey);
     L.spinSeq++;
     L.lastSkippedName = excludePid && L.players[excludePid] ? L.players[excludePid].n : null;
 
@@ -4165,8 +4216,7 @@ function startRoom(rawRoomId) {
       if (cmd.by !== expected) return;
       doSpin({ by: cmd.by });
     } else if (cmd.type === "finish_all" && L.phase === "roulette") {
-      const remaining = ALL_QIDS.filter(id => !L.usedQids.includes(id));
-      if (!remaining.length) { L.phase = "end"; schedulePub(0); }
+      if (!hasAnyRemainingFollowup(L)) { L.phase = "end"; schedulePub(0); }
     }
   }
 
@@ -4175,7 +4225,7 @@ function startRoom(rawRoomId) {
       if (!isLeader || L.phase !== "lobby") return;
       if (active().length < 2 && !confirm(T().soloConfirm)) return;
       L.phase = "quiz";
-      L.progress = {}; L.submissions = {}; L.usedQids = []; L.wheelExcluded = {}; L.restTurns = {};
+      L.progress = {}; L.submissions = {}; L.usedQids = []; L.usedFollowups = []; L.wheelExcluded = {}; L.restTurns = {};
       L.spinSeq = 0; L.turn = null; L.turnHistory = []; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
       for (const pid in P) intake(pid);
       schedulePub(0);
@@ -4226,7 +4276,7 @@ function startRoom(rawRoomId) {
       if (!isLeader || !L || L.phase !== "roulette" || !L.turn || L.turn.stage === "ready") return;
       const history = L.turnHistory.find(h => h.spinSeq === L.turn.spinSeq);
       if (history) history.completedAt = Date.now();
-      if (L.usedQids.length >= ALL_QIDS.length) L.phase = "end";
+      if (!hasAnyRemainingFollowup(L)) L.phase = "end";
       else L.turn.stage = "ready";
       schedulePub(0);
     },
@@ -4272,7 +4322,7 @@ function startRoom(rawRoomId) {
     again() {
       if (!isLeader || L.phase !== "end") return;
       L.g++; L.phase = "lobby";
-      L.progress = {}; L.submissions = {}; L.usedQids = []; L.wheelExcluded = {}; L.restTurns = {};
+      L.progress = {}; L.submissions = {}; L.usedQids = []; L.usedFollowups = []; L.wheelExcluded = {}; L.restTurns = {};
       L.spinSeq = 0; L.turn = null; L.turnHistory = []; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
       for (const pid in P) intake(pid);
       schedulePub(0);
@@ -5399,7 +5449,7 @@ function startRoom(rawRoomId) {
       ? `<div class="chips">${unspoken.map(x => `<span class="chip ${me && x.pid === me.pid ? "me" : ""}"><span>${flagOf(x.p.c)}</span>${esc(x.p.n)} <span class="speak-zero-badge">${esc(t.unspokenUnit)}</span></span>`).join("")}</div>`
       : `<div class="cleared-badge">${esc(t.allSpokeBadge)}</div>`;
 
-    const canResume = isLeader && subPids.length > 0 && ((st.usedQids || []).length < ALL_QIDS.length || (st.turn && st.turn.stage === "answer"));
+    const canResume = isLeader && subPids.length > 0 && (hasAnyRemainingFollowup(st) || (st.turn && st.turn.stage === "answer"));
 
     app.innerHTML = `<div class="wrap wide">${header()}
       <div class="card">
@@ -5571,12 +5621,11 @@ function startRoom(rawRoomId) {
     }
     if (st.phase === "roulette") {
       const turn = st.turn;
-      const remaining = ALL_QIDS.length - (st.usedQids || []).length;
       if (!turn) {
         if (isLeader) autoOnce(`first:${g}`, () => act.leaderSpin());
         return;
       }
-      if (turn.stage === "ready" && turn.pid === me.pid && remaining > 0 && animatedSpinSeq === turn.spinSeq) {
+      if (turn.stage === "ready" && turn.pid === me.pid && hasAnyRemainingFollowup(st) && animatedSpinSeq === turn.spinSeq) {
         autoOnce(`spin:${g}:${st.spinSeq}`, () => sendCmd({ type: "spin", by: me.pid, spinSeq: st.spinSeq }));
       }
     }
