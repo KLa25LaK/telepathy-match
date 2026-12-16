@@ -3357,7 +3357,7 @@ function loginError(error) {
 }
 
 const BUILD_VERSION = "20261215-2324";
-const MODIFIED_AT = "2026-12-16T09:20:00+08:00";
+const MODIFIED_AT = "2026-12-16T09:22:00+08:00";
 function baseQuery(extra = {}) {
   const p = new URLSearchParams();
   if (params.get("b")) p.set("b", params.get("b"));
@@ -6454,12 +6454,6 @@ function startLanding() {
           <div class="hero-kicker">✦ ${esc(t.kicker)} ✦</div>
           <h1 class="hero-title">${esc(t.brand)}</h1>
           <div class="hero-now" id="versionStamp">${esc(versionText())}</div>
-          <p class="hero-sub">${esc(t.heroSub)}</p>
-          <div class="hero-steps">
-            <span class="hero-step">${esc(t.step1)}</span>
-            <span class="hero-step">${esc(t.step2)}</span>
-            <span class="hero-step">${esc(t.step3)}</span>
-          </div>
         </div>
       </section>
 
