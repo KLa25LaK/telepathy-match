@@ -83,6 +83,8 @@ body.dual-pane .choice .ctext{font-size:15px}
 body.dual-pane .quiz-nav{margin-top:8px;padding-top:8px}
 body.dual-pane .qdots{margin-top:7px;gap:3px}
 body.dual-pane .qdot{width:21px;height:21px;font-size:10px;border-radius:6px}
+body.dual-pane .psteps{gap:4px;margin:6px 0 4px}
+body.dual-pane .pstep{width:14px;height:14px}
 body.dual-pane .turn-card{padding:11px 13px}
 body.dual-pane .speaker-name{font-size:18px}
 body.dual-pane .picked-box{padding:8px 10px;margin-bottom:8px}
@@ -319,6 +321,9 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
   border:1.5px solid #efd2e5;background:rgba(255,255,255,.92);color:var(--ink);font-size:16px;
 }
 .field input::placeholder{color:#a887ac}
+.field input.input-err{border-color:#e64b75!important;background:#fff4f7!important;box-shadow:0 0 0 3px rgba(230,75,117,.18);animation:shakeX .32s ease}
+.field-err{color:#c72d58;font-size:12px;font-weight:800;margin-top:5px;min-height:16px}
+@keyframes shakeX{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
 .country-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
 .country-btn{
@@ -399,6 +404,29 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 .pbar{height:9px;background:rgba(240,210,228,.65);border-radius:999px;overflow:hidden}
 .pbar > i{display:block;height:100%;background:linear-gradient(90deg,#ff7aa8,#f05593,#986ae8);border-radius:999px;transition:width .28s cubic-bezier(.22,1,.36,1)}
 .pbar-heart{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:14px;transition:left .28s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 2px 4px rgba(240,85,147,.35))}
+.psteps{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:8px 0 6px;padding:2px 1px}
+.pstep{
+  width:clamp(12px,2.2vw,18px);height:clamp(12px,2.2vw,18px);
+  border-radius:50%;flex:none;
+  border:1.8px dashed #d79ec0;
+  background:transparent;
+  transition:transform .22s cubic-bezier(.22,1.4,.36,1), background .2s, border-color .2s, box-shadow .2s;
+}
+.pstep.cur:not(.done){
+  border-color:var(--rose);
+  background:rgba(240,93,148,.08);
+  transform:scale(1.14);
+}
+.pstep.done{
+  border:1.8px solid #d94180;
+  background:linear-gradient(135deg,#ff78aa 0%,#f05593 58%,#9b6ae8 100%);
+  box-shadow:0 2px 7px rgba(214,82,148,.32);
+  transform:scale(1.04);
+}
+@media(max-width:460px){
+  .psteps{gap:3px}
+  .pstep{width:11px;height:11px;border-width:1.5px}
+}
 .quiz-card{padding:15px 16px}
 .ask-prompt{margin:10px 0 13px;font-size:clamp(20px,3.2vw,27px);font-weight:900;line-height:1.28;color:#4a234e}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:11px}
@@ -502,7 +530,18 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 .wheel-pointer{position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:5;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--rose-deep);filter:drop-shadow(0 4px 6px rgba(207,61,120,.38));transition:transform .08s}
 .wheel-pointer.tick{transform:translateX(-50%) rotate(-12deg)}
 #wheelCanvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 12px 32px rgba(214,82,148,.22)}
-.wheel-hub{position:absolute;width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#fff,#ffeaf3);border:3px solid var(--rose);box-shadow:0 4px 14px rgba(240,93,148,.32);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--rose);pointer-events:none;animation:beat 2.2s ease-in-out infinite}
+.wheel-hub{position:absolute;width:68px;height:68px;padding:0;border-radius:50%;background:linear-gradient(145deg,#fff,#ffeaf3);border:3.5px solid var(--rose);box-shadow:0 6px 18px rgba(240,93,148,.32);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--rose);pointer-events:none;overflow:hidden;user-select:none;-webkit-user-select:none;transition:transform .16s cubic-bezier(.22,1,.36,1), box-shadow .16s}
+.wheel-hub .hub-fill{position:absolute;left:0;right:0;bottom:0;height:0%;background:linear-gradient(180deg,#ff7eb3 0%,#f0488e 52%,#8b55e6 100%);pointer-events:none;z-index:1}
+.wheel-hub .hub-ico{position:relative;z-index:2;line-height:1;transition:color .18s, transform .18s}
+.wheel-hub.can-spin{pointer-events:auto;cursor:pointer;animation:hubPulse 1.6s ease-in-out infinite}
+.wheel-hub.can-spin:hover{transform:scale(1.08)}
+.wheel-hub.can-spin:active{transform:scale(.96)}
+.wheel-hub.charging{animation:none;border-color:#d83578}
+.wheel-hub.full-color .hub-ico,.wheel-hub.charged .hub-ico{color:#fff;text-shadow:0 2px 10px rgba(107,32,126,.45)}
+.wheel-hub.charged .hub-fill{height:100%}
+.wheel-hub:disabled{opacity:.6;cursor:not-allowed;animation:none}
+@keyframes hubPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(240,93,148,.5),0 6px 18px rgba(240,93,148,.35)}55%{transform:scale(1.08);box-shadow:0 0 0 14px rgba(240,93,148,0),0 10px 26px rgba(240,93,148,.46)}}
+body.dual-pane .round-box .wheel-hub{width:62px;height:62px;font-size:26px;border-width:3px}
 .wheel-status{font-size:14px;font-weight:800;color:#a03367;min-height:22px;margin-bottom:10px}
 
 .turn-card{padding:22px 18px;animation:popIn .34s cubic-bezier(.22,1,.36,1)}
@@ -555,11 +594,11 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 .disclaimer{background:rgba(255,240,246,.85);border:1px dashed #e3a7c8;border-radius:14px;padding:11px 14px;margin-top:14px;font-size:12px;color:#7d4264}
 
 /* modal & toast */
-.modal{position:fixed;inset:0;background:rgba(66,30,68,.55);backdrop-filter:blur(6px);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(66,30,68,.55);backdrop-filter:blur(6px);z-index:150;display:flex;align-items:center;justify-content:center;padding:16px}
 .modal .box{background:rgba(255,252,254,.98);border:1.5px solid #f2d2e6;border-radius:24px;padding:22px;max-width:680px;width:100%;max-height:86dvh;overflow-y:auto;box-shadow:0 20px 56px rgba(84,32,78,.28)}
 .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
 .close-x{width:34px;height:34px;border-radius:50%;border:0;background:#fce8f2;color:#913563;font-size:22px;line-height:1}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#b53872,#75428c);color:#fff;padding:10px 20px;border-radius:999px;z-index:80;font-size:13px;font-weight:750;box-shadow:0 8px 24px rgba(132,42,102,.32);max-width:90vw;text-align:center}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#b53872,#75428c);color:#fff;padding:10px 20px;border-radius:999px;z-index:180;font-size:13px;font-weight:750;box-shadow:0 8px 24px rgba(132,42,102,.32);max-width:90vw;text-align:center}
 
 @media(min-width:640px){
   .hl-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -732,10 +771,46 @@ body.dual-pane .spin-popup{position:absolute;inset:auto 0 auto;top:var(--pane-vi
 .round-stage{min-height:560px}
 .round-dialog{position:fixed;inset:0;z-index:80;background:rgba(42,20,50,.7);backdrop-filter:blur(5px);display:grid;place-items:center;padding:16px;pointer-events:none}
 .round-box{pointer-events:auto;width:min(100%,680px);max-height:100%;overflow-y:auto;background:#fffafd;border-radius:24px;padding:20px;box-shadow:0 18px 60px #28123066;scrollbar-gutter:stable}
-.round-heading{position:sticky;top:-20px;padding:14px 0 8px;background:#fffafd;z-index:3}
-.round-heading h1{font-size:clamp(20px,4vw,28px);margin:8px 0}
-.round-controls{position:sticky;top:88px;z-index:2;background:#fffafd;padding:8px 0}
+.round-heading{padding:6px 0 8px}
+.round-heading h1{font-size:clamp(19px,3.6vw,25px);margin:6px 0 0;line-height:1.35}
+.round-controls{padding:6px 0 2px}
+.picked-q-title{font-size:16px;font-weight:850;color:#4a234e;line-height:1.4;margin-bottom:8px}
+.picked-me-row{margin-top:8px;padding:8px 11px;border-radius:12px;background:rgba(255,255,255,.86);border:1px solid rgba(214,82,148,.22);font-size:13px;color:var(--ink);line-height:1.5}
+.picked-me-row.match{background:linear-gradient(135deg,#fff0f7,#f4eeff);border-color:#e9a7ca}
 .round-box .followup-box{margin:14px 0}.round-box .btn{margin-top:12px}
+.round-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.round-tools-left,.round-tools-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.round-tools .btn{margin-top:0}
+.round-end-zone{margin-top:18px;padding-top:12px;border-top:1px dashed rgba(212,162,196,.65);display:flex;justify-content:center}
+.end-safe-btn{background:transparent;border:1px solid #e7c9dd;color:#926a8b;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:750;transition:all .15s}
+.end-safe-btn:hover{background:#fff3f8;border-color:#e58db8;color:#a53263}
+.finish-warn{padding:10px 13px;border-radius:14px;background:#fff7e8;border:1.5px dashed #f2c47d;color:#8a4914;font-size:13px;font-weight:750;margin:10px 0 14px;line-height:1.5}
+.warm-closing{position:relative;overflow:hidden;padding:22px 20px;border-radius:22px;background:linear-gradient(145deg,#fff5fa 0%,#fff4e4 52%,#f3ecff 100%);border:2px solid rgba(255,255,255,.95);box-shadow:0 12px 30px rgba(232,96,154,.15),inset 0 2px 0 #fff;text-align:center;margin-bottom:14px}
+.warm-closing h1{font-size:clamp(22px,3.6vw,28px);margin:6px 0 8px;background:linear-gradient(125deg,#cf2f72,#8d43b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.warm-closing-msg{font-size:15px;line-height:1.75;color:#5a335e;font-weight:650;max-width:640px;margin:0 auto}
+.warm-pills{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+.warm-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.9);border:1px solid #f0cde0;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;color:#823a6f}
+.speak-summary{margin:14px 0}
+.speak-summary-head{font-size:15px;font-weight:850;color:#5e2d66;margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.speak-count-badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 8px;border-radius:999px;background:#d8f5e7;color:#186646;font-size:11px;font-weight:850}
+.speak-zero-badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 8px;border-radius:999px;background:#ffe8dd;color:#9e461f;font-size:11px;font-weight:850}
+.chat-tip-banner{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:14px;background:linear-gradient(135deg,#fff8db,#ffeaf4);border:1.5px solid #f5ca7d;color:#7a3e10;font-size:13px;font-weight:800;line-height:1.55;box-shadow:0 4px 12px rgba(245,174,66,.16)}
+.wrap.alldone-top{position:relative;z-index:95;padding-bottom:0}
+.alldone-modal{position:fixed;inset:0;z-index:85;background:rgba(42,20,50,.56);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:66px 16px 18px;animation:popIn .24s ease-out}
+.alldone-box{width:min(100%,860px);max-height:calc(100dvh - 84px);overflow-y:auto;background:#fffcfe;border:1.5px solid #f2d2e6;border-radius:24px;box-shadow:0 22px 60px rgba(40,18,48,.34);scrollbar-gutter:stable}
+.alldone-head{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;background:linear-gradient(135deg,#ecfcf5 0%,#fff6e6 52%,#fff0f7 100%);border-bottom:1.5px solid #e9cde0;box-shadow:0 4px 14px rgba(176,84,138,.1)}
+.alldone-head-info{min-width:0;flex:1 1 220px}
+.alldone-pill{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:900;color:#1b6849}
+.alldone-body{padding:14px 18px 20px}
+.alldone-body .vibe-report{margin-top:0}
+body.dual-pane .alldone-modal{position:absolute;inset:auto 0 auto;top:var(--pane-visible-top,0px);height:var(--pane-visible-height,600px);padding:56px 10px 12px}
+body.dual-pane .alldone-box{max-height:100%}
+@media(max-width:520px){
+  .alldone-modal{padding:60px 10px 12px}
+  .alldone-head{padding:12px 14px}
+  .alldone-body{padding:10px 12px 16px}
+  .alldone-head .btn{width:100%}
+}
 .round-box .wheel-stage,body.dual-pane .round-box .wheel-stage{width:min(300px,65vw,38dvh);height:min(300px,65vw,38dvh);margin:20px auto}
 body.dual-pane .round-dialog{position:absolute;inset:auto 0 auto;top:var(--pane-visible-top,0px);height:var(--pane-visible-height,600px);padding-top:64px}
 body.dual-pane .round-box{max-height:100%;padding:16px}
@@ -1984,7 +2059,7 @@ const I18N = {
     switchRoom: "← 換房間",
     pickLangTitle: "選擇你的語言，馬上心動登入！",
     pickNatTitle: "選擇你的國籍，馬上心動登入！",
-    pickNatSub: "點國旗即可進入遊戲；台灣同學請再選擇組長或組員",
+    pickNatSub: "請先輸入名字，再點國旗進入；台灣同學接著選組長或組員",
     natTW: "台灣", natJP: "日本", natKR: "韓國",
     pickRoleTitle: "你是組長還是組員？",
     roleLeader: "組長", roleLeaderSub: "負責開始遊戲、控制每個階段",
@@ -1993,8 +2068,9 @@ const I18N = {
     waitTwLeader: "等待台灣組長進入房間…",
     leaderExists: n => `這組已經有組長 ${n}，你先以組員身分加入`,
     pickLangSub: "點擊下方任一張卡片即可自動進入房間",
-    optNameLbl: "你的名字（選填，留空會自動取名）",
+    optNameLbl: "你的名字（必填）",
     optNamePh: "例如：小安 / Minji / Yuki / Alex",
+    nameRequired: "請先輸入你的名字再選擇國籍！",
     tapToJoin: "點擊自動登入",
     resumeTitle: "回到之前的身分",
     welcome: "歡迎來到默契房間！",
@@ -2031,6 +2107,7 @@ const I18N = {
     allClearedBadge: "✨ 全員完成・無人未答！",
     goStatsBtn: "💘 查看默契統計",
     goRouletteDirectBtn: "🎡 直接進入羅盤問答",
+    closeStatsNextBtn: "🎡 結束分析・進入下一關 →",
     waitNextStageAllDone: "🎉 全員都答完了！等待組長前往下一關（羅盤問答）…",
     waitOthersQuiz: "等待其他同學完成 20 題測驗…",
     leaderSkipHint: "👑 組長可不等未完成同學，提前進入下一關：",
@@ -2097,16 +2174,32 @@ const I18N = {
     leaderSpinBtn: "🎡 組長代轉下一位",
     finishGameBtn: "🏁 結束並看總結",
     finishConfirm: "確定結束討論並查看總結？",
-    histTitle: (c, t) => `已抽過的題目紀錄 (${c} / ${t})`,
+    finishModalTitle: "確定要結束這場交流嗎？",
+    finishModalSub: done => `目前大家已經聊了 ${done} 個延伸話題。結束後全員將一起進入溫馨總結與默契指數回顧畫面。`,
+    finishUnspokenWarn: names => `💡 貼心提醒：還有還沒回答過的同學喔（${names}）`,
+    finishCancelBtn: "↩️ 繼續聊天（不結束）",
+    finishConfirmBtn: "🏁 確定結束，前往總結畫面",
+    finishUnlockSec: s => `⏳ 防誤觸確認中 (${s}s)…`,
+    histTitle: c => `已抽過的題目紀錄 (${c} 題)`,
     wheelMgrTitle: "管理轉盤名單（暫時移出／放回）",
     restoreLabel: "（點此放回）",
-    statsBtn: "📊 統計",
-    statsModalTitle: "📊 本輪默契統計",
-    endTitle: "本輪心動交流完成！",
+    statsBtn: "📊 默契分析",
+    statsModalTitle: "📊 本輪默契分析",
+    endTitle: "謝謝大家，很高興認識你們！",
+    warmClosingMsg: "很高興今天能認識大家！謝謝每一位的真誠分享，因為有你們的笑聲與故事，這場跨國交流變得特別溫暖。希望今天的默契與話題，能成為我們友誼的美好開始！歡迎截圖保存這份美好回憶 💖",
+    endTopicsPill: n => `💬 共聊了 ${n} 個延伸話題`,
+    endSpeakersPill: (a, b) => `🎤 ${a} / ${b} 位同學分享了故事`,
+    speakSummaryTitle: "🎤 大家回答次數紀錄",
+    spokenGroupTitle: n => `✅ 已回答同學 (${n} 人)`,
+    unspokenGroupTitle: n => `🌱 這次還沒輪到回答 (${n} 人)`,
+    timesUnit: n => `${n} 次`,
+    unspokenUnit: "還沒回答",
+    allSpokeBadge: "✨ 全員都分享過了！太棒了！",
     endSub: n => `大家完成了 20 題心動測驗，並聊了 ${n} 個延伸話題！可以截圖保存這份美好紀錄。`,
     endHistTitle: n => `查看本次轉盤聊過的 ${n} 題`,
     disclaimer: "本遊戲純屬破冰娛樂，未經心理學驗證；默契指數僅代表這 20 題選擇的相似程度。",
     playAgain: "🔄 再玩一輪",
+    resumeRouletteBtn: "↩️ 不小心按到結束？回到遊戲繼續玩",
     leaveConfirm: "確定要離開這個房間嗎？",
     resetConfirm: "確定要重置這個房間的所有資料嗎？",
     deletedAlert: "老師已刪除此房間，將返回首頁。",
@@ -2196,7 +2289,7 @@ const I18N = {
     switchRoom: "← Rooms",
     pickLangTitle: "Pick your language to jump right in!",
     pickNatTitle: "Pick your country to jump right in!",
-    pickNatSub: "Tap your flag to join. Taiwan players choose leader or member next.",
+    pickNatSub: "Enter your name first, then tap your flag. Taiwan players choose leader or member next.",
     natTW: "Taiwan", natJP: "Japan", natKR: "Korea",
     pickRoleTitle: "Are you the leader or a member?",
     roleLeader: "Leader", roleLeaderSub: "Starts the game and runs each stage",
@@ -2205,8 +2298,9 @@ const I18N = {
     waitTwLeader: "Waiting for the Taiwanese leader to join…",
     leaderExists: n => `${n} is already the leader. You joined as a member.`,
     pickLangSub: "Tap any card below to auto-join the room",
-    optNameLbl: "Your Name (optional — auto-named if blank)",
+    optNameLbl: "Your Name (Required)",
     optNamePh: "e.g., Alex / Minji / Yuki",
+    nameRequired: "Please enter your name before choosing your country!",
     tapToJoin: "Tap to auto-join",
     resumeTitle: "Resume previous identity",
     welcome: "Welcome to the Room!",
@@ -2243,6 +2337,7 @@ const I18N = {
     allClearedBadge: "✨ Everyone Done — 0 Left!",
     goStatsBtn: "💘 View Match Stats",
     goRouletteDirectBtn: "🎡 Go to Roulette Q&A",
+    closeStatsNextBtn: "🎡 Close & Next Stage (Roulette) →",
     waitNextStageAllDone: "🎉 Everyone is done! Waiting for the leader to start the next stage…",
     waitOthersQuiz: "Waiting for remaining teammates to finish…",
     leaderSkipHint: "👑 Leader can move on early without waiting:",
@@ -2309,16 +2404,32 @@ const I18N = {
     leaderSpinBtn: "🎡 Spin for Group",
     finishGameBtn: "🏁 Finish & Summary",
     finishConfirm: "End the discussion and view the summary?",
-    histTitle: (c, t) => `Completed Topics (${c} / ${t})`,
+    finishModalTitle: "End this session and view the summary?",
+    finishModalSub: done => `You've discussed ${done} follow-up topic(s) so far. Ending now brings everyone to the warm recap & compatibility summary.`,
+    finishUnspokenWarn: names => `💡 Heads up: These teammates haven't answered yet (${names})`,
+    finishCancelBtn: "↩️ Keep Chatting",
+    finishConfirmBtn: "🏁 Yes, Finish & View Summary",
+    finishUnlockSec: s => `⏳ Unlocking confirm (${s}s)…`,
+    histTitle: c => `Completed Topics (${c})`,
     wheelMgrTitle: "Manage Wheel List (Pause / Restore)",
     restoreLabel: "(Restore)",
-    statsBtn: "📊 Stats",
-    statsModalTitle: "📊 Compatibility Stats",
-    endTitle: "Round Complete!",
+    statsBtn: "📊 Match Stats",
+    statsModalTitle: "📊 Compatibility Analysis",
+    endTitle: "So Wonderful Meeting Everyone!",
+    warmClosingMsg: "It was truly wonderful getting to know everyone today! Thank you all for sharing your stories so warmly—your laughter made this cross-cultural exchange unforgettable. May today's shared moments be the start of a great friendship! Feel free to screenshot this keepsake 💖",
+    endTopicsPill: n => `💬 ${n} follow-up stories shared`,
+    endSpeakersPill: (a, b) => `🎤 ${a} / ${b} teammates spoke`,
+    speakSummaryTitle: "🎤 Speaking Count Recap",
+    spokenGroupTitle: n => `✅ Answered (${n})`,
+    unspokenGroupTitle: n => `🌱 Didn't Get a Turn Yet (${n})`,
+    timesUnit: n => `${n}x`,
+    unspokenUnit: "0 turns",
+    allSpokeBadge: "✨ Everyone got to share! Amazing!",
     endSub: n => `You completed the 20-question quiz and shared ${n} follow-up stories! Feel free to screenshot this recap.`,
     endHistTitle: n => `View all ${n} roulette stories`,
     disclaimer: "Just for fun and icebreaking—not a scientific personality test. Scores reflect only your 20 picks today.",
     playAgain: "🔄 Play Another Round",
+    resumeRouletteBtn: "↩️ Ended by mistake? Return to Game",
     leaveConfirm: "Leave this room?",
     resetConfirm: "Reset all data in this room?",
     deletedAlert: "The teacher removed this room. Returning to home.",
@@ -2407,7 +2518,7 @@ const I18N = {
     switchRoom: "← 방 선택",
     pickLangTitle: "언어를 선택하면 바로 입장해요!",
     pickNatTitle: "국적을 선택하면 바로 입장해요!",
-    pickNatSub: "국기를 누르면 바로 게임에 들어가요. 대만 학생은 조장/모둠원을 한 번 더 선택해요.",
+    pickNatSub: "먼저 이름을 입력한 뒤 국기를 눌러 입장하세요. 대만 학생은 조장/모둠원을 한 번 더 선택해요.",
     natTW: "대만", natJP: "일본", natKR: "한국",
     pickRoleTitle: "조장인가요, 모둠원인가요?",
     roleLeader: "조장", roleLeaderSub: "게임을 시작하고 단계를 진행해요",
@@ -2416,8 +2527,9 @@ const I18N = {
     waitTwLeader: "대만 조장이 들어오기를 기다리는 중…",
     leaderExists: n => `이미 ${n} 님이 조장이에요. 모둠원으로 입장했어요.`,
     pickLangSub: "아래 카드 중 하나를 누르면 자동으로 방에 들어가요",
-    optNameLbl: "이름 (선택 입력 · 비워 두면 자동 지정)",
+    optNameLbl: "이름 (필수 입력)",
     optNamePh: "예: 민지 / 小安 / Yuki / Alex",
+    nameRequired: "국적을 선택하기 전에 먼저 이름을 입력해 주세요!",
     tapToJoin: "눌러서 자동 입장",
     resumeTitle: "이전 이름으로 계속하기",
     welcome: "텔레파시 방에 오신 걸 환영해요!",
@@ -2454,6 +2566,7 @@ const I18N = {
     allClearedBadge: "✨ 전원 완료! 남은 친구 없음",
     goStatsBtn: "💘 텔레파시 통계 보기",
     goRouletteDirectBtn: "🎡 바로 룰렛 질문 시작",
+    closeStatsNextBtn: "🎡 분석 닫고 다음 단계(룰렛)로 →",
     waitNextStageAllDone: "🎉 모두 완료했어요! 조장이 다음 단계(룰렛)로 이동하기를 기다리는 중…",
     waitOthersQuiz: "아직 작성 중인 친구들을 기다리는 중…",
     leaderSkipHint: "👑 조장은 기다리지 않고 먼저 다음 단계로 갈 수 있어요:",
@@ -2520,16 +2633,32 @@ const I18N = {
     leaderSpinBtn: "🎡 조장이 대신 돌리기",
     finishGameBtn: "🏁 마치고 요약 보기",
     finishConfirm: "토론을 마치고 요약 화면을 볼까요?",
-    histTitle: (c, t) => `완료한 주제 기록 (${c} / ${t})`,
+    finishModalTitle: "이번 대화를 마무리할까요?",
+    finishModalSub: done => `지금까지 ${done}개의 꼬리 질문을 나눴어요. 마치면 모두 함께 따뜻한 마무리와 공감 지수 요약을 볼 수 있어요.`,
+    finishUnspokenWarn: names => `💡 참고: 아직 답하지 못한 친구가 있어요 (${names})`,
+    finishCancelBtn: "↩️ 계속 대화하기",
+    finishConfirmBtn: "🏁 네, 마치고 요약 보기",
+    finishUnlockSec: s => `⏳ 실수 방지 확인 중 (${s}초)…`,
+    histTitle: c => `완료한 주제 기록 (${c}개)`,
     wheelMgrTitle: "룰렛 명단 관리 (일시 제외/복귀)",
     restoreLabel: "(복귀)",
-    statsBtn: "📊 통계",
-    statsModalTitle: "📊 텔레파시 통계",
-    endTitle: "이번 라운드 완료!",
+    statsBtn: "📊 공감 분석",
+    statsModalTitle: "📊 모둠 공감 지수 분석",
+    endTitle: "오늘 만나서 정말 반가웠어요!",
+    warmClosingMsg: "오늘 여러분을 만나서 정말 반가웠어요! 진솔한 이야기를 나눠 준 모든 친구들 덕분에 오늘의 만남이 더욱 따뜻하고 즐거웠어요. 오늘의 텔레파시와 대화가 멋진 우정의 시작이 되길 바랄게요! 스크린샷으로 소중한 추억을 남겨 보세요 💖",
+    endTopicsPill: n => `💬 총 ${n}개의 꼬리 질문 대화`,
+    endSpeakersPill: (a, b) => `🎤 ${a} / ${b}명 이야기 공유`,
+    speakSummaryTitle: "🎤 모두의 답변 횟수 기록",
+    spokenGroupTitle: n => `✅ 답변한 친구 (${n}명)`,
+    unspokenGroupTitle: n => `🌱 아직 답하지 못한 친구 (${n}명)`,
+    timesUnit: n => `${n}회`,
+    unspokenUnit: "아직 미답변",
+    allSpokeBadge: "✨ 모두 한 번 이상 이야기했어요! 최고예요!",
     endSub: n => `20문제 테스트를 마치고 ${n}개의 꼬리 질문을 함께 나눴어요! 스크린샷으로 저장해 보세요.`,
     endHistTitle: n => `룰렛 토론 기록 (${n}개) 보기`,
     disclaimer: "이 게임은 오락용이며 심리학적 검증을 거치지 않았습니다. 점수는 이번 20문제 선택의 유사성만 나타냅니다.",
     playAgain: "🔄 다시 하기",
+    resumeRouletteBtn: "↩️ 실수로 종료했나요? 게임으로 돌아가기",
     leaveConfirm: "방에서 나갈까요?",
     resetConfirm: "이 방의 모든 기록을 초기화할까요?",
     deletedAlert: "선생님이 이 방을 삭제했어요. 첫 화면으로 돌아가요.",
@@ -2618,7 +2747,7 @@ const I18N = {
     switchRoom: "← ルーム一覧",
     pickLangTitle: "言語を選ぶだけで自動ログイン！",
     pickNatTitle: "国籍を選ぶだけで入場！",
-    pickNatSub: "国旗をタップするとすぐ入場できます。台湾の人はリーダーかメンバーを選びます。",
+    pickNatSub: "まず名前を入力してから国旗をタップしてください。台湾の人は次にリーダーかメンバーを選びます。",
     natTW: "台湾", natJP: "日本", natKR: "韓国",
     pickRoleTitle: "リーダー？それともメンバー？",
     roleLeader: "リーダー", roleLeaderSub: "ゲームを開始して進行します",
@@ -2627,8 +2756,9 @@ const I18N = {
     waitTwLeader: "台湾のリーダーの入室を待っています…",
     leaderExists: n => `すでに${n}さんがリーダーです。メンバーとして入場しました。`,
     pickLangSub: "下のカードをタップするとそのままルームに入れます",
-    optNameLbl: "ニックネーム（任意・空欄なら自動設定）",
+    optNameLbl: "ニックネーム（必須）",
     optNamePh: "例：Yuki / 小安 / 민지 / Alex",
+    nameRequired: "国籍を選ぶ前に、まず名前を入力してください！",
     tapToJoin: "タップで自動入場",
     resumeTitle: "前回の名前で戻る",
     welcome: "テレパシールームへようこそ！",
@@ -2665,6 +2795,7 @@ const I18N = {
     allClearedBadge: "✨ 全員完了・未回答なし！",
     goStatsBtn: "💘 相性スコアを見る",
     goRouletteDirectBtn: "🎡 そのままルーレットへ",
+    closeStatsNextBtn: "🎡 分析を閉じて次のステージへ →",
     waitNextStageAllDone: "🎉 全員完了しました！リーダーが次のステージへ進むのを待っています…",
     waitOthersQuiz: "他のメンバーが20問を終えるのを待っています…",
     leaderSkipHint: "👑 リーダーは待たずに次のステージへ進めます：",
@@ -2731,16 +2862,32 @@ const I18N = {
     leaderSpinBtn: "🎡 リーダーが代わりに回す",
     finishGameBtn: "🏁 終了してまとめを見る",
     finishConfirm: "トークを終了してまとめ画面を見ますか？",
-    histTitle: (c, t) => `出たテーマの履歴 (${c} / ${t})`,
+    finishModalTitle: "このトークを終了しますか？",
+    finishModalSub: done => `これまでに ${done} 個の深掘りトークを楽しみました。終了すると全員でまとめ画面と相性スコアを振り返れます。`,
+    finishUnspokenWarn: names => `💡 ヒント：まだ回答していないメンバーがいます（${names}）`,
+    finishCancelBtn: "↩️ まだトークを続ける",
+    finishConfirmBtn: "🏁 終了してまとめ画面へ",
+    finishUnlockSec: s => `⏳ 誤操作防止ロック中 (${s}秒)…`,
+    histTitle: c => `出たテーマの履歴 (${c}問)`,
     wheelMgrTitle: "ルーレット参加メンバー管理",
     restoreLabel: "（戻す）",
-    statsBtn: "📊 相性",
-    statsModalTitle: "📊 相性スコア統計",
-    endTitle: "今回のトーク完了！",
+    statsBtn: "📊 相性分析",
+    statsModalTitle: "📊 グループ相性分析",
+    endTitle: "みんなに出会えてうれしかったです！",
+    warmClosingMsg: "今日みんなに出会えて本当にうれしかったです！楽しいエピソードをたくさん話してくれてありがとう。みんなの笑顔のおかげで、とてもあたたかい交流になりました。今日の出会いが素敵な友情の始まりになりますように！ぜひスクショで思い出を残してね 💖",
+    endTopicsPill: n => `💬 ${n}個の深掘りトーク`,
+    endSpeakersPill: (a, b) => `🎤 ${a} / ${b}人がお話ししました`,
+    speakSummaryTitle: "🎤 みんなの回答回数まとめ",
+    spokenGroupTitle: n => `✅ 回答したメンバー (${n}人)`,
+    unspokenGroupTitle: n => `🌱 まだ回答していないメンバー (${n}人)`,
+    timesUnit: n => `${n}回`,
+    unspokenUnit: "未回答",
+    allSpokeBadge: "✨ 全員がお話しできました！素晴らしい！",
     endSub: n => `20問テストと${n}個の深掘りトークを楽しみました！ぜひスクショで思い出を残してね。`,
     endHistTitle: n => `ルーレットで話した${n}問を見る`,
     disclaimer: "本ゲームは交流・アイスブレイク用の娯楽であり、心理学的な診断ではありません。",
     playAgain: "🔄 もう一度遊ぶ",
+    resumeRouletteBtn: "↩️ 間違えて終了しましたか？ゲームに戻る",
     leaveConfirm: "このルームから退出しますか？",
     resetConfirm: "このルームのすべての記録をリセットしますか？",
     deletedAlert: "先生がこのルームを削除しました。ホームに戻ります。",
@@ -3131,7 +3278,7 @@ function loginError(error) {
 }
 
 const BUILD_VERSION = "20261215-2324";
-const MODIFIED_AT = "2026-12-15T23:24:00+08:00";
+const MODIFIED_AT = "2026-12-16T08:35:00+08:00";
 function baseQuery(extra = {}) {
   const p = new URLSearchParams();
   if (params.get("b")) p.set("b", params.get("b"));
@@ -3406,25 +3553,31 @@ function groupAnalytics(state) {
     best:stats.pairs.filter(p=>p.pct===maxPct),contrast:stats.pairs.filter(p=>p.pct===minPct && p.same<p.total)};
 }
 const REPORT_TEXT = {
- zh:{title:"小組同頻研究所",sub:"把 20 題選擇變成你們的聊天地圖",group:"全組默契指數",diversity:"話題多樣性",consensus:"神同步瞬間",matrix:"同頻雷達表",best:"同頻搭子",contrast:"反差聊天搭子",cross:"跨國同頻搭子",minority:"少數派同盟",duo:"雙人默契分隊",alliance:"你們的雙人暗號",topics:"最有料的開聊題",participation:"交流足跡",selected:"抽中",confirmed:"組長確認完成",people:"人",pairs:"組配對",shared:"共同選擇",different:"不同選擇",none:"目前還沒有這種組合。",basis:"依據",method:"指數怎麼算？",note:"只描述本組這 20 題的選擇，不是心理測驗、友情排名或國家特質。",why:"各分享一個真實例子：為什麼選這邊？",tie:"同分並列",q:"題",methodText:"個人默契指數＝共同有效題目中選擇相同的比例。全組默契指數＝所有兩人配對的相同題數／所有可比較題數。話題多樣性＝各題二選一分布的平均二元熵：全員一致為 0，兩邊各半為 100。少數派同盟需恰有兩人選同側且另一側人數更多；2 比 2 稱雙人默契分隊。抽中次數不是實際說話時長；只有組長按完成才計入確認次數。"},
- ko:{title:"우리 모둠 취향 연구소",sub:"20개 선택으로 만드는 대화 지도",group:"모둠 공감 지수",diversity:"주제 다양성",consensus:"전원 취향 일치",matrix:"취향 레이더 표",best:"취향 메이트",contrast:"반전 대화 메이트",cross:"국경을 넘는 취향 메이트",minority:"소수 취향 동맹",duo:"둘만의 취향 팀",alliance:"둘만의 취향 암호",topics:"이야기가 궁금한 질문",participation:"대화 발자취",selected:"뽑힘",confirmed:"모둠장 완료 확인",people:"명",pairs:"쌍",shared:"같은 선택",different:"다른 선택",none:"아직 해당 조합이 없어요.",basis:"근거",method:"지수 계산 방법",note:"이 모둠의 20개 선택만 설명해요. 심리 검사나 우정 순위, 나라의 특성이 아니에요.",why:"왜 골랐나요? 실제 경험을 하나씩 이야기해 보세요.",tie:"공동",q:"문항",methodText:"개인 지수는 공통 유효 문항 중 같은 선택의 비율입니다. 모둠 지수는 모든 쌍의 같은 답 수를 비교 가능한 전체 답 수로 나눈 값입니다. 다양성은 문항별 이진 엔트로피 평균으로 전원 일치 0, 반반 100입니다. 소수 동맹은 정확히 두 명이 같은 쪽, 다른 쪽은 세 명 이상일 때입니다. 2:2는 두 명의 취향 팀입니다. 뽑힌 횟수는 말한 시간이 아니며, 완료 횟수는 모둠장 확인 기준입니다."},
- ja:{title:"グループ好み研究所",sub:"20の選択から会話の地図を作ろう",group:"グループ一致指数",diversity:"話題の多様性",consensus:"全員シンクロ",matrix:"好みレーダー表",best:"好みメイト",contrast:"違いを楽しむ話し相手",cross:"国をこえた好みメイト",minority:"少数派同盟",duo:"ふたりの好みチーム",alliance:"ふたりの合言葉",topics:"理由を聞きたい質問",participation:"交流の足あと",selected:"抽選",confirmed:"リーダーが完了確認",people:"人",pairs:"ペア",shared:"同じ選択",different:"違う選択",none:"該当する組み合わせはまだありません。",basis:"根拠",method:"指数の計算方法",note:"この20問の選択の記録です。心理検査、友情順位、国全体の特徴ではありません。",why:"なぜ選んだ？実際の経験をひとつずつ話そう。",tie:"同率",q:"問",methodText:"個人指数は共通の有効回答中、一致した割合。グループ指数は全ペアの一致数を比較可能な総回答数で割った値。多様性は各問の二値エントロピー平均で、全員一致は0、半分ずつは100。少数派同盟は同じ側が2人で反対側が3人以上の場合。2対2はふたりの好みチームです。抽選数は発言時間ではなく、完了数はリーダーが確認した回数です。"},
- en:{title:"The Group Vibe Lab",sub:"Turn 20 choices into a conversation map",group:"Group match index",diversity:"Topic diversity",consensus:"Everyone in sync",matrix:"Vibe radar table",best:"In-sync buddies",contrast:"Plot-twist conversation buddies",cross:"Across-border vibe buddies",minority:"Minority-choice alliance",duo:"Two-person vibe team",alliance:"Your two-person secret codes",topics:"Questions worth talking about",participation:"Conversation footprints",selected:"Drawn",confirmed:"Leader confirmed",people:"people",pairs:"pairs",shared:"Same choices",different:"Different choices",none:"No matching combination yet.",basis:"Based on",method:"How are these calculated?",note:"These are choices in this group's 20 questions, not a personality test, friendship ranking, or national trait.",why:"Why this choice? Share a real example each.",tie:"Tied",q:"questions",methodText:"Pair match is the fraction of shared valid answers that match. Group match divides matching answers across every pair by all comparable answers. Diversity is mean binary entropy: 0 for unanimous choices, 100 for an even split. A minority alliance has exactly two people on one side and more on the other. A 2:2 split is a two-person team. Draw counts do not measure speaking time; completed counts require leader confirmation."}
+ zh:{title:"小組同頻研究所",sub:"把 20 題選擇變成你們的聊天地圖",chatLaterTip:"💡 小提醒：這份「默契指數與全員配對分析」等一下在聊天環節（俄羅斯轉盤）也能隨時點畫面上方的「📊 默契分析」查看喔！",allPairs:"全員兩兩默契指數（點開看共同與不同題）",group:"全組默契指數",diversity:"話題多樣性",consensus:"神同步瞬間",matrix:"全員默契指數雷達表",best:"同頻搭子",contrast:"反差聊天搭子",cross:"跨國同頻搭子",minority:"少數派同盟",duo:"雙人默契分隊",alliance:"你們的雙人暗號",topics:"最有料的開聊題",participation:"交流足跡",selected:"抽中",confirmed:"組長確認完成",people:"人",pairs:"組配對",shared:"共同選擇",different:"不同選擇",none:"目前還沒有這種組合。",basis:"依據",method:"指數怎麼算？",note:"只描述本組這 20 題的選擇，不是心理測驗、友情排名或國家特質。",why:"各分享一個真實例子：為什麼選這邊？",tie:"同分並列",q:"題",methodText:"個人默契指數＝共同有效題目中選擇相同的比例。全組默契指數＝所有兩人配對的相同題數／所有可比較題數。話題多樣性＝各題二選一分布的平均二元熵：全員一致為 0，兩邊各半為 100。少數派同盟需恰有兩人選同側且另一側人數更多；2 比 2 稱雙人默契分隊。抽中次數不是實際說話時長；只有組長按完成才計入確認次數。"},
+ ko:{title:"우리 모둠 취향 연구소",sub:"20개 선택으로 만드는 대화 지도",chatLaterTip:"💡 안내: 이 '공감 지수 & 전원 궁합 분석' 데이터는 다음 룰렛 대화 시간에도 화면 위 '📊 공감 분석' 버튼으로 언제든 다시 볼 수 있어요!",allPairs:"전원 1:1 공감 지수 (눌러서 공통·차이 보기)",group:"모둠 공감 지수",diversity:"주제 다양성",consensus:"전원 취향 일치",matrix:"전원 공감 지수 레이더 표",best:"취향 메이트",contrast:"반전 대화 메이트",cross:"국경을 넘는 취향 메이트",minority:"소수 취향 동맹",duo:"둘만의 취향 팀",alliance:"둘만의 취향 암호",topics:"이야기가 궁금한 질문",participation:"대화 발자취",selected:"뽑힘",confirmed:"모둠장 완료 확인",people:"명",pairs:"쌍",shared:"같은 선택",different:"다른 선택",none:"아직 해당 조합이 없어요.",basis:"근거",method:"지수 계산 방법",note:"이 모둠의 20개 선택만 설명해요. 심리 검사나 우정 순위, 나라의 특성이 아니에요.",why:"왜 골랐나요? 실제 경험을 하나씩 이야기해 보세요.",tie:"공동",q:"문항",methodText:"개인 지수는 공통 유효 문항 중 같은 선택의 비율입니다. 모둠 지수는 모든 쌍의 같은 답 수를 비교 가능한 전체 답 수로 나눈 값입니다. 다양성은 문항별 이진 엔트로피 평균으로 전원 일치 0, 반반 100입니다. 소수 동맹은 정확히 두 명이 같은 쪽, 다른 쪽은 세 명 이상일 때입니다. 2:2는 두 명의 취향 팀입니다. 뽑힌 횟수는 말한 시간이 아니며, 완료 횟수는 모둠장 확인 기준입니다."},
+ ja:{title:"グループ好み研究所",sub:"20の選択から会話の地図を作ろう",chatLaterTip:"💡 お知らせ：この「一致指数・全員ペア分析」のデータは、次のルーレットトーク中でも画面上の「📊 相性分析」からいつでも確認できます！",allPairs:"全員ペア一致指数（タップで共通点・違いを見る）",group:"グループ一致指数",diversity:"話題の多様性",consensus:"全員シンクロ",matrix:"全員一致指数レーダー表",best:"好みメイト",contrast:"違いを楽しむ話し相手",cross:"国をこえた好みメイト",minority:"少数派同盟",duo:"ふたりの好みチーム",alliance:"ふたりの合言葉",topics:"理由を聞きたい質問",participation:"交流の足あと",selected:"抽選",confirmed:"リーダーが完了確認",people:"人",pairs:"ペア",shared:"同じ選択",different:"違う選択",none:"該当する組み合わせはまだありません。",basis:"根拠",method:"指数の計算方法",note:"この20問の選択の記録です。心理検査、友情順位、国全体の特徴ではありません。",why:"なぜ選んだ？実際の経験をひとつずつ話そう。",tie:"同率",q:"問",methodText:"個人指数は共通の有効回答中、一致した割合。グループ指数は全ペアの一致数を比較可能な総回答数で割った値。多様性は各問の二値エントロピー平均で、全員一致は0、半分ずつは100。少数派同盟は同じ側が2人で反対側が3人以上の場合。2対2はふたりの好みチームです。抽選数は発言時間ではなく、完了数はリーダーが確認した回数です。"},
+ en:{title:"The Group Vibe Lab",sub:"Turn 20 choices into a conversation map",chatLaterTip:"💡 Tip: You can view this Match Index & full all-to-all analysis anytime during the upcoming Roulette Chat by tapping \"📊 Match Stats\" at the top!",allPairs:"All Pairwise Match Index (tap to compare)",group:"Group match index",diversity:"Topic diversity",consensus:"Everyone in sync",matrix:"All-to-all match index matrix",best:"In-sync buddies",contrast:"Plot-twist conversation buddies",cross:"Across-border vibe buddies",minority:"Minority-choice alliance",duo:"Two-person vibe team",alliance:"Your two-person secret codes",topics:"Questions worth talking about",participation:"Conversation footprints",selected:"Drawn",confirmed:"Leader confirmed",people:"people",pairs:"pairs",shared:"Same choices",different:"Different choices",none:"No matching combination yet.",basis:"Based on",method:"How are these calculated?",note:"These are choices in this group's 20 questions, not a personality test, friendship ranking, or national trait.",why:"Why this choice? Share a real example each.",tie:"Tied",q:"questions",methodText:"Pair match is the fraction of shared valid answers that match. Group match divides matching answers across every pair by all comparable answers. Diversity is mean binary entropy: 0 for unanimous choices, 100 for an even split. A minority alliance has exactly two people on one side and more on the other. A 2:2 split is a two-person team. Draw counts do not measure speaking time; completed counts require leader confirmation."}
 };
-function analyticsReportHtml(state) {
+function analyticsReportHtml(state, openSet = null) {
   const r = groupAnalytics(state), text = REPORT_TEXT[uiLang] || REPORT_TEXT.en, names = state.names || {}, subs = state.submissions || {};
   const name = pid => `${flagOf(names[pid].c)} ${esc(names[pid].n)}`;
   const number = n => Math.round(n*10)/10;
-  if (r.stats.pids.length < 2) return `<p>${esc(text.none)}</p>`;
-  const pairCards = (title,pairs) => `<section class="report-card"><h3>${esc(title)}</h3>${pairs.length ? pairs.map(p=>`<details><summary>${name(p.a)} ↔ ${name(p.b)} <strong>${p.pct}</strong> · ${p.same}/${p.total}</summary><p>${esc(text.shared)}：${p.shared.map(id=>esc(pickText(QBY[id].ask))).join(" · ") || "—"}</p><p>${esc(text.different)}：${ALL_QIDS.filter(id=>subs[p.a][id] && subs[p.b][id] && subs[p.a][id]!==subs[p.b][id]).map(id=>esc(pickText(QBY[id].ask))).join(" · ") || "—"}</p><p>${esc(text.why)}</p></details>`).join("") : `<p>${esc(text.none)}</p>`}</section>`;
+  if (r.stats.pids.length < 2) return `<p class="center muted" style="padding:12px">${esc(T().needTwoStats)}</p>`;
+  const pairCards = (title,pairs,prefix) => `<section class="report-card"><h3>${esc(title)}</h3>${pairs.length ? pairs.map(p=>{
+    const dkey = `rp_${prefix}_${p.a}_${p.b}`;
+    return `<details data-dkey="${dkey}" ${openSet && openSet.has(dkey) ? "open" : ""}><summary>${name(p.a)} ↔ ${name(p.b)} <strong>${p.pct}%</strong> · ${p.same}/${p.total}</summary><p>${esc(text.shared)}：${p.shared.map(id=>esc(pickText(QBY[id].ask))).join(" · ") || "—"}</p><p>${esc(text.different)}：${ALL_QIDS.filter(id=>subs[p.a][id] && subs[p.b][id] && subs[p.a][id]!==subs[p.b][id]).map(id=>esc(pickText(QBY[id].ask))).join(" · ") || "—"}</p><p>${esc(text.why)}</p></details>`;
+  }).join("") : `<p>${esc(text.none)}</p>`}</section>`;
   const lookup = new Map(r.stats.pairs.map(p=>[[p.a,p.b].sort().join("|"),p]));
-  const matrix = `<div class="matrix-scroll"><table class="vibe-matrix"><caption>${esc(text.matrix)}</caption><thead><tr><th scope="col">${r.stats.pids.length} ${esc(text.people)}</th>${r.stats.pids.map(pid=>`<th scope="col">${name(pid)}</th>`).join("")}</tr></thead><tbody>${r.stats.pids.map(a=>`<tr><th scope="row">${name(a)}</th>${r.stats.pids.map(b=>{const p=lookup.get([a,b].sort().join("|"));return a===b?`<td>—</td>`:`<td style="background:hsl(${240-p.pct*1.3} 65% 93%)"><strong>${p.pct}</strong><small>${p.same}/${p.total}</small></td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const matrix = `<div class="matrix-scroll"><table class="vibe-matrix"><caption>${esc(text.matrix)}</caption><thead><tr><th scope="col">${r.stats.pids.length} ${esc(text.people)}</th>${r.stats.pids.map(pid=>`<th scope="col">${name(pid)}</th>`).join("")}</tr></thead><tbody>${r.stats.pids.map(a=>`<tr><th scope="row">${name(a)}</th>${r.stats.pids.map(b=>{const p=lookup.get([a,b].sort().join("|"));return a===b?`<td>—</td>`:`<td style="background:hsl(${240-p.pct*1.3} 65% 93%)"><strong>${p.pct}%</strong><small>${p.same}/${p.total}</small></td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
   const allies = `<section class="report-card"><h3>🪄 ${esc(text.alliance)}</h3>${r.alliances.length?r.alliances.map(group=>`<details><summary>${group.ids.map(name).join(" ＋ ")} · ${group.minority.length+group.split.length} ${esc(text.q)}</summary>${[...group.minority,...group.split].map(item=>{const q=QBY[item.qid],side=item.side==="A"?q.a:q.b;return `<p><b>${esc(item.own<item.other?text.minority:text.duo)}</b> · ${item.own}:${item.other}<br>${esc(pickText(q.ask))}<br>${esc(side.e)} ${esc(pickText(side))}</p>`}).join("")}</details>`).join(""):`<p>${esc(text.none)}</p>`}</section>`;
+  const showChatTip = state && (state.phase === "quiz" || state.phase === "stats");
+  const hasHist = (state && state.turnHistory && state.turnHistory.length > 0);
   return `<section class="vibe-report"><div class="report-hero"><span>✦ GROUP VIBE LAB</span><h2>${esc(text.title)}</h2><p>${esc(text.sub)}</p><small>${r.stats.pids.length} ${esc(text.people)} · ${r.stats.pairs.length} ${esc(text.pairs)} · ${r.questions.length} ${esc(text.q)}</small></div>
-    <div class="report-metrics"><article><strong>${number(r.agreement)}</strong><span>${esc(text.group)}</span><small>${r.sameComparisons}/${r.totalComparisons}</small></article><article><strong>${number(r.diversity)}</strong><span>${esc(text.diversity)}</span><small>0–100</small></article><article><strong>${r.stats.unanimous.length}</strong><span>${esc(text.consensus)}</span><small>/${r.questions.length}</small></article></div>
-    ${matrix}${pairCards("💫 "+text.best,r.best)}${pairCards("🌏 "+text.cross,r.crossPairs.length?r.crossPairs.filter(p=>p.pct===Math.max(...r.crossPairs.map(p=>p.pct))):[])}${pairCards("⚡ "+text.contrast,r.contrast)}${allies}
+    ${showChatTip ? `<div class="chat-tip-banner" role="note">${esc(text.chatLaterTip)}</div>` : ""}
+    <div class="report-metrics"><article><strong>${number(r.agreement)}%</strong><span>${esc(text.group)}</span><small>${r.sameComparisons}/${r.totalComparisons}</small></article><article><strong>${number(r.diversity)}</strong><span>${esc(text.diversity)}</span><small>0–100</small></article><article><strong>${r.stats.unanimous.length}</strong><span>${esc(text.consensus)}</span><small>/${r.questions.length}</small></article></div>
+    ${matrix}${pairCards("💞 "+text.allPairs,r.stats.pairs,"all")}${pairCards("💫 "+text.best,r.best,"best")}${pairCards("🌏 "+text.cross,r.crossPairs.length?r.crossPairs.filter(p=>p.pct===Math.max(...r.crossPairs.map(p=>p.pct))):[],"cross")}${pairCards("⚡ "+text.contrast,r.contrast,"contrast")}${allies}
     <section class="report-card"><h3>💬 ${esc(text.topics)}</h3>${r.topics.slice(0,3).map(q=>`<p><b>${esc(pickText(QBY[q.qid].ask))}</b><br>${esc(pickText(QBY[q.qid].a))} ${q.pickA.length} : ${q.pickB.length} ${esc(pickText(QBY[q.qid].b))}<br><small>${esc(text.why)}</small></p>`).join("") || `<p>${esc(text.none)}</p>`}</section>
-    <section class="report-card"><h3>🎤 ${esc(text.participation)}</h3>${r.participation.map(person=>`<p>${name(person.pid)} · ${esc(text.selected)} ${person.selected} · ${esc(text.confirmed)} ${person.confirmed}</p>`).join("")}</section>
+    ${hasHist ? `<section class="report-card"><h3>🎤 ${esc(text.participation)}</h3>${r.participation.map(person=>`<p>${name(person.pid)} · ${esc(text.selected)} ${person.selected} · ${esc(text.confirmed)} ${person.confirmed}</p>`).join("")}</section>` : ""}
     <details class="report-method"><summary>${esc(text.method)}</summary><p>${esc(text.methodText)}</p></details><p class="small muted">${esc(text.note)}</p></section>`;
 }
 
@@ -3503,8 +3656,8 @@ function startRoom(rawRoomId) {
   let statsTab = "rank"; // "rank" | "high" | "all"
   let openKeys = new Set();
   let statsModalOpen = false, wheelManagerOpen = false;
-  let spinning = false, pendingRender = false, animatedSpinSeq = -1, wheelAngle = 0, wheelRaf = null;
-  let lastRenderedStep = "", celebratedStatsG = -1, celebratedAllDoneG = -1;
+  let spinning = false, chargingSpin = false, pendingRender = false, animatedSpinSeq = -1, wheelAngle = 0, wheelRaf = null, chargeRaf = null;
+  let lastRenderedStep = "", celebratedStatsG = -1, celebratedAllDoneG = -1, celebratedEndG = -1;
   const app = $("#app");
 
   const ids = () => LS.get(IDS, []);
@@ -3536,10 +3689,30 @@ function startRoom(rawRoomId) {
   const inRoster = () => !!(st && me && st.names && st.names[me.pid]);
   const removedMe = () => !!(st && me && (st.removed || []).includes(me.pid));
 
+  function shuffleQids() {
+    const arr = ALL_QIDS.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = randInt(i + 1);
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
   function myDraft() {
     if (!me || !st) return {};
-    if (!me.draft || me.draft.g !== st.g) me.draft = { g: st.g, answers: {} };
+    if (!me.draft || me.draft.g !== st.g) {
+      me.draft = { g: st.g, answers: {}, order: shuffleQids() };
+      save();
+    } else if (!Array.isArray(me.draft.order) || me.draft.order.length !== ALL_QIDS.length) {
+      me.draft.order = shuffleQids();
+      save();
+    }
     return me.draft.answers;
+  }
+  function myQuizOrder() {
+    myDraft();
+    return (me && me.draft && Array.isArray(me.draft.order) && me.draft.order.length === ALL_QIDS.length)
+      ? me.draft.order
+      : ALL_QIDS;
   }
   function mySubmitted() {
     if (!me || !st) return null;
@@ -4059,10 +4232,16 @@ function startRoom(rawRoomId) {
       }
       schedulePub(0);
     },
-    finishGame() {
+    finishGame(skipConfirm = false) {
       if (!isLeader) return;
-      if (!confirm(T().finishConfirm)) return;
+      if (skipConfirm !== true && !confirm(T().finishConfirm)) return;
       L.phase = "end";
+      schedulePub(0);
+    },
+    resumeRoulette() {
+      if (!isLeader || L.phase !== "end") return;
+      if (!submittedActive().length) return;
+      L.phase = "roulette";
       schedulePub(0);
     },
     again() {
@@ -4325,7 +4504,7 @@ function startRoom(rawRoomId) {
 
   function statsBodyHtml(inModal = false, kind = "rank") {
     const t = T();
-    if (kind === "rank") return analyticsReportHtml(st);
+    if (kind === "rank") return analyticsReportHtml(st, openKeys);
     const stats = computeStats(st, me ? me.pid : null);
     const names = (st && st.names) || {};
     const subs = (st && st.submissions) || {};
@@ -4450,7 +4629,7 @@ function startRoom(rawRoomId) {
 
   /* ---------- render controller ---------- */
   function requestRender() {
-    if (spinning) { pendingRender = true; return; }
+    if (spinning || chargingSpin) { pendingRender = true; return; }
     if (st && st.phase === "quiz" && me && inRoster() && !mySubmitted() && $("#quizTracker")) {
       $("#quizTracker").innerHTML = quizTrackerHtml();
       const offSlot = $("#offlineSlot");
@@ -4510,7 +4689,7 @@ function startRoom(rawRoomId) {
   function renderCountryLogin() {
     const t = T();
     app.dataset.rlang = uiLang;
-    const prevTyped = $("#optName") ? $("#optName").value : pickName;
+    const prevTyped = $("#optName") ? $("#optName").value : (pickName || (DUAL ? AUTO_NAME : ""));
     const emblem = `<div class="heart-emblem" style="width:54px;height:54px;margin:0 auto 6px">
           <span class="ring"></span><span class="ring r2"></span>
           <div class="heart-core" style="width:44px;height:44px;font-size:22px">💓</div>
@@ -4522,6 +4701,7 @@ function startRoom(rawRoomId) {
     const body = pickStep === "tw"
       ? `<div class="country-flag" style="font-size:46px;margin:2px 0 6px">🇹🇼</div>
         <h1 style="font-size:22px;margin-bottom:4px">${esc(t.pickRoleTitle)}</h1>
+        ${pickName ? `<div style="margin:6px 0 2px"><span class="chip me">👤 ${esc(pickName)}</span></div>` : ""}
         <div class="country-grid role-grid" style="margin-top:12px">
           <button type="button" class="country-btn tw" data-role="leader">
             <span class="country-flag">👑</span>
@@ -4540,9 +4720,10 @@ function startRoom(rawRoomId) {
         <p class="xs muted" style="margin:0">${esc(t.pickNatSub)}</p>
         <label class="field" style="text-align:left;margin:10px 0 6px">
           <span class="lbl">${esc(t.optNameLbl)}</span>
-          <input id="optName" type="text" maxlength="16" autocomplete="off" placeholder="${esc(t.optNamePh)}" value="${esc(prevTyped)}" style="padding:9px 13px">
+          <input id="optName" type="text" maxlength="16" autocomplete="off" required placeholder="${esc(t.optNamePh)}" value="${esc(prevTyped)}" style="padding:9px 13px">
+          <div class="field-err" id="nameErr" role="alert"></div>
         </label>
-        <div class="country-grid nat-grid" style="margin-top:10px">
+        <div class="country-grid nat-grid" style="margin-top:8px">
           ${natBtn("tw", "🇹🇼", t.natTW)}
           ${natBtn("jp", "🇯🇵", t.natJP)}
           ${natBtn("kr", "🇰🇷", t.natKR)}
@@ -4557,9 +4738,28 @@ function startRoom(rawRoomId) {
       </div>
     </div>`;
 
+    const nameInp = $("#optName");
+    const nameErr = $("#nameErr");
+    if (nameInp) nameInp.oninput = () => {
+      pickName = nameInp.value.trim().slice(0, 16);
+      nameInp.classList.remove("input-err");
+      if (nameErr) nameErr.textContent = "";
+    };
     app.querySelectorAll("[data-nat]").forEach(btn => btn.onclick = () => {
       const nat = btn.dataset.nat;
-      pickName = ($("#optName") ? $("#optName").value : "").trim().slice(0, 16);
+      pickName = (nameInp ? nameInp.value : "").trim().slice(0, 16);
+      if (!pickName && !DUAL) {
+        if (nameInp) {
+          nameInp.classList.remove("input-err");
+          void nameInp.offsetWidth;
+          nameInp.classList.add("input-err");
+          nameInp.focus();
+        }
+        if (nameErr) nameErr.textContent = t.nameRequired;
+        toast(t.nameRequired);
+        return;
+      }
+      if (!pickName && DUAL) pickName = AUTO_NAME;
       if (nat === "tw") {
         pickStep = "tw";
         setUiLang(DUAL && AUTO_LANG ? AUTO_LANG : "zh");
@@ -4584,9 +4784,10 @@ function startRoom(rawRoomId) {
     bindCommon();
   }
 
+  const AUTO_PLACEHOLDER_RE = /^(台灣同學|한국 친구|日本メンバー|Player) \d+$/;
   function prevIds() {
     if (me || DUAL) return "";
-    const list = ids().filter(x => ON[x.pid] !== true);
+    const list = ids().filter(x => ON[x.pid] !== true && x.n && !AUTO_PLACEHOLDER_RE.test(x.n));
     if (!list.length) return "";
     return `<div class="card" style="margin-top:12px">
       <div class="qhead" style="margin-bottom:8px">${esc(T().resumeTitle)}</div>
@@ -4625,6 +4826,7 @@ function startRoom(rawRoomId) {
         ? `<div class="waiting"><span class="spinner"></span><span>${esc(t.syncingRoom)}</span></div>`
         : waitLeader(t.syncingRoom)}
     </div></div>`;
+    bindCommon();
   }
 
   function renderLobby() {
@@ -4685,48 +4887,52 @@ function startRoom(rawRoomId) {
         setTimeout(() => spawnHearts(18), 100);
       }
 
+      if (allDoneGroup) {
+        app.innerHTML = `<div class="wrap wide alldone-top">${header()}</div>
+        <div class="alldone-modal" role="dialog" aria-modal="true" aria-label="${esc(t.allSubmittedTitle)}">
+          <div class="alldone-box">
+            <div class="alldone-head">
+              <div class="alldone-head-info">
+                <div class="alldone-pill">🎉 ${esc(t.allSubmittedTitle)}（${esc(t.submittedCount(doneList.length, r.length))}）</div>
+                ${!isLeader ? `<div class="xs muted" style="margin-top:4px">${esc(t.waitNextStageAllDone)}</div>` : ""}
+              </div>
+              ${isLeader ? `<button type="button" class="btn pink" data-act="goRouletteDirect">${esc(t.closeStatsNextBtn)}</button>` : ""}
+            </div>
+            ${!isLeader && !leaderOnline() ? `<div style="padding:10px 18px 0">${waitLeader(t.waitNextStageAllDone)}</div>` : ""}
+            <div class="alldone-body">
+              ${analyticsReportHtml(st, openKeys)}
+            </div>
+          </div>
+        </div>`;
+        return;
+      }
+
       const doneChipsHtml = doneList.length
         ? chipsFor(doneList, () => ({ cls: "done", suffix: ` <span class="badge-mini">✓</span>` }))
         : `<div class="xs muted">—</div>`;
-      const pendingChipsHtml = pendingList.length
-        ? chipsFor(pendingList, pid => {
-            const n = (me && pid === me.pid) ? Object.keys(myDraft()).length : (prog[pid] || 0);
-            return { cls: "", suffix: ` <span class="badge-mini muted">${n}/${ALL_QIDS.length}</span>` };
-          })
-        : `<div class="cleared-badge">${esc(t.allClearedBadge)}</div>`;
-
-      let actionHtml = "";
-      if (allDoneGroup) {
-        actionHtml = isLeader
-          ? `<div class="leadbar" style="margin-top:2px;padding-top:10px">
-              <div class="next-actions">
-                <button type="button" class="btn pink block" data-act="goRouletteDirect">${esc(t.goRouletteDirectBtn)}</button>
-              </div>
-            </div>`
-          : (!leaderOnline()
-              ? waitLeader(t.waitNextStageAllDone)
-              : `<div class="waiting" style="padding:8px 4px"><span class="spinner"></span><span>${esc(t.waitNextStageAllDone)}</span></div>`);
-      } else {
-        actionHtml = isLeader
-          ? `<div class="leadbar" style="margin-top:2px;padding-top:10px">
-              <div class="who">${esc(t.leaderSkipHint)}</div>
-              <div class="lead-row">
-                <button type="button" class="btn ghost sm" data-act="forceRoulette">${esc(t.forceRoulette(doneList.length))}</button>
-              </div>
-            </div>`
-          : (!leaderOnline()
-              ? waitLeader(t.waitOthersQuiz)
-              : `<div class="waiting" style="padding:8px 4px"><span class="spinner"></span><span>${esc(t.waitOthersQuiz)}</span></div>`);
-      }
+      const pendingChipsHtml = chipsFor(pendingList, pid => {
+        const n = (me && pid === me.pid) ? Object.keys(myDraft()).length : (prog[pid] || 0);
+        return { cls: "", suffix: ` <span class="badge-mini muted">${n}/${ALL_QIDS.length}</span>` };
+      });
+      const actionHtml = isLeader
+        ? `<div class="leadbar" style="margin-top:2px;padding-top:10px">
+            <div class="who">${esc(t.leaderSkipHint)}</div>
+            <div class="lead-row">
+              <button type="button" class="btn ghost sm" data-act="forceRoulette">${esc(t.forceRoulette(doneList.length))}</button>
+            </div>
+          </div>`
+        : (!leaderOnline()
+            ? waitLeader(t.waitOthersQuiz)
+            : `<div class="waiting" style="padding:8px 4px"><span class="spinner"></span><span>${esc(t.waitOthersQuiz)}</span></div>`);
 
       app.innerHTML = `<div class="wrap fit-game">${header()}
         <div class="game-main">
         <div class="card done-status-card">
-          <div class="done-hero ${allDoneGroup ? "all-done" : ""}">
-            <div class="done-hero-icon">${allDoneGroup ? "🎉" : "💌"}</div>
+          <div class="done-hero">
+            <div class="done-hero-icon">💌</div>
             <div class="done-hero-body">
-              <h1>${esc(allDoneGroup ? t.allSubmittedTitle : t.quizSubmittedTitle)}</h1>
-              <p class="xs muted" style="margin:0">${esc(allDoneGroup ? t.allSubmittedSub : t.quizSubmittedSub)}</p>
+              <h1>${esc(t.quizSubmittedTitle)}</h1>
+              <p class="xs muted" style="margin:0">${esc(t.quizSubmittedSub)}</p>
               <div class="done-prog-row">
                 <span>${esc(t.submitStatus)}</span>
                 <span>${esc(t.submittedCount(doneList.length, r.length))}</span>
@@ -4737,11 +4943,14 @@ function startRoom(rawRoomId) {
 
           <div class="status-split">
             <div class="status-box done-box">
-              <div class="status-box-head"><span>${esc(t.doneGroupTitle(doneList.length))}</span></div>
+              <div class="status-box-head">
+                <span>${esc(t.doneGroupTitle(doneList.length))}</span>
+                <button type="button" class="linkbtn" id="renameBtn" style="padding:2px 6px;font-size:12px">✏️ ${esc(t.rename)}</button>
+              </div>
               ${doneChipsHtml}
             </div>
-            <div class="status-box wait-box ${allDoneGroup ? "cleared" : ""}">
-              ${pendingList.length ? `<div class="status-box-head"><span>${esc(t.pendingGroupTitle(pendingList.length))}</span></div>` : ""}
+            <div class="status-box wait-box">
+              <div class="status-box-head"><span>${esc(t.pendingGroupTitle(pendingList.length))}</span></div>
               ${pendingChipsHtml}
             </div>
           </div>
@@ -4750,33 +4959,45 @@ function startRoom(rawRoomId) {
         </div>
         </div>
       </div>`;
+      const rn = $("#renameBtn");
+      if (rn) rn.onclick = () => {
+        const next = prompt(t.renamePrompt, me.n);
+        if (next && next.trim()) {
+          me.n = next.trim().slice(0, 16);
+          save();
+          publishMe();
+          if (isLeader && L) { L.players[me.pid].n = me.n; claimTopic(); schedulePub(0); }
+          render();
+        }
+      };
       return;
     }
 
     const draft = myDraft();
-    const answeredCount = ALL_QIDS.filter(id => draft[id] === "A" || draft[id] === "B").length;
-    const allDone = answeredCount === ALL_QIDS.length;
-    quizIdx = Math.max(0, Math.min(ALL_QIDS.length - 1, quizIdx));
-    // No prev/next/jump navigation: always stay on the first unanswered question until all are done.
-    if (!allDone && draft[ALL_QIDS[quizIdx]]) {
-      const firstOpen = ALL_QIDS.findIndex(id => draft[id] !== "A" && draft[id] !== "B");
+    const order = myQuizOrder();
+    const answeredCount = order.filter(id => draft[id] === "A" || draft[id] === "B").length;
+    const allDone = answeredCount === order.length;
+    quizIdx = Math.max(0, Math.min(order.length - 1, quizIdx));
+    // No prev/next/jump navigation: always stay on the first unanswered question in the shuffled order until all are done.
+    if (!allDone && draft[order[quizIdx]]) {
+      const firstOpen = order.findIndex(id => draft[id] !== "A" && draft[id] !== "B");
       if (firstOpen >= 0) quizIdx = firstOpen;
     }
-    const q = BANK[quizIdx];
+    const q = QBY[order[quizIdx]] || BANK[0];
     const picked = draft[q.id] || null;
-    const pct = Math.round((answeredCount / ALL_QIDS.length) * 100);
 
     app.innerHTML = `<div class="wrap fit-game">${header()}
       <div class="game-main">
       <div class="card quiz-tracker" id="quizTracker">${quizTrackerHtml()}</div>
       <div class="card quiz-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
-          <span class="qhead">💗 ${esc(t.quizLabel)} ${quizIdx + 1} / ${ALL_QIDS.length}</span>
-          <span class="xs muted" style="font-weight:800">${esc(t.answeredProgress(answeredCount, ALL_QIDS.length))}</span>
+          <span class="qhead">💗 ${esc(t.quizLabel)}</span>
         </div>
-        <div class="pbar-wrap">
-          <div class="pbar"><i style="width:${pct}%"></i></div>
-          <span class="pbar-heart" style="left:${Math.max(4, Math.min(97, pct))}%">💓</span>
+        <div class="psteps" role="progressbar" aria-valuemin="0" aria-valuemax="${order.length}" aria-valuenow="${answeredCount}">
+          ${order.map((id, i) => {
+            const done = draft[id] === "A" || draft[id] === "B";
+            return `<span class="pstep ${done ? "done" : ""} ${i === quizIdx ? "cur" : ""}" data-pidx="${i}"></span>`;
+          }).join("")}
         </div>
         <h1 class="ask-prompt">${esc(pickText(q.ask))}</h1>
         <div class="choices">
@@ -4798,17 +5019,19 @@ function startRoom(rawRoomId) {
     app.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => {
       const k = b.dataset.pick;
       const d = myDraft();
-      const wasDone = ALL_QIDS.every(id => d[id] === "A" || d[id] === "B");
+      const wasDone = order.every(id => d[id] === "A" || d[id] === "B");
       d[q.id] = k;
       save();
       publishMe();
       if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
       if (!wasDone) {
         let next = -1;
-        for (let i = quizIdx + 1; i < ALL_QIDS.length; i++) { if (!d[ALL_QIDS[i]]) { next = i; break; } }
-        if (next === -1) { for (let i = 0; i < quizIdx; i++) { if (!d[ALL_QIDS[i]]) { next = i; break; } } }
+        for (let i = quizIdx + 1; i < order.length; i++) { if (!d[order[i]]) { next = i; break; } }
+        if (next === -1) { for (let i = 0; i < quizIdx; i++) { if (!d[order[i]]) { next = i; break; } } }
         if (next !== -1) {
           b.classList.add("sel");
+          const stepDot = app.querySelector(`.pstep[data-pidx="${quizIdx}"]`);
+          if (stepDot) stepDot.classList.add("done");
           setTimeout(() => { quizIdx = next; render(); }, 150);
           return;
         }
@@ -4818,7 +5041,7 @@ function startRoom(rawRoomId) {
     const subBtn = $("#submitQuiz");
     if (subBtn) subBtn.onclick = () => {
       const d = myDraft();
-      const missing = ALL_QIDS.findIndex(id => !d[id]);
+      const missing = order.findIndex(id => !d[id]);
       if (missing >= 0) { quizIdx = missing; toast(t.missingQToast); render(); return; }
       submitMine();
     };
@@ -4847,13 +5070,13 @@ function startRoom(rawRoomId) {
 
   function roundWords() {
     return ({
-      zh:{manage:"管理羅盤",excluded:"隔離名單",restore:"已放入隔離名單（取消勾選即可放回轉盤）",done:"他講完了",draw:"請按俄羅斯羅盤，選出下一人",waiting:"等待剛回答的人轉出下一位",first:"組長轉出第一位同學",waitFirst:"等待組長轉出第一位",waitDone:"等待組長確認「他講完了」",speaker:"本題回答者",empty:"目前沒有人可以抽選，請組長檢查隔離名單。",isolateRespin:(n,c)=>`🚫 將 ${n} 放入隔離名單並重轉此題（第 ${c} 次）`},
-      ko:{manage:"룰렛 명단 관리",excluded:"제외 명단",restore:"제외됨 (체크 해제하여 복귀)",done:"답변을 마쳤어요",draw:"룰렛을 눌러 다음 사람을 뽑아 주세요",waiting:"방금 답한 친구가 다음 사람을 뽑을 때까지 기다려요",first:"모둠장이 첫 번째 친구 뽑기",waitFirst:"모둠장이 첫 번째 친구를 뽑을 때까지 기다려요",waitDone:"모둠장의 답변 완료 확인을 기다려요",speaker:"이번 질문에 답할 사람",empty:"뽑을 사람이 없어요. 모둠장이 제외 명단을 확인해 주세요.",isolateRespin:(n,c)=>`🚫 ${n} 님 제외 후 이 문제 다시 돌리기 (${c}회차)`},
-      ja:{manage:"ルーレット名簿を管理",excluded:"隔離リスト",restore:"除外中（チェックを外すと戻ります）",done:"回答が終わりました",draw:"ルーレットを押して次の人を選ぼう",waiting:"今答えた人が次を選ぶのを待っています",first:"リーダーが最初の人を選ぶ",waitFirst:"リーダーの最初の抽選を待っています",waitDone:"リーダーの回答完了確認を待っています",speaker:"今回答える人",empty:"抽選できる人がいません。除外名簿を確認してください。",isolateRespin:(n,c)=>`🚫 ${n} さんを隔離してこの問題を再抽選（${c}回目）`},
-      en:{manage:"Manage wheel",excluded:"Isolated",restore:"Isolated from wheel (uncheck to restore)",done:"They have finished",draw:"Press the wheel to choose the next person",waiting:"Waiting for the previous speaker to draw",first:"Leader: draw the first person",waitFirst:"Waiting for the leader's first draw",waitDone:"Waiting for the leader to confirm the answer is finished",speaker:"Answering this question",empty:"No eligible participants. The leader can restore people in the wheel manager.",isolateRespin:(n,c)=>`🚫 Isolate ${n} & re-spin this topic (#${c})`}
+      zh:{manage:"管理羅盤",excluded:"隔離名單",restore:"已放入隔離名單（取消勾選即可放回轉盤）",done:"如果他已經回答完成，請按這裡",draw:"點中間的 ♥ 集氣，選出下一位同學",charging:"⚡ 集氣中…準備轉動！",waiting:"等待剛回答的人點中間的 ♥ 轉出下一位",first:"組長點中間的 ♥ 集氣，轉出第一位同學",waitFirst:"等待組長點中間的 ♥ 轉出第一位",speaker:"本題回答者",answeringNow:n=>`現在 ${n} 正要回答這個問題`,answeringMe:n=>`現在輪到你（${n}）正要回答這個問題`,samePick:"同樣選這個答案的有：",onlySpeaker:n=>`只有 ${n} 選了這個答案`,mySameSide:s=>`你也選了「${s}」｜跟自己選一樣的有：`,myOtherSide:s=>`你這題選了「${s}」`,sameAsMe:"跟自己選一樣的有：",onlyMe:"這題只有你自己選這個答案！",empty:"目前沒有人可以抽選，請組長檢查隔離名單。",isolateRespin:(n,c)=>`🚫 將 ${n} 放入隔離名單並重轉此題（第 ${c} 次）`},
+      ko:{manage:"룰렛 명단 관리",excluded:"제외 명단",restore:"제외됨 (체크 해제하여 복귀)",done:"답변을 마쳤다면 여기를 눌러 주세요",draw:"가운데 ♥ 를 눌러 기를 모으고 다음 사람을 뽑아요",charging:"⚡ 기 모으는 중… 곧 돌아가요!",waiting:"방금 답한 친구가 가운데 ♥ 를 누르기를 기다려요",first:"모둠장이 가운데 ♥ 를 눌러 첫 번째 친구 뽑기",waitFirst:"모둠장이 가운데 ♥ 를 누르기를 기다려요",speaker:"이번 질문에 답할 사람",answeringNow:n=>`지금 ${n} 님이 이 질문에 답할 차례예요`,answeringMe:n=>`지금 내 차례예요! (${n})`,samePick:"같은 답을 고른 친구: ",onlySpeaker:n=>`${n} 님만 이 답을 골랐어요`,mySameSide:s=>`나도 「${s}」 선택! 나와 같은 친구: `,myOtherSide:s=>`나는 「${s}」 선택`,sameAsMe:"나와 같은 친구: ",onlyMe:"이 답은 나 혼자 골랐어요!",empty:"뽑을 사람이 없어요. 모둠장이 제외 명단을 확인해 주세요.",isolateRespin:(n,c)=>`🚫 ${n} 님 제외 후 이 문제 다시 돌리기 (${c}회차)`},
+      ja:{manage:"ルーレット名簿を管理",excluded:"隔離リスト",restore:"除外中（チェックを外すと戻ります）",done:"回答が終わったらここを押してください",draw:"真ん中の ♥ を押してチャージし、次の人を選ぼう",charging:"⚡ パワーチャージ中…もうすぐ回転！",waiting:"今答えた人が真ん中の ♥ を押すのを待っています",first:"リーダーが真ん中の ♥ を押して最初の人を選ぶ",waitFirst:"リーダーが真ん中の ♥ を押すのを待っています",speaker:"今回答える人",answeringNow:n=>`いま ${n} さんがこの質問に答えます`,answeringMe:n=>`いまあなたの番です！（${n}）`,samePick:"同じ答えを選んだ人：",onlySpeaker:n=>`${n} さんだけがこの答えを選びました`,mySameSide:s=>`あなたも「${s}」を選択｜自分と同じ人：`,myOtherSide:s=>`あなたは「${s}」を選択`,sameAsMe:"自分と同じ人：",onlyMe:"この答えを選んだのはあなただけ！",empty:"抽選できる人がいません。除外名簿を確認してください。",isolateRespin:(n,c)=>`🚫 ${n} さんを隔離してこの問題を再抽選（${c}回目）`},
+      en:{manage:"Manage wheel",excluded:"Isolated",restore:"Isolated from wheel (uncheck to restore)",done:"Click here once they finish answering",draw:"Tap the ♥ in the center to charge up and spin!",charging:"⚡ Charging up… ready to spin!",waiting:"Waiting for the previous speaker to tap ♥",first:"Leader: tap the ♥ in the center to draw first!",waitFirst:"Waiting for the leader to tap ♥",speaker:"Answering this question",answeringNow:n=>`${n} is about to answer this question`,answeringMe:n=>`It's your turn (${n}) to answer this question`,samePick:"Also picked this answer: ",onlySpeaker:n=>`Only ${n} picked this answer`,mySameSide:s=>`You also picked "${s}" · Same as you: `,myOtherSide:s=>`You picked "${s}"`,sameAsMe:"Same as you: ",onlyMe:"Only you picked this answer!",empty:"No eligible participants. The leader can restore people in the wheel manager.",isolateRespin:(n,c)=>`🚫 Isolate ${n} & re-spin this topic (#${c})`}
     })[uiLang] || roundWordsEnglish();
   }
-  function roundWordsEnglish() { return {manage:"Manage wheel",excluded:"Isolated",restore:"Isolated from wheel (uncheck to restore)",done:"They have finished",draw:"Draw next person",waiting:"Waiting",first:"First draw",waitFirst:"Waiting for leader",waitDone:"Waiting for leader",speaker:"Speaker",empty:"No eligible participants",isolateRespin:(n,c)=>`🚫 Isolate ${n} & re-spin this topic (#${c})`}; }
+  function roundWordsEnglish() { return {manage:"Manage wheel",excluded:"Isolated",restore:"Isolated from wheel (uncheck to restore)",done:"Click here once they finish answering",draw:"Tap ♥ in the center to spin",charging:"⚡ Charging up…",waiting:"Waiting",first:"Tap ♥ to draw first",waitFirst:"Waiting for leader",speaker:"Speaker",answeringNow:n=>`${n} is about to answer this question`,answeringMe:n=>`It's your turn (${n}) to answer`,samePick:"Also picked this answer: ",onlySpeaker:n=>`Only ${n} picked this answer`,mySameSide:s=>`You also picked "${s}" · Same as you: `,myOtherSide:s=>`You picked "${s}"`,sameAsMe:"Same as you: ",onlyMe:"Only you picked this answer!",empty:"No eligible participants",isolateRespin:(n,c)=>`🚫 Isolate ${n} & re-spin this topic (#${c})`}; }
   function renderWheelManager() {
     const old = $("#wheelManagerModal"); if (old) old.remove();
     if (!wheelManagerOpen || !isLeader || !L) return;
@@ -4881,12 +5104,16 @@ function startRoom(rawRoomId) {
     const canDraw = ready && me && (speakerActive ? turn.pid === me.pid : isLeader);
     let content;
     if (ready || shouldAnimate) {
+      const canTapHeart = !shouldAnimate && canDraw && eligible.length > 0;
+      const hubHtml = canTapHeart
+        ? `<button type="button" class="wheel-hub can-spin" id="spinBtn" aria-label="${esc(turn ? words.draw : words.first)}"><span class="hub-fill" aria-hidden="true"></span><span class="hub-ico" aria-hidden="true">♥</span></button>`
+        : `<div class="wheel-hub ${shouldAnimate ? "charged" : ""}" aria-hidden="true"><span class="hub-fill"></span><span class="hub-ico">♥</span></div>`;
       content = `<div class="round-dialog wheel-dialog" role="dialog" aria-modal="true" aria-label="${esc(t.rouletteTitle)}"><div class="round-box">
-        <h2>${esc(shouldAnimate ? t.spinningStatus : turn ? words.draw : words.first)}</h2>
-        <div class="wheel-stage"><div class="wheel-pointer" id="wheelPtr"></div><canvas id="wheelCanvas"></canvas><div class="wheel-hub" aria-hidden="true">♥</div></div>
+        <h2 id="wheelHeading">${esc(shouldAnimate ? t.spinningStatus : turn ? words.draw : words.first)}</h2>
+        <div class="wheel-stage"><div class="wheel-pointer" id="wheelPtr"></div><canvas id="wheelCanvas"></canvas>${hubHtml}</div>
         <div class="spin-legend">${wheelPids.map(pid => `<span><i style="background:${esc(wheelColor(Math.max(0,Object.keys(names).indexOf(pid))))}"></i>${esc(names[pid]?.n || "?")}</span>`).join("")}</div>
-        ${!shouldAnimate ? canDraw ? `<button class="btn block" id="spinBtn" ${!eligible.length ? "disabled" : ""}>🎡 ${esc(turn ? words.draw : words.first)}</button>` : `<p>${esc(turn ? words.waiting : words.waitFirst)}</p>` : ""}
-        ${!shouldAnimate && !eligible.length ? `<p role="status">${esc(words.empty)}</p>` : ""}
+        ${!shouldAnimate && !canDraw ? `<p class="center muted small" style="margin-top:10px">${esc(turn ? words.waiting : words.waitFirst)}</p>` : ""}
+        ${!shouldAnimate && !eligible.length ? `<p role="status" class="center">${esc(words.empty)}</p>` : ""}
       </div></div>`;
     } else {
       const q = QBY[turn.qid], side = turn.ans === "A" ? q.a : q.b;
@@ -4894,31 +5121,167 @@ function startRoom(rawRoomId) {
       const pickCount = Number(turn.pickCount) || (st.turnHistory || []).filter(h => h.pid === turn.pid).length;
       const canIsolateTw = isLeader && natOf(person) === "tw" && pickCount >= 3;
       const hasOtherEligible = eligible.some(pid => pid !== turn.pid);
+      const subs = st.submissions || {};
+      const subPids = Object.keys(subs).filter(pid => names[pid]);
+      const tagOf = pid => `${flagOf(names[pid].c)} ${esc(names[pid].n)}`;
+      const isSpeakerMe = !!(me && turn.pid === me.pid);
+      const speakerLabel = `${flagOf(person.c)} ${person.n}`;
+      const sameSpeaker = subPids.filter(pid => pid !== turn.pid && subs[pid] && subs[pid][turn.qid] === turn.ans);
+      const myAns = me && subs[me.pid] ? subs[me.pid][turn.qid] : null;
+      const mySide = myAns === "A" ? q.a : myAns === "B" ? q.b : null;
+      const sameAsMe = myAns ? subPids.filter(pid => pid !== me.pid && subs[pid] && subs[pid][turn.qid] === myAns) : [];
+      const sep = uiLang === "en" ? ", " : "、";
+      const sameSpeakerHtml = sameSpeaker.length
+        ? `🤝 ${esc(words.samePick)}<b>${sameSpeaker.map(tagOf).join(sep)}</b>`
+        : `🌟 ${esc(words.onlySpeaker(person.n))}`;
+      let myMatchHtml = "";
+      if (mySide && !isSpeakerMe) {
+        const myAnsLabel = `${mySide.e} ${pickText(mySide)}`;
+        if (myAns === turn.ans) {
+          myMatchHtml = `<div class="picked-me-row match">💓 ${esc(words.mySameSide(myAnsLabel))}<b>${sameAsMe.map(tagOf).join(sep)}</b></div>`;
+        } else {
+          myMatchHtml = `<div class="picked-me-row">🙋 ${esc(words.myOtherSide(myAnsLabel))}｜${sameAsMe.length ? `${esc(words.sameAsMe)}<b>${sameAsMe.map(tagOf).join(sep)}</b>` : esc(words.onlyMe)}</div>`;
+        }
+      }
       content = `<div class="round-dialog question-dialog" role="dialog" aria-modal="true" aria-label="${esc(t.followupLabel)}"><div class="round-box">
-        <div class="round-heading"><div class="qhead">${esc(t.topicNth((st.usedQids || []).length,ALL_QIDS.length))} · ${esc(words.speaker)}</div><h1>🎯 ${flagOf(person.c)} ${esc(person.n)}</h1></div>
-        <div class="round-controls">${isLeader
-          ? `<button class="btn block" data-act="markAnswered">✅ ${esc(words.done)}</button>${canIsolateTw ? `<button class="btn coral sm block" data-act="respinExclude" ${!hasOtherEligible ? "disabled" : ""}>${esc(words.isolateRespin(person.n, pickCount))}</button>` : ""}`
-          : `<p>${esc(words.waitDone)}</p>`}</div>
-        <div class="followup-box"><div class="followup-k">💬 ${esc(t.followupLabel)}</div><div class="followup-text">${esc(pickText(followup))}</div></div>
-        <details class="answer-context"><summary>${esc(pickText(q.ask))}</summary><p>${esc(side.e)} ${esc(pickText(side))}</p></details>
+        <div class="round-heading">
+          <div class="qhead">${esc(words.speaker)}</div>
+          <h1>🎯 ${esc(isSpeakerMe ? words.answeringMe(speakerLabel) : words.answeringNow(speakerLabel))}</h1>
+        </div>
+        ${isLeader ? `<div class="round-controls">
+          <button class="btn block" data-act="markAnswered">✅ ${esc(words.done)}</button>
+          ${canIsolateTw ? `<button class="btn coral sm block" data-act="respinExclude" ${!hasOtherEligible ? "disabled" : ""}>${esc(words.isolateRespin(person.n, pickCount))}</button>` : ""}
+        </div>` : ""}
+        <div class="picked-box ${turn.ans}">
+          <div class="picked-q-title">❓ ${esc(pickText(q.ask))}</div>
+          <div class="picked-ans">
+            <span class="emo">${esc(side.e)}</span>
+            <div>
+              <div class="xs muted">${esc(t.pickedBy(person.n))}</div>
+              <div class="ans-lbl">${esc(pickText(side))}</div>
+            </div>
+          </div>
+          <div class="picked-same">${sameSpeakerHtml}</div>
+          ${myMatchHtml}
+        </div>
+        <div class="followup-box"><div class="followup-k">${esc(t.followupLabel)}</div><div class="followup-text">${esc(pickText(followup))}</div></div>
       </div></div>`;
     }
-    app.innerHTML = `<div class="wrap wide fit-game">${header(`${isLeader ? `<button class="btn ghost xs-btn" data-open-wheel-manager>⚙️ ${esc(words.manage)}</button>` : ""}${(st.turnHistory || []).length ? `<button class="btn ghost xs-btn" id="openHistBtn">📜 ${(st.turnHistory || []).length}</button>` : ""}`)}
+    const histLen = (st.turnHistory || []).length;
+    app.innerHTML = `<div class="wrap wide fit-game">${header(`<button type="button" class="btn pink xs-btn" data-open-stats>${esc(t.statsBtn)}</button>${isLeader ? `<button class="btn ghost xs-btn" data-open-wheel-manager>⚙️ ${esc(words.manage)}</button>` : ""}${histLen ? `<button class="btn ghost xs-btn" data-open-hist>📜 ${histLen}</button>` : ""}`)}
       <div class="round-stage">${content}</div>
-      ${isLeader ? `<button class="btn ghost sm" data-act="finishGame">${esc(t.finishGameBtn)}</button>` : ""}</div>`;
-    if (isLeader) {
-      const box = app.querySelector(".round-box");
-      if (box) box.insertAdjacentHTML("afterbegin", `<button class="btn ghost xs-btn" data-open-wheel-manager>⚙️ ${esc(words.manage)}</button>`);
+    </div>`;
+    const box = app.querySelector(".round-box");
+    if (box) {
+      box.insertAdjacentHTML("afterbegin", `<div class="round-tools">
+        <div class="round-tools-left">${isLeader ? `<button type="button" class="btn ghost xs-btn" data-open-wheel-manager>⚙️ ${esc(words.manage)}</button>` : ""}</div>
+        <div class="round-tools-right">
+          <button type="button" class="btn pink xs-btn" data-open-stats>${esc(t.statsBtn)}</button>
+          ${histLen ? `<button type="button" class="btn ghost xs-btn" data-open-hist>📜 ${histLen}</button>` : ""}
+        </div>
+      </div>`);
+      if (isLeader && !shouldAnimate) {
+        box.insertAdjacentHTML("beforeend", `<div class="round-end-zone"><button type="button" class="end-safe-btn" data-open-finish>${esc(t.finishGameBtn)}</button></div>`);
+      }
     }
     const canvas = $("#wheelCanvas");
     if (canvas) drawWheel(canvas,wheelPids,wheelAngle);
     if (shouldAnimate) startWheelAnimation(turn);
     const spin = $("#spinBtn");
-    if (spin) spin.onclick = () => { spin.disabled = true; sendCmd({type:"spin",by:me.pid,spinSeq:st.spinSeq}); };
+    if (spin) spin.onclick = () => {
+      if (chargingSpin || spin.dataset.charging === "1") return;
+      chargingSpin = true;
+      spin.dataset.charging = "1";
+      spin.classList.remove("can-spin");
+      spin.classList.add("charging");
+      const heading = $("#wheelHeading");
+      if (heading) heading.textContent = words.charging;
+      const fill = $(".hub-fill", spin);
+      const t0 = performance.now();
+      const duration = 900;
+      const seqSnap = st.spinSeq;
+      let lastTickStep = -1;
+      cancelAnimationFrame(chargeRaf);
+      const step = now => {
+        if (!spin.isConnected || dead) { chargingSpin = false; return; }
+        const p = Math.min(1, (now - t0) / duration);
+        const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        if (fill) fill.style.height = (eased * 100).toFixed(1) + "%";
+        if (eased >= 0.44) spin.classList.add("full-color");
+        const shake = p > 0.5 ? Math.sin(now * 0.08) * (p - 0.5) * 3.5 : 0;
+        const scale = 1 + eased * 0.16;
+        spin.style.transform = `translateX(${shake.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+        spin.style.boxShadow = `0 0 ${Math.round(12 + eased * 28)}px rgba(240,72,142,${(0.35 + eased * 0.55).toFixed(2)})`;
+        const tickStep = Math.floor(p * 6);
+        if (tickStep > lastTickStep && p < 0.98) {
+          lastTickStep = tickStep;
+          if (!DUAL || SLOT === "p1") playTick(420 + tickStep * 85, 0.035);
+        }
+        if (p < 1) {
+          chargeRaf = requestAnimationFrame(step);
+        } else {
+          spin.classList.add("charged");
+          spin.style.transform = "";
+          chargingSpin = false;
+          spawnHearts(10);
+          sendCmd({ type: "spin", by: me.pid, spinSeq: seqSnap });
+        }
+      };
+      chargeRaf = requestAnimationFrame(step);
+    };
     app.querySelectorAll("[data-open-wheel-manager]").forEach(manage => manage.onclick = () => { wheelManagerOpen = true; renderWheelManager(); });
-    const history = $("#openHistBtn");
-    if (history) history.onclick = () => renderHistModal((st.turnHistory || []).slice().reverse());
+    app.querySelectorAll("[data-open-stats]").forEach(b => b.onclick = () => { statsModalOpen = true; renderStatsModal(); });
+    app.querySelectorAll("[data-open-hist]").forEach(b => b.onclick = () => renderHistModal((st.turnHistory || []).slice().reverse()));
+    app.querySelectorAll("[data-open-finish]").forEach(b => b.onclick = () => openFinishModal());
     renderWheelManager();
+  }
+
+  function openFinishModal() {
+    if (!isLeader || !st) return;
+    const t = T();
+    const old = $("#finishModal"); if (old) old.remove();
+    const hist = st.turnHistory || [];
+    const names = st.names || {};
+    const subPids = Object.keys(st.submissions || {}).filter(pid => names[pid]);
+    const allPids = subPids.length ? subPids : Object.keys(names);
+    const unspoken = allPids.filter(pid => !hist.some(h => h.pid === pid)).map(pid => `${flagOf(names[pid].c)} ${names[pid].n}`);
+    const sep = uiLang === "en" ? ", " : "、";
+
+    const m = document.createElement("div");
+    m.id = "finishModal";
+    m.className = "modal";
+    m.style.zIndex = "160";
+    m.innerHTML = `<div class="box" style="max-width:460px">
+      <div class="modal-head">
+        <h2>🏁 ${esc(t.finishModalTitle)}</h2>
+        <button type="button" class="close-x" id="closeFinish">×</button>
+      </div>
+      <p class="small muted" style="margin:0 0 10px;line-height:1.6">${esc(t.finishModalSub(hist.length))}</p>
+      ${unspoken.length ? `<div class="finish-warn">${esc(t.finishUnspokenWarn(unspoken.join(sep)))}</div>` : ""}
+      <div class="action-stack" style="margin-top:14px">
+        <button type="button" class="btn block" id="cancelFinishBtn">${esc(t.finishCancelBtn)}</button>
+        <button type="button" class="btn coral sm block" id="confirmFinishBtn" disabled>${esc(t.finishUnlockSec(2))}</button>
+      </div>
+    </div>`;
+    document.body.appendChild(m);
+    let left = 2;
+    const confirmBtn = $("#confirmFinishBtn", m);
+    const timer = setInterval(() => {
+      left--;
+      if (!m.isConnected) { clearInterval(timer); return; }
+      if (left > 0) {
+        confirmBtn.textContent = t.finishUnlockSec(left);
+      } else {
+        clearInterval(timer);
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = t.finishConfirmBtn;
+      }
+    }, 900);
+    const close = () => { clearInterval(timer); m.remove(); };
+    m.onclick = e => { if (e.target === m) close(); };
+    $("#closeFinish", m).onclick = close;
+    $("#cancelFinishBtn", m).onclick = close;
+    confirmBtn.onclick = () => { close(); act.finishGame(true); };
   }
 
   function renderHistModal(hist) {
@@ -4929,7 +5292,7 @@ function startRoom(rawRoomId) {
     m.className = "modal";
     m.innerHTML = `<div class="box">
       <div class="modal-head">
-        <h2>📜 ${esc(t.histTitle(hist.length, ALL_QIDS.length))}</h2>
+        <h2>📜 ${esc(t.histTitle(hist.length))}</h2>
         <button type="button" class="close-x" id="closeHist">×</button>
       </div>
       ${analyticsReportHtml(st)}
@@ -4973,19 +5336,63 @@ function startRoom(rawRoomId) {
   function renderEnd() {
     const t = T();
     const hist = st.turnHistory || [];
+    const names = st.names || {};
+    const subPids = Object.keys(st.submissions || {}).filter(pid => names[pid]);
+    const allPids = subPids.length ? subPids : Object.keys(names);
+    const counts = allPids.map(pid => ({
+      pid,
+      p: names[pid],
+      count: hist.filter(h => h.pid === pid).length
+    }));
+    const spoken = counts.filter(x => x.count > 0).sort((a, b) => b.count - a.count);
+    const unspoken = counts.filter(x => x.count === 0);
+
+    if (celebratedEndG !== st.g) {
+      celebratedEndG = st.g;
+      setTimeout(() => spawnHearts(22), 140);
+    }
+
+    const spokenHtml = spoken.length
+      ? `<div class="chips">${spoken.map(x => `<span class="chip done ${me && x.pid === me.pid ? "me" : ""}"><span>${flagOf(x.p.c)}</span>${esc(x.p.n)} <span class="speak-count-badge">${esc(t.timesUnit(x.count))}</span></span>`).join("")}</div>`
+      : `<div class="xs muted">—</div>`;
+    const unspokenHtml = unspoken.length
+      ? `<div class="chips">${unspoken.map(x => `<span class="chip ${me && x.pid === me.pid ? "me" : ""}"><span>${flagOf(x.p.c)}</span>${esc(x.p.n)} <span class="speak-zero-badge">${esc(t.unspokenUnit)}</span></span>`).join("")}</div>`
+      : `<div class="cleared-badge">${esc(t.allSpokeBadge)}</div>`;
+
+    const canResume = isLeader && subPids.length > 0 && ((st.usedQids || []).length < ALL_QIDS.length || (st.turn && st.turn.stage === "answer"));
+
     app.innerHTML = `<div class="wrap wide">${header()}
       <div class="card">
-        <div class="center" style="margin-bottom:14px">
-          <div style="font-size:48px">🏆</div>
+        <div class="warm-closing">
+          <div style="font-size:44px;line-height:1">🌸💖✨</div>
           <h1>${esc(t.endTitle)}</h1>
-          <p class="small muted">${esc(t.endSub(hist.length))}</p>
+          <p class="warm-closing-msg">${esc(t.warmClosingMsg)}</p>
+          <div class="warm-pills">
+            <span class="warm-pill">${esc(t.endTopicsPill(hist.length))}</span>
+            <span class="warm-pill">${esc(t.endSpeakersPill(spoken.length, allPids.length))}</span>
+          </div>
         </div>
+        ${canResume ? `<div style="margin:-4px 0 12px;text-align:center"><button type="button" class="btn ghost sm" data-act="resumeRoulette">${esc(t.resumeRouletteBtn)}</button></div>` : ""}
+
+        <section class="speak-summary">
+          <div class="speak-summary-head">${esc(t.speakSummaryTitle)}</div>
+          <div class="status-split">
+            <div class="status-box done-box">
+              <div class="status-box-head"><span>${esc(t.spokenGroupTitle(spoken.length))}</span></div>
+              ${spokenHtml}
+            </div>
+            <div class="status-box wait-box ${!unspoken.length ? "cleared" : ""}">
+              ${unspoken.length ? `<div class="status-box-head"><span>${esc(t.unspokenGroupTitle(unspoken.length))}</span></div>` : ""}
+              ${unspokenHtml}
+            </div>
+          </div>
+        </section>
+
         ${statsBodyHtml(false)}
+
         ${hist.length ? `<details class="qbreakdown" data-dkey="end_hist" ${openKeys.has("end_hist") ? "open" : ""}>
           <summary>🎡 ${esc(t.endHistTitle(hist.length))}</summary>
-          ${analyticsReportHtml(st)}
-      <div class="insight-card">${esc(smallText("coverage"))} ${new Set(hist.map(h => h.pid)).size} / ${Object.keys(st.submissions || {}).filter(pid => st.names[pid]).length}</div>
-      <div class="hist-list">${hist.map((h, i) => {
+          <div class="hist-list">${hist.map((h, i) => {
             const q = QBY[h.qid], side = q ? (h.ans === "A" ? q.a : q.b) : null;
             const fq = side ? (side.followups[h.fi] || side.followups[0]) : null;
             return `<div class="hist-item">
@@ -4995,7 +5402,10 @@ function startRoom(rawRoomId) {
           }).join("")}</div>
         </details>` : ""}
         <aside class="disclaimer">${esc(t.disclaimer)}</aside>
-        ${isLeader ? `<div class="leadbar"><button type="button" class="btn block" data-act="again">${esc(t.playAgain)}</button></div>` : ""}
+        ${isLeader ? `<div class="leadbar">
+          ${canResume ? `<button type="button" class="btn ghost block" data-act="resumeRoulette">${esc(t.resumeRouletteBtn)}</button>` : ""}
+          <button type="button" class="btn block" data-act="again">${esc(t.playAgain)}</button>
+        </div>` : ""}
       </div>
     </div>`;
   }
