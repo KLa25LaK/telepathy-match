@@ -396,6 +396,11 @@ h2{font-size:18px;margin:0 0 10px;line-height:1.35}
 .phase-pill{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#ffe4f0,#efe5ff);color:#8d3670}
 .admin-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .add-form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:10px}
+.admin-tools-grid{display:grid;grid-template-columns:minmax(210px,1fr) minmax(240px,1.35fr) auto;gap:12px;align-items:end;margin-top:12px}
+.admin-inline{display:flex;gap:7px;align-items:center}
+.admin-inline select,.admin-inline input{flex:1;min-width:0;padding:10px 12px;border-radius:13px;border:1.5px solid #efd2e5;background:rgba(255,255,255,.94);color:var(--ink);font-size:15px}
+.admin-inline .btn{flex:none;min-height:42px;padding:8px 14px;font-size:14px}
+@media(max-width:860px){.admin-tools-grid{grid-template-columns:1fr}}
 
 /* quiz stage (1-screen fit!) */
 .quiz-tracker{display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;padding:9px 14px}
@@ -2240,8 +2245,18 @@ const I18N = {
     presetQuickLbl: "快速設為總數：",
     presetApplyBtn: "套用",
     presetOption: n => `${n} 組`,
-    addCountLbl: rem => `選擇要新增的房間數量（上限 30 間，還可新增 ${rem} 間）`,
+    addCountLbl: rem => `新增幾間房間（上限 30，還可新增 ${rem}）`,
     addCountOpt: n => `新增 ${n} 間`,
+    addBatchBtn: "➕ 新增",
+    addNamedLbl: "新增特定名稱房間",
+    addNamedPh: n => `輸入房名（留空為第 ${n} 組）`,
+    addNamedBtn: "➕ 新增此房",
+    delAllLbl: "清空所有房間",
+    delAllBtn: "🗑️ 刪除全部房間",
+    delAllConfirm: n => `確定要刪除全部 ${n} 間正式房間嗎？所有房內學生會返回首頁。`,
+    delAllToast: "已刪除全部正式房間",
+    copyAllLinksBtn: "📋 複製所有房間連結",
+    copiedAllLinks: n => `已一次複製全部 ${n} 間房間連結！`,
     batchAutoPh: (a, b) => `將自動建立：第 ${a} 組 ～ 第 ${b} 組`,
     roomLimitFull: "已達上限（最多 30 間房間）",
     addedBatchToast: (c, total) => `已一次新增 ${c} 間房間（目前共 ${total} 間）`,
@@ -2257,8 +2272,8 @@ const I18N = {
     copyLink: "📋 複製連結",
     copiedLink: "已複製房間直連網址！",
     openRoom: "開啟 ↗",
-    resetShort: "🔄 重置",
-    delShort: "🗑️ 刪除",
+    resetShort: "🔄 重置該房進度",
+    delShort: "🗑️ 刪掉此房間",
     noFormalRooms: "目前沒有正式房間，請在上方新增。",
     addedToast: n => `已新增 ${n}`,
     presetConfirm: n => `確定把正式房間重設為第 1～${n} 組嗎？`,
@@ -2477,8 +2492,18 @@ const I18N = {
     presetQuickLbl: "Quick set total:",
     presetApplyBtn: "Apply",
     presetOption: n => `${n} Rooms`,
-    addCountLbl: rem => `How many rooms to add (max 30 total, ${rem} left)`,
+    addCountLbl: rem => `Add multiple rooms (max 30, ${rem} left)`,
     addCountOpt: n => `Add ${n}`,
+    addBatchBtn: "➕ Add",
+    addNamedLbl: "Add a named room",
+    addNamedPh: n => `Custom name (blank = Group ${n})`,
+    addNamedBtn: "➕ Add Room",
+    delAllLbl: "Clear all rooms",
+    delAllBtn: "🗑️ Delete All Rooms",
+    delAllConfirm: n => `Delete ALL ${n} formal rooms? Players inside will return to home.`,
+    delAllToast: "Deleted all formal rooms",
+    copyAllLinksBtn: "📋 Copy All Room Links",
+    copiedAllLinks: n => `Copied links for all ${n} rooms!`,
     batchAutoPh: (a, b) => `Auto-creates Groups ${a}–${b}`,
     roomLimitFull: "Limit reached (max 30 rooms)",
     addedBatchToast: (c, total) => `Added ${c} room(s) (${total} total)`,
@@ -2494,8 +2519,8 @@ const I18N = {
     copyLink: "📋 Copy Link",
     copiedLink: "Direct room link copied!",
     openRoom: "Open ↗",
-    resetShort: "🔄 Reset",
-    delShort: "🗑️ Delete",
+    resetShort: "🔄 Reset Progress",
+    delShort: "🗑️ Delete Room",
     noFormalRooms: "No formal rooms yet. Add one above.",
     addedToast: n => `Added ${n}`,
     presetConfirm: n => `Reset formal rooms to Groups 1–${n}?`,
@@ -2714,8 +2739,18 @@ const I18N = {
     presetQuickLbl: "전체 방 개수 설정:",
     presetApplyBtn: "적용",
     presetOption: n => `${n}모둠`,
-    addCountLbl: rem => `추가할 방 개수 선택 (최대 30개, ${rem}개 추가 가능)`,
+    addCountLbl: rem => `여러 방 한 번에 추가 (최대 30, ${rem}개 가능)`,
     addCountOpt: n => `${n}개 추가`,
+    addBatchBtn: "➕ 추가",
+    addNamedLbl: "특정 이름의 방 추가",
+    addNamedPh: n => `방 이름 입력 (비우면 ${n}모둠)`,
+    addNamedBtn: "➕ 이 방 추가",
+    delAllLbl: "모든 방 비우기",
+    delAllBtn: "🗑️ 전체 방 삭제",
+    delAllConfirm: n => `정식 방 ${n}개를 모두 삭제할까요? 방 안의 학생들은 첫 화면으로 이동해요.`,
+    delAllToast: "모든 정식 방을 삭제했어요",
+    copyAllLinksBtn: "📋 모든 방 링크 한 번에 복사",
+    copiedAllLinks: n => `전체 ${n}개 방 링크를 복사했어요!`,
     batchAutoPh: (a, b) => `자동 생성: ${a}모둠 ~ ${b}모둠`,
     roomLimitFull: "최대 개수 도달 (최대 30개)",
     addedBatchToast: (c, total) => `방 ${c}개 추가 완료 (총 ${total}개)`,
@@ -2731,8 +2766,8 @@ const I18N = {
     copyLink: "📋 링크 복사",
     copiedLink: "방 바로가기 링크를 복사했어요!",
     openRoom: "열기 ↗",
-    resetShort: "🔄 초기화",
-    delShort: "🗑️ 삭제",
+    resetShort: "🔄 진행 초기화",
+    delShort: "🗑️ 이 방 삭제",
     noFormalRooms: "정식 방이 없어요. 위에서 추가해 주세요.",
     addedToast: n => `${n} 추가 완료`,
     presetConfirm: n => `정식 방을 1~${n}모둠으로 재설정할까요?`,
@@ -2951,8 +2986,18 @@ const I18N = {
     presetQuickLbl: "合計ルーム数を一括設定：",
     presetApplyBtn: "適用",
     presetOption: n => `${n}グループ`,
-    addCountLbl: rem => `追加するルーム数を選択（最大30室・あと${rem}室追加可）`,
+    addCountLbl: rem => `まとめて追加（最大30室・あと${rem}室）`,
     addCountOpt: n => `${n}室追加`,
+    addBatchBtn: "➕ 追加",
+    addNamedLbl: "指定した名前でルーム追加",
+    addNamedPh: n => `ルーム名（空欄でグループ ${n}）`,
+    addNamedBtn: "➕ この部屋を追加",
+    delAllLbl: "すべての部屋を削除",
+    delAllBtn: "🗑️ 全ルームを削除",
+    delAllConfirm: n => `全${n}ルームをすべて削除しますか？中の生徒はホームに戻されます。`,
+    delAllToast: "すべての正式ルームを削除しました",
+    copyAllLinksBtn: "📋 全ルームのリンクを一括コピー",
+    copiedAllLinks: n => `全${n}ルームのリンクをコピーしました！`,
     batchAutoPh: (a, b) => `自動作成：グループ ${a} 〜 グループ ${b}`,
     roomLimitFull: "上限に達しました（最大30室）",
     addedBatchToast: (c, total) => `${c}室まとめて追加しました（全${total}室）`,
@@ -2968,8 +3013,8 @@ const I18N = {
     copyLink: "📋 リンクをコピー",
     copiedLink: "直リンクをコピーしました！",
     openRoom: "開く ↗",
-    resetShort: "🔄 リセット",
-    delShort: "🗑️ 削除",
+    resetShort: "🔄 進行をリセット",
+    delShort: "🗑️ この部屋を削除",
     noFormalRooms: "まだルームがありません。上から追加してください。",
     addedToast: n => `${n}を追加しました`,
     presetConfirm: n => `正式ルームを1〜${n}に再設定しますか？`,
@@ -3312,7 +3357,7 @@ function loginError(error) {
 }
 
 const BUILD_VERSION = "20261215-2324";
-const MODIFIED_AT = "2026-12-16T09:12:00+08:00";
+const MODIFIED_AT = "2026-12-16T09:20:00+08:00";
 function baseQuery(extra = {}) {
   const p = new URLSearchParams();
   if (params.get("b")) p.set("b", params.get("b"));
@@ -6166,27 +6211,39 @@ function startAdmin() {
             <button type="button" class="btn ghost xs-btn" id="applyPresetBtn">${esc(t.presetApplyBtn)}</button>
           </div>
         </div>
-        <div class="add-form" style="grid-template-columns:minmax(150px,220px) 1fr auto">
-          <label class="field" style="margin:0">
+        <div class="admin-tools-grid">
+          <div class="field" style="margin:0">
             <span class="lbl">${esc(t.addCountLbl(remSlots))}</span>
-            <select id="addRoomCount" ${remSlots === 0 ? "disabled" : ""}>
-              ${remSlots === 0
-                ? `<option value="0">${esc(t.roomLimitFull)}</option>`
-                : Array.from({ length: remSlots }, (_, i) => i + 1).map(n => `<option value="${n}" ${n === chosenAdd ? "selected" : ""}>${esc(t.addCountOpt(n))}</option>`).join("")}
-            </select>
-          </label>
-          <label class="field" style="margin:0">
-            <span class="lbl" id="roomNameLbl">${esc(t.roomNameLbl(nextNum))}</span>
-            <input id="newRoomName" type="text" maxlength="20" ${remSlots === 0 || chosenAdd > 1 ? "disabled" : ""} placeholder="${esc(chosenAdd > 1 ? t.batchAutoPh(nextNum, nextNum + chosenAdd - 1) : t.roomNamePh(nextNum))}">
-          </label>
-          <button type="button" class="btn" id="addRoomBtn" ${remSlots === 0 ? "disabled" : ""}>${esc(t.addRoomBtn)}</button>
+            <div class="admin-inline">
+              <select id="addRoomCount" ${remSlots === 0 ? "disabled" : ""}>
+                ${remSlots === 0
+                  ? `<option value="0">${esc(t.roomLimitFull)}</option>`
+                  : Array.from({ length: remSlots }, (_, i) => i + 1).map(n => `<option value="${n}" ${n === chosenAdd ? "selected" : ""}>${esc(t.addCountOpt(n))}</option>`).join("")}
+              </select>
+              <button type="button" class="btn" id="addBatchBtn" ${remSlots === 0 ? "disabled" : ""}>${esc(t.addBatchBtn)}</button>
+            </div>
+          </div>
+          <div class="field" style="margin:0">
+            <span class="lbl">${esc(t.addNamedLbl)}</span>
+            <div class="admin-inline">
+              <input id="newRoomName" type="text" maxlength="20" ${remSlots === 0 ? "disabled" : ""} placeholder="${esc(t.addNamedPh(nextNum))}">
+              <button type="button" class="btn pink" id="addNamedBtn" ${remSlots === 0 ? "disabled" : ""}>${esc(t.addNamedBtn)}</button>
+            </div>
+          </div>
+          <div class="field" style="margin:0">
+            <span class="lbl">${esc(t.delAllLbl)}</span>
+            <button type="button" class="btn coral block" id="deleteAllBtn" style="min-height:42px;padding:8px 14px;font-size:14px" ${!rooms.length ? "disabled" : ""}>${esc(t.delAllBtn)}</button>
+          </div>
         </div>
       </div>
 
       <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-          <h2>${esc(t.roomListTitle(rooms.length))}</h2>
-          <button type="button" class="btn coral sm" id="resetAllBtn">${esc(t.resetAllBtn)}</button>
+          <h2 style="margin:0">${esc(t.roomListTitle(rooms.length))}</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn ghost sm" id="copyAllLinksBtn" ${!rooms.length ? "disabled" : ""}>${esc(t.copyAllLinksBtn)}</button>
+            <button type="button" class="btn coral sm" id="resetAllBtn" ${!rooms.length ? "disabled" : ""}>${esc(t.resetAllBtn)}</button>
+          </div>
         </div>
         ${rooms.length ? rooms.map(r => {
           const I = info[r.id] || { lead: null, on: {}, phase: null };
@@ -6225,43 +6282,45 @@ function startAdmin() {
     }
     const countSel = $("#addRoomCount");
     const nameInp = $("#newRoomName");
-    if (countSel && nameInp) {
-      countSel.onchange = () => {
-        const cnt = Number(countSel.value) || 1;
-        if (cnt > 1) {
-          nameInp.value = "";
-          nameInp.disabled = true;
-          nameInp.placeholder = t.batchAutoPh(nextNum, nextNum + cnt - 1);
-        } else {
-          nameInp.disabled = remSlots === 0;
-          nameInp.placeholder = t.roomNamePh(nextNum);
-        }
-      };
-    }
-    const submitNew = () => {
+    const submitBatch = () => {
       if (remSlots <= 0) { toast(t.roomLimitFull); return; }
       const cnt = Math.max(1, Math.min(remSlots, Number(countSel ? countSel.value : 1) || 1));
-      if (cnt === 1) {
-        const typed = (nameInp ? nameInp.value : "").trim();
-        const rm = typed
-          ? { id: String(nextNum), name: typed, en: typed, ko: typed, ja: typed, custom: true }
-          : { id: String(nextNum), name: `第 ${nextNum} 組`, en: `Group ${nextNum}`, ko: `${nextNum}모둠`, ja: `グループ ${nextNum}`, custom: false };
-        if (!saveRooms([...rooms, rm])) return;
-        if (nameInp) nameInp.value = "";
-        toast(t.addedToast(roomDisplayName(rm)));
-      } else {
-        const batch = Array.from({ length: cnt }, (_, i) => {
-          const num = nextNum + i;
-          return { id: String(num), name: `第 ${num} 組`, en: `Group ${num}`, ko: `${num}모둠`, ja: `グループ ${num}`, custom: false };
-        });
-        if (!saveRooms([...rooms, ...batch])) return;
-        if (nameInp) nameInp.value = "";
-        toast(t.addedBatchToast(cnt, rooms.length + cnt));
-      }
+      const batch = Array.from({ length: cnt }, (_, i) => {
+        const num = nextNum + i;
+        return { id: String(num), name: `第 ${num} 組`, en: `Group ${num}`, ko: `${num}모둠`, ja: `グループ ${num}`, custom: false };
+      });
+      if (!saveRooms([...rooms, ...batch])) return;
+      toast(cnt === 1 ? t.addedToast(roomDisplayName(batch[0])) : t.addedBatchToast(cnt, rooms.length + cnt));
+    };
+    const submitNamed = () => {
+      if (remSlots <= 0) { toast(t.roomLimitFull); return; }
+      const typed = (nameInp ? nameInp.value : "").trim();
+      const rm = typed
+        ? { id: String(nextNum), name: typed, en: typed, ko: typed, ja: typed, custom: true }
+        : { id: String(nextNum), name: `第 ${nextNum} 組`, en: `Group ${nextNum}`, ko: `${nextNum}모둠`, ja: `グループ ${nextNum}`, custom: false };
+      if (!saveRooms([...rooms, rm])) return;
+      if (nameInp) nameInp.value = "";
+      toast(t.addedToast(roomDisplayName(rm)));
     };
     bindLangBar(render);
-    $("#addRoomBtn").onclick = submitNew;
-    $("#newRoomName").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); submitNew(); } };
+    const batchBtn = $("#addBatchBtn");
+    if (batchBtn) batchBtn.onclick = submitBatch;
+    const namedBtn = $("#addNamedBtn");
+    if (namedBtn) namedBtn.onclick = submitNamed;
+    if (nameInp) nameInp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); submitNamed(); } };
+    const delAllBtn = $("#deleteAllBtn");
+    if (delAllBtn) delAllBtn.onclick = () => {
+      if (!rooms.length) return;
+      if (!confirm(t.delAllConfirm(rooms.length))) return;
+      if (!saveRooms([])) return;
+      toast(t.delAllToast);
+    };
+    const copyAllBtn = $("#copyAllLinksBtn");
+    if (copyAllBtn) copyAllBtn.onclick = () => {
+      if (!rooms.length) return;
+      const text = rooms.map(r => `${roomDisplayName(r)}：${roomShareLink(r.id)}`).join("\n");
+      copyText(text).then(ok => toast(ok ? t.copiedAllLinks(rooms.length) : text));
+    };
     const applyPreset = $("#applyPresetBtn");
     if (applyPreset) applyPreset.onclick = () => {
       const n = Math.max(1, Math.min(MAX_FORMAL_ROOMS, Number($("#presetRoomCount").value) || 4));
