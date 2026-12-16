@@ -765,6 +765,8 @@ body.dual-pane .turn-card .sticky-actions{margin:8px 0 12px;padding:0}
 .spin-popup .wheel-stage,body.dual-pane .spin-popup .wheel-stage{width:min(300px,58vw,45dvh);height:min(300px,58vw,45dvh);margin:20px auto}
 .spin-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 14px;font-size:13px}
 .spin-legend span{display:inline-flex;align-items:center;gap:6px}.spin-legend i{width:14px;height:14px;border-radius:50%;border:1px solid #725571;flex:none}
+.rest-strip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:10px;padding:7px 11px;border-radius:12px;background:#fff7eb;border:1px dashed #efc17e;font-size:12px;font-weight:750;color:#8c4b14}
+.rest-notice{margin-top:10px;padding:10px 13px;border-radius:14px;background:linear-gradient(135deg,#fff8e4,#fff0f6);border:1.5px solid #f4ca83;color:#874612;font-size:13px;font-weight:800;line-height:1.5}
 body.dual-pane .spin-popup{position:absolute;inset:auto 0 auto;top:var(--pane-visible-top,0px);height:var(--pane-visible-height,600px)}
 
 
@@ -3278,7 +3280,7 @@ function loginError(error) {
 }
 
 const BUILD_VERSION = "20261215-2324";
-const MODIFIED_AT = "2026-12-16T08:40:00+08:00";
+const MODIFIED_AT = "2026-12-16T08:50:00+08:00";
 function baseQuery(extra = {}) {
   const p = new URLSearchParams();
   if (params.get("b")) p.set("b", params.get("b"));
@@ -3963,7 +3965,7 @@ function startRoom(rawRoomId) {
     seq: 0, g: 1, phase: "lobby",
     players: {}, removed: {},
     progress: {}, submissions: {},
-    usedQids: [], wheelExcluded: {},
+    usedQids: [], wheelExcluded: {}, restTurns: {},
     spinSeq: 0, turn: null, turnHistory: [],
     streak: { pid: null, count: 0 }, lastSkippedName: null,
     nextNat: "kr"
@@ -3976,6 +3978,7 @@ function startRoom(rawRoomId) {
     submissions: { ...(s.submissions || {}) },
     usedQids: (s.usedQids || []).slice(),
     wheelExcluded: { ...(s.wheelExcluded || {}) },
+    restTurns: { ...(s.restTurns || {}) },
     spinSeq: s.spinSeq || 0, turn: s.turn || null,
     turnHistory: (s.turnHistory || []).slice(),
     streak: s.streak || { pid: null, count: 0 },
@@ -4061,7 +4064,7 @@ function startRoom(rawRoomId) {
       v: 7, seq: L.seq, g: L.g, phase: L.phase,
       names, removed: Object.keys(L.removed),
       progress: L.progress, submissions: L.submissions,
-      usedQids: L.usedQids, wheelExcluded: L.wheelExcluded,
+      usedQids: L.usedQids, wheelExcluded: L.wheelExcluded, restTurns: L.restTurns || {},
       spinSeq: L.spinSeq, turn: L.turn, turnHistory: L.turnHistory,
       streak: L.streak, lastSkippedName: L.lastSkippedName,
       nextNat: L.nextNat || "kr",
@@ -4083,7 +4086,12 @@ function startRoom(rawRoomId) {
   }
 
   function wheelCandidates(excludePid = null) {
-    return submittedActive().filter(pid => !L.wheelExcluded[pid] && pid !== excludePid && ON[pid] !== false);
+    const base = submittedActive().filter(pid => !L.wheelExcluded[pid] && pid !== excludePid && ON[pid] !== false);
+    const nonRest = base.filter(pid => !((L.restTurns && L.restTurns[pid]) > 0));
+    if (nonRest.length) return nonRest;
+    if (!base.length) return [];
+    const minRest = Math.min(...base.map(pid => (L.restTurns && L.restTurns[pid]) || 0));
+    return base.filter(pid => ((L.restTurns && L.restTurns[pid]) || 0) === minRest);
   }
 
   function pickPoolForNat(cands, targetNat) {
@@ -4110,8 +4118,8 @@ function startRoom(rawRoomId) {
     if (winnerNat === "kr") L.nextNat = "tw";
     else if (winnerNat === "tw") L.nextNat = "kr";
     else L.nextNat = targetNat === "kr" ? "tw" : "kr";
-    // Draw the full eligible roster, even when internal nationality alternation narrows the winner pool.
-    const wheelPids = submittedActive().filter(pid => !L.wheelExcluded[pid] && pid !== excludePid && ON[pid] !== false);
+    // Wheel displays the exact eligible (non-resting) roster for this draw.
+    const wheelPids = cands.slice();
     const winnerIndex = wheelPids.indexOf(winnerPid);
     const qid = keepQid || remaining[randInt(remaining.length)];
     const ans = (L.submissions[winnerPid] && L.submissions[winnerPid][qid]) || "A";
@@ -4125,9 +4133,22 @@ function startRoom(rawRoomId) {
     L.spinSeq++;
     L.lastSkippedName = excludePid && L.players[excludePid] ? L.players[excludePid].n : null;
 
+    // Advance rest countdown for everyone sitting out this conversation (3 skipped turns, back on the 4th).
+    if (!L.restTurns) L.restTurns = {};
+    for (const pid of Object.keys(L.restTurns)) {
+      if (pid === winnerPid) { delete L.restTurns[pid]; continue; }
+      const rem = (Number(L.restTurns[pid]) || 0) - 1;
+      if (rem > 0) L.restTurns[pid] = rem;
+      else delete L.restTurns[pid];
+    }
+    const triggerRest = (pickCount % 3 === 0);
+    if (triggerRest) {
+      L.restTurns[winnerPid] = 3;
+    }
+
     L.turn = {
       stage: "answer", spinSeq: L.spinSeq, by, pid: winnerPid, qid, ans, fi,
-      streak: streakCount, pickCount, wheelPids, winnerIndex,
+      streak: streakCount, pickCount, triggerRest, wheelPids, winnerIndex,
       seedAngle: 0.2 + Math.random() * 0.6, at: Date.now()
     };
     L.turnHistory.push({ spinSeq: L.spinSeq, pid: winnerPid, name: L.players[winnerPid].n, c: L.players[winnerPid].c, qid, ans, fi, streak: streakCount, pickCount });
@@ -4154,7 +4175,7 @@ function startRoom(rawRoomId) {
       if (!isLeader || L.phase !== "lobby") return;
       if (active().length < 2 && !confirm(T().soloConfirm)) return;
       L.phase = "quiz";
-      L.progress = {}; L.submissions = {}; L.usedQids = []; L.wheelExcluded = {};
+      L.progress = {}; L.submissions = {}; L.usedQids = []; L.wheelExcluded = {}; L.restTurns = {};
       L.spinSeq = 0; L.turn = null; L.turnHistory = []; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
       for (const pid in P) intake(pid);
       schedulePub(0);
@@ -4171,7 +4192,7 @@ function startRoom(rawRoomId) {
       if (!submittedActive().length) { toast(T().noSubmissionYet); return; }
       clearTimeout(autoStatsTimer);
       L.phase = "roulette";
-      L.turn = null; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
+      L.turn = null; L.restTurns = {}; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
       schedulePub(0);
     },
     forceStats() {
@@ -4190,14 +4211,14 @@ function startRoom(rawRoomId) {
       if (!confirm(T().forceRouletteConfirm(done))) return;
       clearTimeout(autoStatsTimer);
       L.phase = "roulette";
-      L.turn = null; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
+      L.turn = null; L.restTurns = {}; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
       schedulePub(0);
     },
     startRoulette() {
       if (!isLeader || L.phase !== "stats") return;
       if (!submittedActive().length) { toast(T().noSubmissionYet); return; }
       L.phase = "roulette";
-      L.turn = null; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
+      L.turn = null; L.restTurns = {}; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
       schedulePub(0);
     },
     leaderSpin() { if (isLeader && L.phase === "roulette" && (!L.turn || (L.turn.stage === "ready" && (L.turn.pid === me.pid || ON[L.turn.pid] === false || L.removed[L.turn.pid])))) doSpin({ by: me.pid }); },
@@ -4251,7 +4272,7 @@ function startRoom(rawRoomId) {
     again() {
       if (!isLeader || L.phase !== "end") return;
       L.g++; L.phase = "lobby";
-      L.progress = {}; L.submissions = {}; L.usedQids = []; L.wheelExcluded = {};
+      L.progress = {}; L.submissions = {}; L.usedQids = []; L.wheelExcluded = {}; L.restTurns = {};
       L.spinSeq = 0; L.turn = null; L.turnHistory = []; L.streak = { pid: null, count: 0 }; L.lastSkippedName = null; L.nextNat = "kr";
       for (const pid in P) intake(pid);
       schedulePub(0);
@@ -5074,13 +5095,13 @@ function startRoom(rawRoomId) {
 
   function roundWords() {
     return ({
-      zh:{manage:"管理羅盤",excluded:"隔離名單",restore:"已放入隔離名單（取消勾選即可放回轉盤）",done:"如果他已經回答完成，請按這裡",draw:"點中間的 ♥ 集氣，選出下一位同學",charging:"⚡ 集氣中…準備轉動！",waiting:"等待剛回答的人點中間的 ♥ 轉出下一位",first:"組長點中間的 ♥ 集氣，轉出第一位同學",waitFirst:"等待組長點中間的 ♥ 轉出第一位",speaker:"本題回答者",answeringNow:n=>`現在 ${n} 正要回答這個問題`,answeringMe:n=>`現在輪到你（${n}）正要回答這個問題`,samePick:"同樣選這個答案的有：",onlySpeaker:n=>`只有 ${n} 選了這個答案`,mySameSide:s=>`你也選了「${s}」｜跟自己選一樣的有：`,myOtherSide:s=>`你這題選了「${s}」`,sameAsMe:"跟自己選一樣的有：",onlyMe:"這題只有你自己選這個答案！",empty:"目前沒有人可以抽選，請組長檢查隔離名單。",isolateRespin:(n,c)=>`🚫 將 ${n} 放入隔離名單並重轉此題（第 ${c} 次）`},
-      ko:{manage:"룰렛 명단 관리",excluded:"제외 명단",restore:"제외됨 (체크 해제하여 복귀)",done:"답변을 마쳤다면 여기를 눌러 주세요",draw:"가운데 ♥ 를 눌러 기를 모으고 다음 사람을 뽑아요",charging:"⚡ 기 모으는 중… 곧 돌아가요!",waiting:"방금 답한 친구가 가운데 ♥ 를 누르기를 기다려요",first:"모둠장이 가운데 ♥ 를 눌러 첫 번째 친구 뽑기",waitFirst:"모둠장이 가운데 ♥ 를 누르기를 기다려요",speaker:"이번 질문에 답할 사람",answeringNow:n=>`지금 ${n} 님이 이 질문에 답할 차례예요`,answeringMe:n=>`지금 내 차례예요! (${n})`,samePick:"같은 답을 고른 친구: ",onlySpeaker:n=>`${n} 님만 이 답을 골랐어요`,mySameSide:s=>`나도 「${s}」 선택! 나와 같은 친구: `,myOtherSide:s=>`나는 「${s}」 선택`,sameAsMe:"나와 같은 친구: ",onlyMe:"이 답은 나 혼자 골랐어요!",empty:"뽑을 사람이 없어요. 모둠장이 제외 명단을 확인해 주세요.",isolateRespin:(n,c)=>`🚫 ${n} 님 제외 후 이 문제 다시 돌리기 (${c}회차)`},
-      ja:{manage:"ルーレット名簿を管理",excluded:"隔離リスト",restore:"除外中（チェックを外すと戻ります）",done:"回答が終わったらここを押してください",draw:"真ん中の ♥ を押してチャージし、次の人を選ぼう",charging:"⚡ パワーチャージ中…もうすぐ回転！",waiting:"今答えた人が真ん中の ♥ を押すのを待っています",first:"リーダーが真ん中の ♥ を押して最初の人を選ぶ",waitFirst:"リーダーが真ん中の ♥ を押すのを待っています",speaker:"今回答える人",answeringNow:n=>`いま ${n} さんがこの質問に答えます`,answeringMe:n=>`いまあなたの番です！（${n}）`,samePick:"同じ答えを選んだ人：",onlySpeaker:n=>`${n} さんだけがこの答えを選びました`,mySameSide:s=>`あなたも「${s}」を選択｜自分と同じ人：`,myOtherSide:s=>`あなたは「${s}」を選択`,sameAsMe:"自分と同じ人：",onlyMe:"この答えを選んだのはあなただけ！",empty:"抽選できる人がいません。除外名簿を確認してください。",isolateRespin:(n,c)=>`🚫 ${n} さんを隔離してこの問題を再抽選（${c}回目）`},
-      en:{manage:"Manage wheel",excluded:"Isolated",restore:"Isolated from wheel (uncheck to restore)",done:"Click here once they finish answering",draw:"Tap the ♥ in the center to charge up and spin!",charging:"⚡ Charging up… ready to spin!",waiting:"Waiting for the previous speaker to tap ♥",first:"Leader: tap the ♥ in the center to draw first!",waitFirst:"Waiting for the leader to tap ♥",speaker:"Answering this question",answeringNow:n=>`${n} is about to answer this question`,answeringMe:n=>`It's your turn (${n}) to answer this question`,samePick:"Also picked this answer: ",onlySpeaker:n=>`Only ${n} picked this answer`,mySameSide:s=>`You also picked "${s}" · Same as you: `,myOtherSide:s=>`You picked "${s}"`,sameAsMe:"Same as you: ",onlyMe:"Only you picked this answer!",empty:"No eligible participants. The leader can restore people in the wheel manager.",isolateRespin:(n,c)=>`🚫 Isolate ${n} & re-spin this topic (#${c})`}
+      zh:{manage:"管理羅盤",excluded:"隔離名單",restore:"已放入隔離名單（取消勾選即可放回轉盤）",done:"如果他已經回答完成，請按這裡",draw:"點中間的 ♥ 集氣，選出下一位同學",charging:"⚡ 集氣中…準備轉動！",waiting:"等待剛回答的人點中間的 ♥ 轉出下一位",first:"組長點中間的 ♥ 集氣，轉出第一位同學",waitFirst:"等待組長點中間的 ♥ 轉出第一位",speaker:"本題回答者",answeringNow:n=>`現在 ${n} 正要回答這個問題`,answeringMe:n=>`現在輪到你（${n}）正要回答這個問題`,samePick:"同樣選這個答案的有：",onlySpeaker:n=>`只有 ${n} 選了這個答案`,mySameSide:s=>`你也選了「${s}」｜跟自己選一樣的有：`,myOtherSide:s=>`你這題選了「${s}」`,sameAsMe:"跟自己選一樣的有：",onlyMe:"這題只有你自己選這個答案！",restingLbl:"☕ 休息中：",restRem:n=>`還休 ${n} 輪`,restNotice:(n,c)=>`☕ ${n} 已被抽到第 ${c} 次囉！這題講完後會自動休息 3 輪，第 4 輪再回到羅盤！`,empty:"目前沒有人可以抽選，請組長檢查隔離名單。",isolateRespin:(n,c)=>`🚫 將 ${n} 放入隔離名單並重轉此題（第 ${c} 次）`},
+      ko:{manage:"룰렛 명단 관리",excluded:"제외 명단",restore:"제외됨 (체크 해제하여 복귀)",done:"답변을 마쳤다면 여기를 눌러 주세요",draw:"가운데 ♥ 를 눌러 기를 모으고 다음 사람을 뽑아요",charging:"⚡ 기 모으는 중… 곧 돌아가요!",waiting:"방금 답한 친구가 가운데 ♥ 를 누르기를 기다려요",first:"모둠장이 가운데 ♥ 를 눌러 첫 번째 친구 뽑기",waitFirst:"모둠장이 가운데 ♥ 를 누르기를 기다려요",speaker:"이번 질문에 답할 사람",answeringNow:n=>`지금 ${n} 님이 이 질문에 답할 차례예요`,answeringMe:n=>`지금 내 차례예요! (${n})`,samePick:"같은 답을 고른 친구: ",onlySpeaker:n=>`${n} 님만 이 답을 골랐어요`,mySameSide:s=>`나도 「${s}」 선택! 나와 같은 친구: `,myOtherSide:s=>`나는 「${s}」 선택`,sameAsMe:"나와 같은 친구: ",onlyMe:"이 답은 나 혼자 골랐어요!",restingLbl:"☕ 휴식 중: ",restRem:n=>`${n}턴 남음`,restNotice:(n,c)=>`☕ ${n} 님이 ${c}번째로 뽑혔어요! 이번 답변 후 3턴 동안 자동 휴식하고, 4번째 턴에 다시 룰렛에 돌아와요!`,empty:"뽑을 사람이 없어요. 모둠장이 제외 명단을 확인해 주세요.",isolateRespin:(n,c)=>`🚫 ${n} 님 제외 후 이 문제 다시 돌리기 (${c}회차)`},
+      ja:{manage:"ルーレット名簿を管理",excluded:"隔離リスト",restore:"除外中（チェックを外すと戻ります）",done:"回答が終わったらここを押してください",draw:"真ん中の ♥ を押してチャージし、次の人を選ぼう",charging:"⚡ パワーチャージ中…もうすぐ回転！",waiting:"今答えた人が真ん中の ♥ を押すのを待っています",first:"リーダーが真ん中の ♥ を押して最初の人を選ぶ",waitFirst:"リーダーが真ん中の ♥ を押すのを待っています",speaker:"今回答える人",answeringNow:n=>`いま ${n} さんがこの質問に答えます`,answeringMe:n=>`いまあなたの番です！（${n}）`,samePick:"同じ答えを選んだ人：",onlySpeaker:n=>`${n} さんだけがこの答えを選びました`,mySameSide:s=>`あなたも「${s}」を選択｜自分と同じ人：`,myOtherSide:s=>`あなたは「${s}」を選択`,sameAsMe:"自分と同じ人：",onlyMe:"この答えを選んだのはあなただけ！",restingLbl:"☕ お休み中：",restRem:n=>`あと ${n} 回`,restNotice:(n,c)=>`☕ ${n} さんは${c}回目の当選です！この回答のあと自動で3回お休みし、4回目にルーレットへ戻ります！`,empty:"抽選できる人がいません。除外名簿を確認してください。",isolateRespin:(n,c)=>`🚫 ${n} さんを隔離してこの問題を再抽選（${c}回目）`},
+      en:{manage:"Manage wheel",excluded:"Isolated",restore:"Isolated from wheel (uncheck to restore)",done:"Click here once they finish answering",draw:"Tap the ♥ in the center to charge up and spin!",charging:"⚡ Charging up… ready to spin!",waiting:"Waiting for the previous speaker to tap ♥",first:"Leader: tap the ♥ in the center to draw first!",waitFirst:"Waiting for the leader to tap ♥",speaker:"Answering this question",answeringNow:n=>`${n} is about to answer this question`,answeringMe:n=>`It's your turn (${n}) to answer this question`,samePick:"Also picked this answer: ",onlySpeaker:n=>`Only ${n} picked this answer`,mySameSide:s=>`You also picked "${s}" · Same as you: `,myOtherSide:s=>`You picked "${s}"`,sameAsMe:"Same as you: ",onlyMe:"Only you picked this answer!",restingLbl:"☕ Resting: ",restRem:n=>`${n} left`,restNotice:(n,c)=>`☕ ${n} has been drawn #${c}! After this turn they'll automatically rest for 3 rounds and return on the 4th!`,empty:"No eligible participants. The leader can restore people in the wheel manager.",isolateRespin:(n,c)=>`🚫 Isolate ${n} & re-spin this topic (#${c})`}
     })[uiLang] || roundWordsEnglish();
   }
-  function roundWordsEnglish() { return {manage:"Manage wheel",excluded:"Isolated",restore:"Isolated from wheel (uncheck to restore)",done:"Click here once they finish answering",draw:"Tap ♥ in the center to spin",charging:"⚡ Charging up…",waiting:"Waiting",first:"Tap ♥ to draw first",waitFirst:"Waiting for leader",speaker:"Speaker",answeringNow:n=>`${n} is about to answer this question`,answeringMe:n=>`It's your turn (${n}) to answer`,samePick:"Also picked this answer: ",onlySpeaker:n=>`Only ${n} picked this answer`,mySameSide:s=>`You also picked "${s}" · Same as you: `,myOtherSide:s=>`You picked "${s}"`,sameAsMe:"Same as you: ",onlyMe:"Only you picked this answer!",empty:"No eligible participants",isolateRespin:(n,c)=>`🚫 Isolate ${n} & re-spin this topic (#${c})`}; }
+  function roundWordsEnglish() { return {manage:"Manage wheel",excluded:"Isolated",restore:"Isolated from wheel (uncheck to restore)",done:"Click here once they finish answering",draw:"Tap ♥ in the center to spin",charging:"⚡ Charging up…",waiting:"Waiting",first:"Tap ♥ to draw first",waitFirst:"Waiting for leader",speaker:"Speaker",answeringNow:n=>`${n} is about to answer this question`,answeringMe:n=>`It's your turn (${n}) to answer`,samePick:"Also picked this answer: ",onlySpeaker:n=>`Only ${n} picked this answer`,mySameSide:s=>`You also picked "${s}" · Same as you: `,myOtherSide:s=>`You picked "${s}"`,sameAsMe:"Same as you: ",onlyMe:"Only you picked this answer!",restingLbl:"☕ Resting: ",restRem:n=>`${n} left`,restNotice:(n,c)=>`☕ ${n} has been drawn #${c}! Resting for 3 rounds next.`,empty:"No eligible participants",isolateRespin:(n,c)=>`🚫 Isolate ${n} & re-spin this topic (#${c})`}; }
   function renderWheelManager() {
     const old = $("#wheelManagerModal"); if (old) old.remove();
     if (!wheelManagerOpen || !isLeader || !L) return;
@@ -5088,7 +5109,11 @@ function startRoom(rawRoomId) {
     modal.id = "wheelManagerModal"; modal.className = "modal wheel-manager";
     const people = submittedActive();
     modal.innerHTML = `<div class="box"><div class="modal-head"><h2>${esc(words.manage)}</h2><button class="close-x" type="button" aria-label="Close">×</button></div>
-      ${people.map(pid => `<label class="wheel-person"><input type="checkbox" data-wheel-exclude="${esc(pid)}" ${L.wheelExcluded[pid] ? "checked" : ""}><span>${flagOf(L.players[pid].c)} ${esc(L.players[pid].n)}</span><b>${esc(words.excluded)}</b></label>`).join("")}
+      ${people.map(pid => {
+        const rest = (L.restTurns && L.restTurns[pid]) || 0;
+        const badge = rest > 0 ? `☕ ${words.restRem(rest)}` : words.excluded;
+        return `<label class="wheel-person"><input type="checkbox" data-wheel-exclude="${esc(pid)}" ${L.wheelExcluded[pid] ? "checked" : ""}><span>${flagOf(L.players[pid].c)} ${esc(L.players[pid].n)}</span><b>${esc(badge)}</b></label>`;
+      }).join("")}
       <p class="small muted">${esc(words.restore)}</p></div>`;
     document.body.appendChild(modal);
     modal.querySelector(".close-x").onclick = () => { wheelManagerOpen = false; modal.remove(); };
@@ -5102,7 +5127,15 @@ function startRoom(rawRoomId) {
     const t = T(), words = roundWords(), names = st.names || {}, turn = st.turn;
     const ready = !turn || turn.stage === "ready";
     const shouldAnimate = !!(turn && !ready && turn.spinSeq !== animatedSpinSeq);
-    const eligible = Object.keys(st.submissions || {}).filter(pid => names[pid] && !st.wheelExcluded?.[pid] && ON[pid] !== false);
+    const restMap = st.restTurns || {};
+    const baseEligible = Object.keys(st.submissions || {}).filter(pid => names[pid] && !st.wheelExcluded?.[pid] && ON[pid] !== false);
+    const nonRestEligible = baseEligible.filter(pid => !(restMap[pid] > 0));
+    const eligible = nonRestEligible.length
+      ? nonRestEligible
+      : (baseEligible.length
+          ? (() => { const m = Math.min(...baseEligible.map(p => restMap[p] || 0)); return baseEligible.filter(p => (restMap[p] || 0) === m); })()
+          : []);
+    const restingList = baseEligible.filter(pid => (restMap[pid] || 0) > 0 && !eligible.includes(pid));
     const wheelPids = shouldAnimate ? turn.wheelPids : eligible;
     const speakerActive = !!(turn && names[turn.pid] && ON[turn.pid] !== false);
     const canDraw = ready && me && (speakerActive ? turn.pid === me.pid : isLeader);
@@ -5112,10 +5145,14 @@ function startRoom(rawRoomId) {
       const hubHtml = canTapHeart
         ? `<button type="button" class="wheel-hub can-spin" id="spinBtn" aria-label="${esc(turn ? words.draw : words.first)}"><span class="hub-fill" aria-hidden="true"></span><span class="hub-ico" aria-hidden="true">♥</span></button>`
         : `<div class="wheel-hub ${shouldAnimate ? "charged" : ""}" aria-hidden="true"><span class="hub-fill"></span><span class="hub-ico">♥</span></div>`;
+      const restHtml = !shouldAnimate && restingList.length
+        ? `<div class="rest-strip">${esc(words.restingLbl)}${restingList.map(pid => `<span>${flagOf(names[pid].c)} ${esc(names[pid].n)}（${esc(words.restRem(restMap[pid]))}）</span>`).join(" · ")}</div>`
+        : "";
       content = `<div class="round-dialog wheel-dialog" role="dialog" aria-modal="true" aria-label="${esc(t.rouletteTitle)}"><div class="round-box">
         <h2 id="wheelHeading">${esc(shouldAnimate ? t.spinningStatus : turn ? words.draw : words.first)}</h2>
         <div class="wheel-stage"><div class="wheel-pointer" id="wheelPtr"></div><canvas id="wheelCanvas"></canvas>${hubHtml}</div>
         <div class="spin-legend">${wheelPids.map(pid => `<span><i style="background:${esc(wheelColor(Math.max(0,Object.keys(names).indexOf(pid))))}"></i>${esc(names[pid]?.n || "?")}</span>`).join("")}</div>
+        ${restHtml}
         ${!shouldAnimate && !canDraw ? `<p class="center muted small" style="margin-top:10px">${esc(turn ? words.waiting : words.waitFirst)}</p>` : ""}
         ${!shouldAnimate && !eligible.length ? `<p role="status" class="center">${esc(words.empty)}</p>` : ""}
       </div></div>`;
@@ -5123,8 +5160,7 @@ function startRoom(rawRoomId) {
       const q = QBY[turn.qid], side = turn.ans === "A" ? q.a : q.b;
       const followup = side.followups[turn.fi] || side.followups[0], person = names[turn.pid] || {n:"?",c:"zh"};
       const pickCount = Number(turn.pickCount) || (st.turnHistory || []).filter(h => h.pid === turn.pid).length;
-      const canIsolateTw = isLeader && natOf(person) === "tw" && pickCount >= 3;
-      const hasOtherEligible = eligible.some(pid => pid !== turn.pid);
+      const triggerRest = !!(turn.triggerRest || (pickCount > 0 && pickCount % 3 === 0));
       const subs = st.submissions || {};
       const subPids = Object.keys(subs).filter(pid => names[pid]);
       const tagOf = pid => `${flagOf(names[pid].c)} ${esc(names[pid].n)}`;
@@ -5154,7 +5190,6 @@ function startRoom(rawRoomId) {
         </div>
         ${isLeader ? `<div class="round-controls">
           <button class="btn block" data-act="markAnswered">✅ ${esc(words.done)}</button>
-          ${canIsolateTw ? `<button class="btn coral sm block" data-act="respinExclude" ${!hasOtherEligible ? "disabled" : ""}>${esc(words.isolateRespin(person.n, pickCount))}</button>` : ""}
         </div>` : ""}
         <div class="picked-box ${turn.ans}">
           <div class="picked-q-title">❓ ${esc(pickText(q.ask))}</div>
@@ -5169,6 +5204,7 @@ function startRoom(rawRoomId) {
           ${myMatchHtml}
         </div>
         <div class="followup-box"><div class="followup-k">${esc(t.followupLabel)}</div><div class="followup-text">${esc(pickText(followup))}</div></div>
+        ${triggerRest ? `<div class="rest-notice">${esc(words.restNotice(person.n, pickCount))}</div>` : ""}
       </div></div>`;
     }
     const histLen = (st.turnHistory || []).length;
